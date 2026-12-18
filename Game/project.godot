@@ -1,7 +1,7 @@
 config_version=5
 [application]
 config/name="Nordimer"
-run/main_scene="res://meadow.tscn"
+run/main_scene="res://main.tscn"
 [display]
 window/size/viewport_width=480
 window/size/viewport_height=270

@@ -1,6 +1,33 @@
-# Nordimer | Movement prototype 0.1
+# Nordimer
 
-Double-click Play.cmd on the development PC. On another PC open Game/project.godot in Godot 4.8 Standard and press F6 with meadow.tscn open or F5 to run the project. The engine and export templates are local tools excluded from Git.
+The playable game and its history live on [nordimer-prototype](https://github.com/RyanDaL1on/Nordimer/tree/nordimer-prototype). This branch is separate from main. On the development PC double-click Play.cmd. On another machine use Godot 4.8 Standard, import Game/project.godot, and press F5. Tools and export templates are excluded from Git.
+
+![Main menu](Menu.png)
+
+## Start here
+
+- New Game opens the campaign starter clearing without an intro. Existing progress requires a Yes confirmation. No is preselected.
+- Continue loads the local campaign. It is disabled until a valid save exists.
+- Flat World launches the experimental meadow with all three pickups and the pine grove. It never updates the campaign.
+- Use the mouse or arrow keys and Enter. Esc closes the current overlay or returns to the menu. Q opens the lab in either mode. R only resets Flat World.
+
+## Saves and developer handoff
+
+Game/main.tscn starts main.gd, which owns menu transitions and the single local save. title.gd draws the menu. campaign.gd extends meadow.gd with its own initial layout and version 1 snapshot. Extend the campaign layout there. Running meadow.tscn directly bypasses the menu. gear.gd and inventory.gd handle items, spells and melee. lab.gd controls tuning and placement. tar.gd and pine.gd handle enemies and scenery.
+
+The campaign saves every two seconds, on focus loss, on return to the menu and on normal window close. user://campaign.save normally resolves to %APPDATA%\Godot\app_userdata\Nordimer\campaign.save on Windows. Before confirmed replacement the prior file is copied to campaign.save.bak in the same directory. To restore it, close the game, preserve the current file elsewhere and copy the backup to campaign.save. Saves are local and excluded from source history. Position, aim, stamina, cooldowns, equipment, pockets, memory, pickups, trees, lab settings and living enemies persist. Transient effects and attacks reset.
+
+Run the checks from the repository root with the portable editor or substitute your Godot executable.
+
+```powershell
+foreach ($suite in 'test','gear_test','lab_test','combat_test','forest_test','menu_test') {
+    .\Tools\Godot_v4.8-stable_win64_console.exe --headless --path Game --script "$suite.gd" --quit-after 60
+}
+```
+
+Check each pass message and look for script errors. menu_test.gd uses an isolated test file. Inspect prior milestones with `git log --oneline nordimer-prototype`. To examine a previous build separately use `git switch -c review-build <commit>` in a clean clone. The original master document, character reference, References and Concepts are design sources.
+
+## Playground
 
 ![Meadow preview](Preview.png)
 
@@ -10,13 +37,13 @@ Double-click Play.cmd on the development PC. On another PC open Game/project.god
 | Mouse | Aim independently. The red dot shows the exact heading. |
 | Hold Shift | Sprint |
 | Space | Dodge along movement or toward the aim point while stationary |
-| R | Reset the clearing |
+| R | Reset Flat World only |
 
 Sprint and dodge share hidden stamina. Exhaustion slows Nordimer and triggers heavy breathing. Rest or walk to recover. The camera follows after leaving a small central rectangle. The grassy boundary is temporary.
 
 Game/hero.gd draws the pixel character. Game/meadow.gd contains the seeded clearing, input and movement. From Game run `godot --headless --script test.gd` with the Godot executable on PATH to check movement.
 
-The photos, character concept and master document are design references. This build has no permanent world layout, combat, or inventory.
+The photos, character concept and master document are design references. The campaign layout is provisional.
 
 ## Eight-direction movement
 
@@ -26,9 +53,9 @@ Walk.png shows the aligned walk cycles in 32 x 32 cells. Rows run clockwise from
 
 ## Sword and Fireball
 
-Walk left to the sword, right to the scroll or north to the iron helmet. Move the helmet from a pocket to Helm to wear it. Press E inside the white glow. I opens or closes inventory. Drag the sword to either hand or click the sword and then a hand. Right-click in the meadow to swing.
+In Flat World walk left to the sword, right to the scroll or north to the iron helmet. Move the helmet from a pocket to Helm to wear it. Press E inside the white glow. I opens or closes inventory. Drag the sword to either hand or click the sword and then a hand. Right-click in the meadow to swing.
 
-The Fireball scroll occupies one pocket and automatically fills a memory slot. Aim with the mouse, press F, then type Fireball. The final letter launches the projectile. A wrong letter immediately ends casting. Smoke fades over 1.45 seconds. Press F to retry. Escape cancels. R resets the entire playground including items.
+The Fireball scroll occupies one pocket and automatically fills a memory slot. Aim with the mouse, press F, then type Fireball. The final letter launches the projectile. A wrong letter immediately ends casting. Smoke fades over 1.45 seconds. Press F to retry. Escape cancels. In Flat World R resets the entire playground including items.
 
 Run Godot with --headless --path Game --script gear_test.gd to test interactions.
 
@@ -36,14 +63,14 @@ Run Godot with --headless --path Game --script gear_test.gd to test interactions
 
 Press Q in the meadow to toggle the side panel. Drag a slider or scroll over its row. WASD remains active. Drag a sword, scroll or helmet onto grass to place another copy. Right-click cancels the drag. I closes the lab and opens inventory.
 
-Move uses pixels per second and seconds. Energy controls stamina costs and exhaustion. World covers pickup range, attacks and camera behavior. Refill resets exhaustion, stamina and dash cooldown. Defaults restores all tuning. Changes last until R or restart. Run Godot with --headless --path Game --script lab_test.gd for lab checks.
+Move uses pixels per second and seconds. Energy controls stamina costs and exhaustion. World covers pickup range, attacks and camera behavior. Refill resets exhaustion, stamina and dash cooldown. Defaults restores all tuning. Flat World changes last until R or restart. Campaign changes are saved. Run Godot with --headless --path Game --script lab_test.gd for lab checks.
 
 ## Tar combat lab
 
-Press Q and drag Tar onto the meadow. Tar only spawns through the lab. R resets the entire playground. Right-click with an iron sword in either hand for 2 damage across a 42-pixel swing marked by a fading blade trail. With empty hands, right-click for 1 damage within 21 pixels. Tar has 4 HP. Each attack checks the center of each target once, 35% through the swing.
+Press Q and drag Tar onto the meadow. Tar only spawns through the lab. In Flat World R resets the entire playground. Right-click with an iron sword in either hand for 2 damage across a 42-pixel swing marked by a fading blade trail. With empty hands, right-click for 1 damage within 21 pixels. Tar has 4 HP. Each attack checks the center of each target once, 35% through the swing.
 
 Watch Tar draw back and sidestep before the spear extends. Smoke marks the tip of the thrust. A hit flashes Nordimer red and pushes him back without costing life in the lab. Tar flashes red and briefly shows remaining health when struck. Run Godot with --headless --path Game --script combat_test.gd to verify.
 
 ## Pine grove
 
-Walk northwest to the grove. Trunks block walking, dashing, knockback and enemy movement. Crowns fade as Nordimer passes behind them. Drag Pine from the Q panel to place more trees. Reset with R. Run Godot with --headless --path Game --script forest_test.gd to check collision and canopy behavior.
+Walk northwest to the grove. Trunks block walking, dashing, knockback and enemy movement. Crowns fade as Nordimer passes behind them. Drag Pine from the Q panel to place more trees. Reset Flat World with R. Run Godot with --headless --path Game --script forest_test.gd to check collision and canopy behavior.

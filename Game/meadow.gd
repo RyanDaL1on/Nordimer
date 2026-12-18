@@ -104,8 +104,10 @@ func _process(_dt):
 
 func _input(event):
 	if lab.handle(event):
+		get_viewport().set_input_as_handled()
 		return
 	if gear.handle(event):
+		get_viewport().set_input_as_handled()
 		requested = false
 		return
 	if event is InputEventMouseMotion:
@@ -113,8 +115,7 @@ func _input(event):
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_SPACE:
 			requested = true
-		if event.physical_keycode == KEY_R:
-			get_tree().reload_current_scene()
+
 
 func axis(a,b):
 	return int(Input.is_physical_key_pressed(a))-int(Input.is_physical_key_pressed(b))
