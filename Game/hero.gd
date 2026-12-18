@@ -96,8 +96,8 @@ const REAR = [
 	"..#gggwwggg#..",
 	"..#BBbbbbBB#..",
 	"..#dddddddd#.."]
-const SLEEVE = [".##.","#ww#","#ww#","#wg#","#gg#","#BB#","#Ss#",".##."]
-const THIGH = ["#bBbd#","#bBBb#","#bLBb#","#bBbd#","#bbbd#"]
+const SLEEVE = [".gg.","gwwg","#wwg","#wwg","#wg#","#gg#","#Bb#","#Ss#",".##."]
+const THIGH = ["#bBbb#","#bBBb#","#bLBb#","#bBbd#","#bbbd#"]
 const BOOTS = [
 	["#BLBb#","#dbbd#","#bBBb##","#bBLLB#","#######"],
 	["#BLBb#","#dbbd#","#bBBb#.","#bBLLB#",".######"],
@@ -133,17 +133,30 @@ func leg(side: int, heading: int, frame: int, bob: int):
 	var lift: int = LIFT[beat] if moving else 0
 	var dx := roundi(cos(heading * TAU / 8))
 	var dy := roundi(sin(heading * TAU / 8))
-	var hip := side * (0 if moving and dy == 0 else 3)
-	var x := hip + dx * reach * (2 if dy == 0 else 1)
+	# Keep the ankle under its hip at rest. Only the stride moves it sideways.
+	var hip := side * (1 if dy == 0 else 2)
+	var x := hip + dx * reach
+	if dy == 0 and moving:
+		x = dx * roundi(reach * 1.5)
+	elif dy != 0 and dx != 0:
+		x = hip + dx * signi(reach)
 	var y := 9 + dy * reach - lift + (side * dx if dy == 0 else 0)
-	# Fill the knee between the fixed hip and swinging boot.
-	stamp(THIGH,side*2-3,3+bob)
-	stamp(THIGH,roundi(x*0.75)-3,y-4)
+	var knee := roundi(lerpf(hip,x,0.65))
+	stamp(THIGH,hip-3,3+bob)
+	stamp(THIGH,knee-3,y-4)
 	var style: int = [0,1,2,1,0,3,4,3][heading]
 	var flip := dx < 0 or (dx == 0 and side < 0)
 	draw_set_transform(Vector2(x,y),0,Vector2(-1 if flip else 1,1))
 	stamp(BOOTS[style],-3,0)
 	draw_set_transform(Vector2.ZERO)
+
+func sleeve(x: int, y: int, swing: int, profile: bool):
+	# The shoulder stays sewn into the shirt. Only the forearm swings.
+	for i in SLEEVE.size():
+		var weight := clampf((i-2)/5.0,0,1)
+		var offset := roundi(weight*swing) if profile else 0
+		var raise_hand := int(i>=6 and swing>0) if not profile else 0
+		stamp([SLEEVE[i]],x+offset,y+i-raise_hand)
 
 func _draw():
 	draw_rect(Rect2(-8,11,16,4),Color("101329a0"))
@@ -163,9 +176,10 @@ func _draw():
 	var profile := face in [0,4]
 	var rear := face in [5,6,7]
 	draw_set_transform(Vector2.ZERO,0,Vector2(-1 if face in [3,4,5] else 1,1))
-	stamp(SLEEVE,5,-4+bob+swing)
-	stamp(REAR if rear else (SHIRT if face==2 else PROFILE),-7,-5+bob)
-	stamp(SLEEVE,(-4-swing if profile else -9),-4+bob-roundi(swing*0.5))
+	var shoulder_y := -5+bob
+	sleeve(2 if profile else 4,shoulder_y,swing,profile)
+	stamp(REAR if rear else (SHIRT if face==2 else PROFILE),-7,shoulder_y)
+	sleeve(-4 if profile else -8,shoulder_y,-swing,profile)
 	stamp(HEADS[face],-7,-16+bob)
 	draw_set_transform(Vector2.ZERO)
 	if tired:

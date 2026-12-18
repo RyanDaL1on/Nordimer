@@ -7,12 +7,12 @@ func run():
 	root.transparent_bg = true
 	var hero = preload("res://hero.gd")
 	for row in 8:
-		for frame in 8:
+		for frame in 9:
 			var actor = hero.new()
 			actor.position = Vector2(16+32*frame,16+32*row)
 			actor.aim = Vector2.RIGHT.rotated(row*TAU/8)
 			actor.travel = actor.aim
-			actor.moving = true
+			actor.moving = frame < 8
 			actor.phase = frame*TAU/8
 			actor.show_indicator = false
 			root.add_child(actor)
@@ -20,4 +20,10 @@ func run():
 	await RenderingServer.frame_post_draw
 	var sheet := root.get_texture().get_image().get_region(Rect2i(0,0,256,256))
 	sheet.save_png("res://../Walk.png")
+	var idle := root.get_texture().get_image().get_region(Rect2i(256,0,32,256))
+	var poses := Image.create_empty(256,32,false,idle.get_format())
+	for i in 8:
+		poses.blit_rect(idle,Rect2i(0,32*i,32,32),Vector2i(32*i,0))
+	poses.resize(1024,128,Image.INTERPOLATE_NEAREST)
+	poses.save_png("res://../Idle.png")
 	quit()
