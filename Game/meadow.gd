@@ -1,0 +1,118 @@
+extends Node2D
+
+const LIMIT := Vector2(324,187)
+var hero := preload("res://hero.gd").new()
+var camera := Camera2D.new()
+var center := Vector2.ZERO
+var following := false
+var stamina := 100.0
+var recovery := 0.0
+var cooldown := 0.0
+var dodge := Vector2.ZERO
+var requested := false
+var cursor_active := false
+
+func _ready():
+	add_child(hero)
+	add_child(camera)
+	camera.position_smoothing_enabled = false
+
+func _input(event):
+	if event is InputEventMouseMotion:
+		cursor_active = true
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_SPACE:
+			requested = true
+		if event.physical_keycode == KEY_R:
+			get_tree().reload_current_scene()
+
+func axis(a,b):
+	return int(Input.is_physical_key_pressed(a))-int(Input.is_physical_key_pressed(b))
+
+func _physics_process(dt):
+	if cursor_active:
+		var offset := get_global_mouse_position()-hero.position
+		if offset.length()>2:
+			hero.aim = offset.normalized()
+	var direction := Vector2(axis(KEY_D,KEY_A),axis(KEY_S,KEY_W)).normalized()
+	advance(dt,direction,Input.is_key_pressed(KEY_SHIFT),requested)
+	requested = false
+
+func advance(dt: float, direction: Vector2, sprint: bool, roll: bool):
+	hero.time += dt
+	cooldown -= dt
+	recovery -= dt
+	if roll and cooldown <= 0 and not hero.tired and stamina >= 25:
+		dodge = direction if direction != Vector2.ZERO else hero.aim
+		hero.dash = 0.16
+		stamina -= 25
+		recovery = 0.55
+		cooldown = 0.48
+	var speed := 48.0 if hero.tired else 84.0
+	var motion := direction*speed*dt
+	if hero.dash > 0:
+		motion = dodge*300*minf(dt,hero.dash)
+		hero.dash = maxf(0,hero.dash-dt)
+	elif sprint and direction != Vector2.ZERO and not hero.tired:
+		motion = direction*150*dt
+		stamina = maxf(0,stamina-24*dt)
+		recovery = 0.55
+	elif recovery <= 0:
+		stamina = minf(100,stamina+32*dt)
+	if stamina <= 0:
+		hero.tired = true
+	elif stamina >= 40:
+		hero.tired = false
+	var old := hero.position
+	hero.position = (old+motion).clamp(-LIMIT,LIMIT)
+	hero.moving = hero.position != old
+	hero.phase += old.distance_to(hero.position)*0.29
+	var delta := (hero.position-center).abs()
+	if delta.x>27 or delta.y>17:
+		following = true
+	if following:
+		center = center.lerp(hero.position,1.0-exp(-9*dt))
+		if center.distance_to(hero.position)<0.5:
+			center = hero.position
+			following = false
+	camera.position = center.round()
+	hero.queue_redraw()
+
+func _draw():
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 191
+	draw_rect(Rect2(-600,-360,1200,720),Color("0c1529"))
+	# Layered moss banks and a moonlit clearing.
+	for k in 5:
+		var w := 372-k*10
+		var h := 226-k*7
+		var tint := Color(["102138","132d40","173e49","1b5153","22615a"][k])
+		draw_rect(Rect2(-w,-h,2*w,2*h),tint)
+		for i in range(-w,w,6):
+			for side in [-1,1]:
+				draw_circle(Vector2(i,h*side),rng.randi_range(3,10),tint)
+		for j in range(-h,h,6):
+			for side in [-1,1]:
+				draw_circle(Vector2(w*side,j),rng.randi_range(3,10),tint)
+	for i in 680:
+		var p := Vector2(rng.randi_range(-328,328),rng.randi_range(-193,193))
+		var tint := Color("30756544") if i%2 else Color("11405b35")
+		for j in 4:
+			draw_rect(Rect2(p+Vector2(rng.randi_range(-12,12),j*4),Vector2(rng.randi_range(12,42),4)),tint)
+	for i in 2700:
+		var p := Vector2(rng.randi_range(-356,356),rng.randi_range(-214,214))
+		var edge := absf(p.x)>331 or absf(p.y)>196
+		var shade := Color("10283c") if edge else Color("174b50")
+		draw_rect(Rect2(p,Vector2(5,1)),shade)
+		for j in 3:
+			var blade := p+Vector2(j*2,-rng.randi_range(1,4))
+			draw_rect(Rect2(blade,Vector2(1,p.y-blade.y)),shade)
+			draw_rect(Rect2(blade+Vector2(j-1,-1),Vector2(1,2)),Color("35726b") if edge else Color("499576"))
+		if i%23==0:
+			draw_rect(Rect2(p+Vector2(1,-5),Vector2(3,2)),Color("c5bbff") if i%2 else Color("ffdc88"))
+			draw_rect(Rect2(p+Vector2(2,-6),Vector2.ONE),Color.WHITE)
+	for i in 36:
+		var p := Vector2(rng.randi_range(-332,332),rng.randi_range(-190,190))
+		for radius in [14,8,4]:
+			draw_circle(p,radius,Color("bdff9410"))
+		draw_rect(Rect2(p,Vector2(2,2)),Color("e9ffac"))

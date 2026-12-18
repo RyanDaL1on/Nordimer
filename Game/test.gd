@@ -1,0 +1,33 @@
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func run():
+	var field = load("res://meadow.tscn").instantiate()
+	root.add_child(field)
+	field.set_physics_process(false)
+	var dt := 1.0/60
+	for i in 10:
+		field.advance(dt,Vector2.RIGHT,false,false)
+	assert(is_equal_approx(field.hero.position.x,14.0))
+	assert(field.camera.position == Vector2.ZERO)
+	for i in 10:
+		field.advance(dt,Vector2.DOWN,false,i==0)
+	assert(is_equal_approx(field.hero.position.y,48.0))
+	assert(field.camera.position.y>0 and field.stamina==75)
+	for i in 190:
+		field.advance(dt,Vector2.RIGHT,true,false)
+	assert(field.hero.tired and field.hero.position.x==324)
+	for i in 240:
+		field.advance(dt,Vector2.ZERO,false,false)
+	assert(not field.hero.tired and field.stamina==100)
+	assert(field.center==field.hero.position)
+	print("Movement tests passed")
+	if "--preview" in OS.get_cmdline_user_args():
+		field.hero.position = Vector2.ZERO
+		field.camera.position = Vector2.ZERO
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://../Preview.png")
+	quit()
