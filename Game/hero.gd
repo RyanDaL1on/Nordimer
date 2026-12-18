@@ -172,7 +172,7 @@ func animation_pose() -> Vector4i:
 		bob = roundi(1.5+sin(time*12))
 	if dash > 0:
 		bob = 2
-	var face := sector(aim)
+	var face := sector(punch_dir if punch>0 else aim)
 	return Vector4i(frame,swing,bob,face)
 
 func sleeve_offset(row: int, swing: int, profile: bool) -> Vector2i:
@@ -188,6 +188,23 @@ func hand_position(slot: int) -> Vector2:
 	var x := (-4 if profile else -8) if near_arm else (2 if profile else 4)
 	var offset := sleeve_offset(7,-pose.y if near_arm else pose.y,profile)
 	return Vector2((x+2+offset.x)*(-1 if mirrored else 1),2.5+pose.z+offset.y)
+
+var punch := 0.0
+var punch_dir := Vector2.RIGHT
+
+func punch_arm(x: int,y: int,mirror: int):
+	var reach := smoothstep(0,0.36,punch)*(1.0-smoothstep(0.43,1,punch))
+	var shoulder := Vector2(x+2,y+2)
+	var target := Vector2(punch_dir.x*mirror,punch_dir.y)*18
+	var fist := (shoulder+Vector2(0,5)).lerp(target,reach)
+	var elbow := shoulder.lerp(fist,0.48)+Vector2(-2,2)*(1.0-reach)
+	for layer in 2:
+		for j in 15:
+			var u := j/14.0
+			var p := shoulder.lerp(elbow,u*2) if u<0.5 else elbow.lerp(fist,u*2-1)
+			var c := "w" if j<7 else ("g" if j<10 else ("B" if j<12 else "S"))
+			var size := 5-layer*2
+			draw_rect(Rect2(p.round()-Vector2.ONE*floorf(size/2.0),Vector2.ONE*size),Color(COLORS["#" if layer==0 else c]))
 
 func _draw():
 	draw_rect(Rect2(-8,11,16,4),Color("101329a0"))
@@ -207,11 +224,17 @@ func _draw():
 	var shoulder_y := -5+bob
 	sleeve(2 if profile else 4,shoulder_y,swing,profile)
 	stamp(REAR if rear else (SHIRT if face==2 else PROFILE),-7,shoulder_y)
-	sleeve(-4 if profile else -8,shoulder_y,-swing,profile)
+	var arm_x := -4 if profile else -8
+	if punch<=0:
+		sleeve(arm_x,shoulder_y,-swing,profile)
+	elif rear:
+		punch_arm(arm_x,shoulder_y,-1 if face==5 else 1)
 	stamp(HEADS[face],-7,-16+bob)
 	if helmet:
 		stamp(IRON,-7,-17+bob)
 		stamp(NECK if rear else (VISOR if face==2 else SIDE_GUARD),-7,-9+bob)
+	if punch>0 and not rear:
+		punch_arm(arm_x,shoulder_y,-1 if face in [3,4] else 1)
 	draw_set_transform(Vector2.ZERO)
 	if tired:
 		var t := fmod(time*2,1.0)

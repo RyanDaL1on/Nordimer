@@ -50,27 +50,20 @@ func strike():
 			dog.hit(2 if armed else 1)
 
 func draw_attack():
+	if not armed:
+		return
 	var progress := 1.0-swing/duration
-	var start := heading.angle()-spread
-	var finish := heading.angle()+spread
-	var color := Color("b4efff") if armed else Color("ffd198")
-	var points := PackedVector2Array([hero.position])
-	for i in 25:
-		points.append(hero.position+Vector2.from_angle(lerpf(start,finish,i/24.0))*reach)
-	var fade := minf(1.0,swing/duration*3)
-	draw_colored_polygon(points,Color(color,0.16*fade))
-	draw_arc(hero.position,reach,start,finish,24,Color(color,0.8*fade),1)
-	for i in [1,25]:
-		draw_line(hero.position,points[i],Color(color,0.35*fade))
-	if armed:
-		var sweep := lerpf(start,finish,clampf(progress*1.65,0,1))
-		draw_line(hero.position+Vector2.from_angle(sweep)*12,hero.position+Vector2.from_angle(sweep)*reach,Color(color,0.7*fade),2)
-	else:
-		var grip: Vector2 = hero.position+hero.hand_position(5)
-		var fist := grip.lerp(hero.position+heading*18,sin(PI*progress))
-		draw_line(grip,fist,Color("e3d6b4"),4)
-		draw_rect(Rect2(fist.round()-Vector2(3,3),Vector2(6,6)),Color("291d23"))
-		draw_rect(Rect2(fist.round()-Vector2(2,2),Vector2(4,4)),Color("ffbd89"))
+	var sweep := progress*1.65
+	# Short tapered streaks fade behind the moving blade.
+	for band in 3:
+		for i in 24:
+			var t := sweep-i*0.024-band*0.055
+			if t<0 or t>1:
+				continue
+			var ray := heading.rotated(lerpf(-spread,spread,t))
+			var radius := reach-band*5-i*0.16
+			var width := (1.0-i/24.0)*(3.5-band)
+			draw_line(hero.position+ray*radius,hero.position+ray*(radius-width),Color(0.79,0.97,1.0,width*0.24),2)
 
 var smoke := 0.0
 var shots := []
@@ -164,6 +157,8 @@ func _process(dt):
 		if swing>0 and not resolved and swing-dt<=duration*0.65:
 			strike()
 		swing = maxf(0,swing-dt)
+		hero.punch = 0.0 if armed or swing<=0 else 1.0-swing/duration
+		hero.punch_dir = heading
 		closest()
 		for i in range(shots.size()-1,-1,-1):
 			shots[i][0] += shots[i][1]*get_parent().tuning["Fireball speed"]*dt

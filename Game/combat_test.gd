@@ -55,12 +55,13 @@ func run():
 		gear.slots[5] = gear.SWORD
 		gear.attack()
 		gear._process(0.09)
-		var target = field.spawn_tar(Vector2(36,-6))
+		var target = field.spawn_tar(Vector2(27,15))
 		target.tick(0.1)
 		var attacker = field.spawn_tar(Vector2(-18,30))
 		attacker.facing = Vector2.RIGHT
 		attacker.attacking = true
-		attacker.clock = 0.68
+		attacker.clock = 0.755
+		field.sort_actors()
 		await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://../Combat.png")

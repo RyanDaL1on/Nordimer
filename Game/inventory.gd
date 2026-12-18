@@ -10,13 +10,11 @@ var selected := -1
 var hover := -1
 var held := false
 var cursor := Vector2.ZERO
-var hint := ""
 
 func reset():
 	selected = -1
 	hover = -1
 	held = false
-	hint = ""
 
 func pointer(event):
 	cursor = event.position
@@ -29,7 +27,6 @@ func pointer(event):
 			reset()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
-				hint = ""
 				held = true
 				if hover < 0:
 					selected = -1
@@ -40,8 +37,6 @@ func pointer(event):
 				if selected >= 0 and hover >= 0 and selected != hover:
 					if gear.transfer(selected,hover):
 						selected = -1
-					else:
-						hint = "That item does not fit here"
 				elif hover < 0:
 					selected = -1
 
@@ -102,11 +97,5 @@ func _draw():
 			label("Helm",p.x,p.y+3,9)
 		else:
 			label(NAMES[i] if i<6 else str(i-5),p.x,p.y+3,9,Color("b6b6c3"))
-	var note := ""
-	if hover>=0:
-		note = NAMES[hover] if gear.slots[hover]=="" else gear.slots[hover]
-	if selected>=0:
-		note = gear.slots[selected]+"   /   Choose a highlighted slot"
-		if held:
-			gear.icon(self,gear.slots[selected],cursor)
-	label(hint if hint else note,240,249,11,GOLD)
+	if selected>=0 and held:
+		gear.icon(self,gear.slots[selected],cursor)

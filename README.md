@@ -40,6 +40,10 @@ Move uses pixels per second and seconds. Energy controls stamina costs and exhau
 
 ## Tar combat lab
 
-Press Q and drag Tar onto the meadow. Tar only spawns through the lab. R resets the entire playground. Right-click with an iron sword in either hand for 2 damage within the blue 42-pixel cone. With empty hands, right-click for 1 damage within 21 pixels. Tar has 4 HP. Each attack checks the center of each target once, 35% through the swing.
+Press Q and drag Tar onto the meadow. Tar only spawns through the lab. R resets the entire playground. Right-click with an iron sword in either hand for 2 damage across a 42-pixel swing marked by a fading blade trail. With empty hands, right-click for 1 damage within 21 pixels. Tar has 4 HP. Each attack checks the center of each target once, 35% through the swing.
 
-Sidestep the orange spear lane before the tip reaches its marker or dash through the strike. A hit flashes Nordimer red and pushes him back without costing life in the lab. Tar flashes red and briefly shows remaining health when struck. Run Godot with --headless --path Game --script combat_test.gd to verify.
+Watch Tar draw back and sidestep before the spear extends. Smoke marks the tip of the thrust. A hit flashes Nordimer red and pushes him back without costing life in the lab. Tar flashes red and briefly shows remaining health when struck. Run Godot with --headless --path Game --script combat_test.gd to verify.
+
+## Pine grove
+
+Walk northwest to the grove. Trunks block walking, dashing, knockback and enemy movement. Crowns fade as Nordimer passes behind them. Drag Pine from the Q panel to place more trees. Reset with R. Run Godot with --headless --path Game --script forest_test.gd to check collision and canopy behavior.

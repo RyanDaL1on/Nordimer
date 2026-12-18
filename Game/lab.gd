@@ -31,7 +31,7 @@ var serial := 0
 func setup(field):
 	world = field
 	gear = field.gear
-	catalog = [gear.SWORD,gear.SCROLL,gear.HELMET,"Tar"]
+	catalog = [gear.SWORD,gear.SCROLL,gear.HELMET,"Tar","Pine"]
 	restore()
 	hide()
 
@@ -67,6 +67,17 @@ func slide():
 func drop():
 	var p: Vector2 = world.get_canvas_transform().affine_inverse()*cursor
 	if cursor.x<0 or cursor.x>=LEFT or cursor.y<0 or cursor.y>=270 or p.abs().x>world.LIMIT.x or p.abs().y>world.LIMIT.y:
+		return
+	if item=="Pine":
+		if p.distance_to(world.hero.position+Vector2(0,13))<14:
+			return
+		for dog in world.dogs:
+			if p.distance_to(dog.position+Vector2(0,13))<14:
+				return
+		for tree in world.trees:
+			if p.distance_to(tree.position)<24:
+				return
+		world.plant(p.round())
 		return
 	if item=="Tar":
 		world.spawn_tar(p.round())
@@ -125,7 +136,7 @@ func handle(event):
 			drag = row
 			slide()
 		elif cursor.y>=203 and cursor.y<236:
-			item = catalog[clampi(floori((cursor.x-329)/36),0,3)]
+			item = catalog[clampi(floori((cursor.x-329)/29),0,4)]
 		elif cursor.y>=241 and cursor.y<=264:
 			if cursor.x<401:
 				refill()
@@ -148,8 +159,14 @@ func button(x,y,w,s,active=false):
 	text_at(s,x,y+13,10,INK if active else WHITE,HORIZONTAL_ALIGNMENT_CENTER,w)
 
 func preview(kind,p):
-	if kind=="Tar":
-		world.TAR.pixels(self,world.TAR.HEAD,p-Vector2(7,6))
+	if kind=="Pine":
+		rect(p.x-1,p.y,3,9,Color("a06b47"))
+		for i in 3:
+			var top: Vector2 = p+Vector2(0,-9+i*4)
+			var w := 5+i
+			draw_colored_polygon(PackedVector2Array([top,top+Vector2(w,8),top+Vector2(-w,8)]),Color("51ab8e"))
+	elif kind=="Tar":
+		draw_texture_rect_region(world.TAR.SHEET,Rect2(p-Vector2(9,9),Vector2(18,18)),Rect2(Vector2.ZERO,world.TAR.SHEET.get_size()/2))
 	else:
 		gear.icon(self,kind,p,0.72 if kind==gear.SWORD else 0.0)
 
@@ -174,11 +191,11 @@ func _draw():
 		rect(334,y+5,length,3,MINT)
 		rect(331+length,y+3,6,7,GOLD if drag==i else WHITE)
 	text_at("DRAG TO PLACE",330,200,9,GOLD)
-	for i in 4:
-		var x := 329+36*i
-		rect(x,204,34,31,SLATE if item!=catalog[i] else Color("466a71"))
-		preview(catalog[i],Vector2(x+17,214))
-		text_at(["Sword","Scroll","Helm","Tar"][i],x,233,9,WHITE,HORIZONTAL_ALIGNMENT_CENTER,34)
+	for i in 5:
+		var x := 329+29*i
+		rect(x,204,27,31,SLATE if item!=catalog[i] else Color("466a71"))
+		preview(catalog[i],Vector2(x+13,214))
+		text_at(["Sword","Scroll","Helm","Tar","Pine"][i],x,233,8,WHITE,HORIZONTAL_ALIGNMENT_CENTER,27)
 	button(329,242,70,"Refill")
 	button(401,242,70,"Defaults")
 	if item!="":

@@ -20,10 +20,45 @@ const TAR = preload("res://tar.gd")
 var dogs := []
 var hurt := 0.0
 
+var trees := []
+const PINE = preload("res://pine.gd")
+
+func plant(p):
+	var tree = PINE.new()
+	tree.world = self
+	tree.position = p
+	tree.variant = trees.size()
+	tree.height = 65+(tree.variant*17)%26
+	trees.append(tree)
+	add_child(tree)
+
+func grove():
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 523
+	for row in 5:
+		for col in 6-row/2:
+			var p := Vector2(-309+col*45+(row%2)*19,-162+row*39)
+			p += Vector2(rng.randi_range(-7,7),rng.randi_range(-7,7))
+			plant(p)
+
+func travel(start: Vector2,motion: Vector2) -> Vector2:
+	# Resolve at the feet in short steps, including dashes and knockback.
+	var feet := Vector2(0,13)
+	var steps := maxi(1,ceili(motion.length()/5))
+	var pos := start
+	for i in steps:
+		pos = (pos+motion/steps).clamp(-LIMIT,LIMIT)
+		for tree in trees:
+			var offset: Vector2 = pos+feet-tree.position
+			if offset.length_squared()<121:
+				var normal := Vector2.DOWN if offset.is_zero_approx() else offset.normalized()
+				pos = (tree.position+normal*11-feet).clamp(-LIMIT,LIMIT)
+	return pos
+
 func spawn_tar(p):
 	var dog := TAR.new()
 	dog.world = self
-	dog.position = p
+	dog.position = travel(p,Vector2.ZERO)
 	add_child(dog)
 	dogs.append(dog)
 	return dog
@@ -31,7 +66,7 @@ func spawn_tar(p):
 func spear_hit(direction):
 	if hurt<=0 and hero.dash<=0:
 		hurt = 0.25
-		hero.position = (hero.position+direction*10).clamp(-LIMIT,LIMIT)
+		hero.position = travel(hero.position,direction*10)
 
 func tick_dogs(dt):
 	for i in range(dogs.size()-1,-1,-1):
@@ -51,11 +86,21 @@ func _ready():
 	layer.add_child(lab)
 	lab.setup(self)
 	tuning = lab.values
+	grove()
 	add_child(hero)
 	add_child(gear)
-	gear.z_index = 2
+	sort_actors()
 	add_child(camera)
 	camera.position_smoothing_enabled = false
+
+func sort_actors():
+	hero.z_index = 213+roundi(hero.position.y)
+	gear.z_index = hero.z_index+1
+	for dog in dogs:
+		dog.z_index = 213+roundi(dog.position.y)
+
+func _process(_dt):
+	sort_actors()
 
 func _input(event):
 	if lab.handle(event):
@@ -115,7 +160,7 @@ func advance(dt: float, direction: Vector2, sprint: bool, roll: bool):
 	elif stamina >= tuning["Capacity"]*tuning["Recover at %"]/100.0:
 		hero.tired = false
 	var old := hero.position
-	hero.position = (old+motion).clamp(-LIMIT,LIMIT)
+	hero.position = travel(old,motion)
 	hero.moving = hero.position != old
 	if hero.moving:
 		hero.travel = (hero.position-old).normalized()
