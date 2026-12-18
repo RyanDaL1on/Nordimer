@@ -11,7 +11,7 @@ const PAGES = [
 	[["Pickup radius",10,100,1,29],["Fireball speed",40,600,5,235],
 	["Sword time (s)",0.1,1,0.01,0.32],["Follow speed",1,30,1,9],
 	["Dead zone X",0,80,1,27],["Dead zone Y",0,70,1,17]],
-	[["Zoom",0.5,2,0.05,1]]]
+	[["Zoom",0.1,2,0.05,1]]]
 const TABS = ["Move","Energy","World","View"]
 const SCENERY = ["Pine","Oak","Log","Crag","Stones","Stump"]
 var free_cam := false

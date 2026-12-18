@@ -209,7 +209,15 @@ func _process(dt):
 	queue_redraw()
 	hud.queue_redraw()
 
-func icon(canvas,item,p,angle=0.0,outline=false):
+# Reflect about the shaft, then turn the beard toward the ground on downsweeps.
+func axe_pixel(x:int,y:int,angle:float) -> Vector2:
+	if sin(angle)<-0.0001:
+		x = 8-x
+	if cos(angle)<-0.0001 and y<=8:
+		y = 8-y
+	return Vector2(x-4,y-9)
+
+func icon(canvas,item,p,angle=0.0,outline=false,held=false):
 	var rows = BLADE if item in WEAPONS else PAPER
 	if item in TREASURES:
 		rows = TREASURES[item]
@@ -224,6 +232,8 @@ func icon(canvas,item,p,angle=0.0,outline=false):
 			var c = rows[y][x]
 			if c != ".":
 				var pixel := Vector2(x-4,y-9) if item in WEAPONS else Vector2(x-rows[y].length()*0.5,y-6)
+				if held and item=="Axe":
+					pixel = axe_pixel(x,y,angle)
 				if outline:
 					canvas.draw_rect(Rect2(pixel-Vector2.ONE,Vector2(3,3)),Color.WHITE)
 				else:
@@ -289,5 +299,5 @@ func draw_held(canvas,face,behind):
 			for i in 13:
 				var ray := Vector2.UP.rotated(angle-i*0.055)
 				canvas.draw_line(grip+ray*13,grip+ray*16,Color(0.7,0.95,1,0.8-i*0.06),1.5)
-		icon(canvas,slots[slot],grip-Vector2(0.5,7.5).rotated(angle),angle)
+		icon(canvas,slots[slot],grip-Vector2(0.5,7.5).rotated(angle),angle,false,true)
 		canvas.draw_rect(Rect2(grip.round()-Vector2.ONE,Vector2(2,2)),Color("ffbd89"))

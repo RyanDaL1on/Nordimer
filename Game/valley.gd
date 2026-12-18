@@ -103,6 +103,7 @@ func gravel(points: PackedVector2Array):
 
 func _draw():
 	rng.seed = 803
+	rect(-5000,-4000,10000,8000,"0e1729")
 	var grass := Image.create(512,512,false,Image.FORMAT_RGB8)
 	grass.fill(Color("215650"))
 	for i in 1350:
@@ -155,8 +156,8 @@ func _draw():
 			for j in 5:
 				var q := point+n*rng.randf_range(0,13)
 				rect(q.x,q.y,rng.randi_range(3,10),1,"72d6cd8a")
-	rect(-1000,-1800,3400,305,"0e1729")
-	rect(-1000,-1500,410,2650,"0e1729")
+	rect(-1400,-1800,3800,305,"0e1729")
+	rect(-1400,-1500,810,2650,"0e1729")
 	for x in range(-640,2100,57):
 		peak(x,-1530,rng.randi_range(88,152))
 		peak(x,-1494,rng.randi_range(59,94))

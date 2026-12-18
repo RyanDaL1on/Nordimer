@@ -199,7 +199,7 @@ func advance(dt: float, direction: Vector2, sprint: bool, roll: bool):
 func _draw():
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 191
-	draw_rect(Rect2(-600,-360,1200,720),Color("0c1529"))
+	draw_rect(Rect2(-3000,-1800,6000,3600),Color("0c1529"))
 	# Layered moss banks and a moonlit clearing.
 	for k in 5:
 		var w := 372-k*10

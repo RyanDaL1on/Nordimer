@@ -26,6 +26,6 @@ Collect a scroll to memorize its spell. Press F and type Fireball for two damage
 
 ## Lab camera and placement
 
-Press Q. Move, Energy and World control movement, stamina, dash, pickup radius, combat speed and camera follow. In View, use the Zoom slider or wheel from 0.5? to 2?. Detach camera lets WASD pan while Nordimer stays put. Follow Nordimer or close the lab to return.
+Press Q. Move, Energy and World control movement, stamina, dash, pickup radius, combat speed and camera follow. In View, use the Zoom slider or wheel from 0.1x to 2x. Detach camera lets WASD pan while Nordimer stays put. Follow Nordimer or close the lab to return.
 
 Click Items to cycle through four shelves. Drag an icon into the world to place it. While detached, drag existing loose items or grab scenery at its base to relocate it. Tar can be spawned but cannot be dragged after placement. Campaign edits are included in autosaves.

@@ -72,7 +72,7 @@ func run():
 	assert(lab.free_cam)
 	var origin = field.hero.position
 	field._physics_process(0.1)
-	assert(field.camera.zoom.x==0.5 and field.hero.position==origin)
+	assert(is_equal_approx(field.camera.zoom.x,0.1) and field.hero.position==origin)
 	field.camera.position = Vector2(130,0)
 	field.camera.force_update_scroll()
 	mouse(360,192,true)

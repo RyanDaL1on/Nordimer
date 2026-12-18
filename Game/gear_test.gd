@@ -126,5 +126,10 @@ func run():
 		gear.swing = 0
 		gear.attack()
 		assert(gear.armed)
+	for i in 8:
+		var angle := i*PI/4+PI/2
+		var edge: Vector2 = gear.axe_pixel(8,7,angle)
+		var socket: Vector2 = gear.axe_pixel(4,4,angle)
+		assert((edge-socket).rotated(angle).y>0)
 	print("Pickup, slot restrictions, both hands, sword, fizzle Fireball, Ice and weapons passed")
 	quit()

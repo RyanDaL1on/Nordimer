@@ -79,6 +79,10 @@ func run():
 		field.gear.loot[field.gear.WEAPONS[i]] = Vector2(-32+i*31,26)
 	field.gear.queue_redraw()
 	await capture("LabView")
+	field.tuning["Zoom"] = 0.1
+	field._physics_process(0.01)
+	field.camera.force_update_scroll()
+	await capture("Overview")
 	print(field.trees.size()," scenery objects, ",roundi(field.terrain.road.get_baked_length())," trail pixels")
 	print("PASS valley boundaries, door glow, entry, saved interior and exit")
 	quit()
