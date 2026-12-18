@@ -12,30 +12,44 @@ var initial_trees := 0
 func _draw():
 	pass
 
+var village := []
+
+func can_place_projectile(p: Vector2) -> bool:
+	return valid(p)
+
 func grove():
+	bounds = Vector2(1800,1600)
+
 	gear.loot.clear()
 	add_child(terrain)
 	add_child(home)
 	home.position = DOOR
-	home.z_index = 200+int(DOOR.y)
+	home.z_index = 2034+int(DOOR.y)
+	for i in 6:
+		var house := preload("res://cottage.gd").new()
+		house.position = terrain.buildings[i+1]
+		house.z_index = 2034+roundi(house.position.y)
+		house.style = [2,1,3,0,1,2][i]
+		house.shop = [0,1,2,0,0,0][i]
+		village.append(house)
+		add_child(house)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 748
-	for row in 8:
-		for col in 15:
-			var p := Vector2(-281+col*36,-143+row*38)+Vector2(rng.randi_range(-10,10),rng.randi_range(-9,9))
-			if not terrain.ground(p) or VALLEY.CABIN.grow(22).has_point(p):
+	for row in 50:
+		for col in 49:
+			var p := Vector2(-548+col*44,-1450+row*42)+Vector2(rng.randi_range(-10,10),rng.randi_range(-9,9))
+			if not terrain.ground(p) or Rect2(-224,-115,312,242).has_point(p):
 				continue
-			if p.distance_to(Vector2.ZERO)<68 or (absf(p.x+39)<65 and p.y> -55 and p.y<87):
+			if Rect2(591,-1420,714,688).has_point(p):
 				continue
-			if rng.randf()>0.72:
+			var dense := p.x<450 or p.y>150 or p.distance_to(DOOR)<360
+			if rng.randf()>(0.78 if dense else 0.15):
 				continue
-			var clear := true
-			for q in terrain.trail:
-				if p.distance_to(q)<28:
-					clear = false
-					break
-			if clear:
-				plant(p)
+			if terrain.road.get_closest_point(p).distance_to(p)<47:
+				continue
+			if terrain.road.get_closest_point(p-Vector2(0,42)).distance_to(p-Vector2(0,42))<34:
+				continue
+			plant(p)
 	initial_trees = trees.size()
 
 func _process(dt):
@@ -46,8 +60,10 @@ func _process(dt):
 	if home.glow!=near:
 		home.glow = near
 		home.queue_redraw()
-	var behind := hero.position.y+13<DOOR.y and absf(hero.position.x-DOOR.x)<85 and hero.position.y>DOOR.y-125
-	home.modulate.a = move_toward(home.modulate.a,0.48 if behind else 1.0,dt*8)
+	for house in village+[home]:
+		var local: Vector2 = hero.position-house.position
+		var behind := local.y<21 and local.y> -134 and local.x> -125 and local.x<42 and local.y+local.x*0.86< -70
+		house.modulate.a = move_toward(house.modulate.a,0.4 if behind else 1.0,dt*8)
 
 func at_door() -> bool:
 	return not inside and (hero.position+FEET).distance_to(DOOR)<26
@@ -65,7 +81,7 @@ func valid(p: Vector2) -> bool:
 	var feet := p+FEET
 	if inside:
 		return absf(feet.x)<=110 and feet.y>=-51 and feet.y<=77
-	return terrain.ground(feet) and not VALLEY.CABIN.grow(5).has_point(feet)
+	return terrain.ground(feet) and not terrain.blocked(feet)
 
 func can_place(p,item):
 	if not valid(p) or (inside and item=="Pine"):
@@ -91,7 +107,7 @@ func advance(dt: float,direction: Vector2,sprint: bool,roll: bool):
 		camera.position = Vector2.ZERO
 		if direction.y>0 and absf(feet.x)<12 and feet.y>=73:
 			change_room(false)
-	elif home.opened and direction.y<0 and absf(feet.x-DOOR.x)<10 and feet.y<=DOOR.y+9 and feet.y>=DOOR.y:
+	elif home.opened and direction.x<0 and absf(feet.y-DOOR.y)<13 and (feet.x-DOOR.x)+(feet.y-DOOR.y)/0.86<11 and feet.x>DOOR.x-20:
 		change_room(true)
 
 func room_state() -> Dictionary:
@@ -125,9 +141,11 @@ func load_room(state: Dictionary):
 	hero.punch = 0
 	hero.dash = 0
 	terrain.visible = not inside
+	for house in village:
+		house.visible = not inside
 	home.inside = inside
 	home.position = Vector2.ZERO if inside else DOOR
-	home.z_index = 0 if inside else 200+int(DOOR.y)
+	home.z_index = 0 if inside else 2034+int(DOOR.y)
 	home.modulate = Color.WHITE
 	home.queue_redraw()
 	center = Vector2.ZERO if inside else hero.position
@@ -139,14 +157,14 @@ func load_room(state: Dictionary):
 func change_room(enter: bool):
 	var previous := room_state()
 	inside = enter
-	hero.position = Vector2(0,44) if inside else DOOR+Vector2(0,7)
+	hero.position = Vector2(0,44) if inside else DOOR+Vector2(22,-13)
 	load_room(other_room)
 	other_room = previous
 
 func snapshot() -> Dictionary:
 	var data := room_state()
 	data.merge({
-		"version":1,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
+		"version":1,"region":2,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
 		"position":hero.position,"aim":hero.aim,"tired":hero.tired,
 		"stamina":stamina,"recovery":recovery,"cooldown":cooldown,
 		"slots":gear.slots.duplicate(),"memory":gear.memory.duplicate(),
@@ -158,19 +176,20 @@ func resume_game(data: Dictionary):
 	inside = data.get("inside",false)
 	home.opened = data.get("opened",false)
 	other_room = data.get("other_room",{})
-	if not data.has("valley"):
-		# Replace the original eight placeholder trees, retaining valid lab additions.
-		var old = data.trees.slice(8)
-		data.trees = room_state().trees
-		for p in old:
-			if can_place(p,"Pine"):
-				data.trees.append(p)
-		for id in data.loot:
-			if not valid(data.loot[id]):
-				data.loot[id] = Vector2(22,14)
-		for dog in data.dogs:
-			if not valid(dog[0]):
-				dog[0] = Vector2(74,22)
+	if data.get("region",0)<2:
+		var outside: Dictionary = other_room if inside else data
+		# The original valley generated 59 pines before lab additions.
+		var additions: Array = outside.get("trees",[]).slice(59)
+		outside.trees = room_state().trees
+		for tree in additions:
+			if not terrain.blocked(tree) and tree.distance_to(DOOR)>42:
+				outside.trees.append(tree)
+		for id in outside.loot:
+			if terrain.blocked(outside.loot[id]+FEET):
+				outside.loot[id] = Vector2(25,0)
+		for dog in outside.dogs:
+			if terrain.blocked(dog[0]+FEET):
+				dog[0] = Vector2(40,20)
 	hero.position = data.position if valid(data.position) else Vector2.ZERO
 	hero.aim = data.aim
 	hero.tired = data.tired

@@ -6,10 +6,17 @@ var world
 
 func _process(dt):
 	var feet: Vector2 = world.hero.position+Vector2(0,13)
+	var distance := (feet-position).abs()
+	visible = distance.x<378 and distance.y<341
+	if not visible:
+		return
 	var behind := feet.y<position.y
-	z_index = 200+roundi(position.y)
+	z_index = 2000+roundi(position.y)
 	var obscure := behind and position.y-feet.y<height+10 and absf(feet.x-position.x)<29
 	modulate.a = move_toward(modulate.a,0.3 if obscure else 1.0,dt*10)
+
+func _ready():
+	visible = false
 
 func block(x,y,w,h,c):
 	draw_rect(Rect2(x,y,w,h),Color(c))

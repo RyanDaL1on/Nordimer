@@ -1,5 +1,7 @@
 extends Node2D
 
+var style := 0
+var shop := 0
 var opened := false
 var glow := false
 var angle := 0.0
@@ -44,7 +46,8 @@ func window(x,y):
 	rect(x-15,y+12,30,4,"372331")
 	rect(x-15,y+11,30,2,"ba7d4d")
 
-func doorway():
+func doorway(base: Transform2D):
+	draw_set_transform_matrix(base)
 	rect(-16,-36,32,38,"231a24")
 	rect(-14,-34,28,35,"916143")
 	rect(-12,-32,24,33,"100f1b")
@@ -52,14 +55,14 @@ func doorway():
 		for i in 4:
 			draw_rect(Rect2(-14-i,-34-i,28+2*i,35+2*i),Color(1,1,1,0.9/(i+1)),false,1)
 	if angle<1:
-		draw_set_transform(Vector2(-11*angle,0),0,Vector2(1-0.8*angle,1))
+		draw_set_transform_matrix(base*Transform2D(0,Vector2(1-0.8*angle,1),0,Vector2(-11*angle,0)))
 		for x in range(-11,11,4):
 			rect(x,-31,3,30,"875038" if x%3 else "754034")
 		for y in [-27,-8]:
 			rect(-11,y,20,3,"412732")
 			rect(-9,y,2,2,"be9860")
 		rect(6,-17,3,3,"f3bf62")
-		draw_set_transform(Vector2.ZERO)
+		draw_set_transform_matrix(base)
 	else:
 		rect(-11,-31,5,31,"62392c")
 		rect(-7,-30,1,29,"b87940")
@@ -68,7 +71,7 @@ func doorway():
 	rect(-19,3,38,3,"664338")
 
 func _draw():
-	rng.seed = 493
+	rng.seed = 493+style
 	if inside:
 		rect(-620,-380,1240,760,"0c0e19")
 		wood(-122,-100,244,40)
@@ -88,43 +91,70 @@ func _draw():
 		rect(-15,81,30,10,"15111c")
 		rect(-14,81,28,3,"c58c54")
 		return
-	rect(-75,-12,150,17,"14243385")
-	rect(-68,-53,136,54,"24202a")
-	wood(-65,-50,130,48)
-	for x in [-63,-19,19,63]:
-		beam(x,-51,53)
-	for x in [-41,41]:
-		window(x,-25)
-	for x in [-67,16]:
-		rect(x,-3,51,5,"352931")
-	# Chimney and overlapping slate shingles.
-	rect(36,-98,16,36,"322835")
+	exterior()
+
+func exterior():
+	# An east-facing long wall and a south gable meet at the corner.
+	var east := Transform2D(Vector2(1,-0.86),Vector2.DOWN,Vector2.ZERO)
+	draw_set_transform_matrix(east)
+	wood(-38,-46,76,47)
+	for x in [-36,36]:
+		beam(x,-46,48)
+	doorway(east)
+	for x in [-26,26]:
+		rect(x-6,-31,12,19,"341f26")
+		rect(x-4,-29,8,15,"ffbc56")
+		rect(x-4,-23,8,2,"68362c")
+		rect(x-1,-29,2,15,"68362c")
+	draw_set_transform(Vector2.ZERO)
+	wood(-122,-12,84,46)
+	for x in [-120,-80,-39]:
+		beam(x,-13,48)
+	for x in [-100,-59]:
+		window(x,10)
+	rect(-124,30,89,5,"3b2931")
+	for j in 39:
+		var w := j+5
+		rect(-80-w,-51+j,2*w,2,"794634" if j%6 else "452931")
+	rect(-125,-13,90,5,"442836")
+	draw_circle(Vector2(-80,-28),7,Color("38242c"))
+	draw_circle(Vector2(-80,-28),5,Color("ffcd72"))
+	rect(-81,-33,2,10,"633328")
+	rect(-85,-29,10,2,"633328")
+	# Alternating rows of shingles on the two roof planes.
+	var colors = [["54577b","383b5b","78789a"],["965144","67313a","c17b57"],["397070","264758","5c9691"],["765776","503855","aa7883"]][style]
+	for side in [-1,1]:
+		var slope := Transform2D(Vector2(1,-0.86),Vector2(side*1.08,1),Vector2(-83,-55))
+		draw_set_transform_matrix(slope)
+		rect(0,0,84,44,"251c2c")
+		for j in 7:
+			for k in 10:
+				var x := k*8+1+(j%2)*3
+				var c := Color(colors[0 if side==1 else 1]).lightened(rng.randf_range(-0.09,0.1))
+				rect(x,j*6,7,5,c)
+				rect(x,j*6+4,7,1,colors[2] if side==1 else colors[0])
+		rect(0,41,84,3,"2d2335")
+		rect(0,0,3,44,"c18a58")
+	draw_set_transform_matrix(Transform2D(Vector2(1,-0.86),Vector2.DOWN,Vector2(-83,-56)))
+	rect(0,-2,86,6,"352737")
+	rect(0,-2,86,2,"bf9070")
+	draw_set_transform(Vector2.ZERO)
+	rect(-59,-116,17,33,"312432")
 	for j in 6:
-		rect(38,-96+j*5,12,4,"735052")
-		rect(41+j%2*5,-96+j*5,1,4,"342532")
-	rect(34,-101,20,5,"443244")
-	rect(34,-101,20,1,"ae8380")
-	for j in 8:
-		var w := 55+j*3
-		var y := -84+j*5
-		rect(-w,y,w*2,8,"211e30")
-		for x in range(-w+2,w-6,8):
-			var shade = ["404260","555778","454963","343a59"][rng.randi_range(0,3)]
-			rect(x,y,7,6,shade)
-			rect(x,y+4,6,1,"747395")
-	rect(-57,-87,114,5,"262138")
-	rect(-56,-87,112,2,"79799a")
-	rect(-78,-43,156,5,"322332")
-	rect(-76,-43,152,1,"b5805e")
-	for j in 30:
-		var span := j+1
-		rect(-span,-70+j,span*2,2,"302132")
-		if span>4:
-			rect(-span+4,-70+j,span*2-8,1,"80503d" if j%5 else "4c3032")
-		for side in [-1,1]:
-			rect(span*side-2,-71+j,4,4,"c18a58")
-	draw_circle(Vector2(0,-50),6,Color("342032"))
-	draw_circle(Vector2(0,-50),4,Color("ffcb69"))
-	rect(-1,-54,2,9,"533439")
-	rect(-4,-51,9,2,"533439")
-	doorway()
+		rect(-57,-114+j*5,13,4,"935b4e")
+		rect(-53+j%2*4,-114+j*5,1,4,"472733")
+	rect(-61,-118,21,5,"422d38")
+	rect(-61,-118,21,2,"bd9284")
+	if shop:
+		for i in 12:
+			var c := "ffe1ac" if i%2 else ("b44740" if shop==1 else "337b6e")
+			rect(-128+i*8,-10,8,14,c)
+			rect(-128+i*8,4,8,4,Color(c).darkened(0.25))
+		rect(-94,9,28,22,"2e1d29")
+		rect(-92,11,24,18,"825038")
+		if shop==1:
+			draw_line(Vector2(-85,24),Vector2(-74,14),Color("fff3c8"),3)
+			draw_line(Vector2(-86,18),Vector2(-79,25),Color("efae52"),2)
+		else:
+			rect(-82,13,5,6,"ffdfae")
+			draw_circle(Vector2(-80,22),5,Color("96f5be"))

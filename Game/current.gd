@@ -1,0 +1,27 @@
+extends Node2D
+
+var seconds := 0.0
+var sections := []
+
+func _process(dt):
+	seconds += dt
+	if seconds>600:
+		seconds -= 600
+	queue_redraw()
+
+func _draw():
+	var camera := get_viewport().get_camera_2d()
+	if not camera:
+		return
+	var view := Rect2(camera.position-Vector2(260,155),Vector2(520,310))
+	for section in sections:
+		if not view.intersects(section[0]):
+			continue
+		for streak in section[1]:
+			var age := fposmod(seconds*streak[2]+streak[3],1.0)
+			var p: Vector2 = streak[0].lerp(streak[1],age)
+			if not view.has_point(p):
+				continue
+			var color := Color(0.57,0.92,1.0,sin(age*PI)*0.55)
+			draw_line(p.round(),(p-(streak[1]-streak[0])*0.15).round(),color)
+			draw_rect(Rect2(p.round()+Vector2(2,3),Vector2(4,1)),color)

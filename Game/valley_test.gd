@@ -21,20 +21,25 @@ func run():
 	field.gear.slots[5] = field.gear.SWORD
 	field.hero.aim = Vector2(1,-1).normalized()
 	field.hero.queue_redraw()
-	field.camera.position = Vector2(-145,-133)
+	field.camera.position = Vector2(-498,-1400)
 	await capture("Mountains")
 	field.camera.position = Vector2.ZERO
 	await capture("Dual")
 	field.gear.slots[4] = ""
 	field.gear.slots[5] = ""
-	for d in [Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT,Vector2.UP]:
-		var edge = field.travel(Vector2.ZERO,d*520)
-		assert(field.valid(edge))
-		assert(edge.length()<320)
-	assert(not field.valid(Vector2(270,0)))
-	assert(not field.valid(Vector2(0,148)))
-	field.hero.position = field.DOOR+Vector2(0,4)
-	field.advance(0.2,Vector2.UP,false,false)
+	assert(field.village.size()==6)
+	for p in field.terrain.trail:
+		if p.distance_to(field.DOOR)>10:
+			assert(field.valid(p-field.FEET))
+		for tree in field.trees:
+			assert(tree.position.distance_to(p)>23)
+	assert(not field.valid(Vector2(1600,0)))
+	assert(not field.valid(Vector2(0,780)))
+	assert(not field.valid(Vector2(-590,0)))
+	assert(not field.valid(Vector2(0,-1520)))
+	assert(field.terrain.river[220].distance_to(field.terrain.far_bank[220])>480)
+	field.hero.position = field.DOOR+Vector2(18,-13)
+	field.advance(0.2,Vector2.LEFT,false,false)
 	assert(not field.inside and field.at_door())
 	field._process(0.2)
 	assert(field.home.glow)
@@ -43,7 +48,7 @@ func run():
 	e.physical_keycode = KEY_E
 	field._input(e)
 	assert(field.home.opened and not field.inside)
-	field.advance(0.12,Vector2.UP,false,false)
+	field.advance(0.12,Vector2.LEFT,false,false)
 	assert(field.inside and field.trees.is_empty())
 	await capture("Interior")
 	var saved = field.snapshot()
@@ -55,8 +60,11 @@ func run():
 	assert(field.inside and field.home.opened)
 	field.advance(0.32,Vector2.DOWN,false,false)
 	assert(not field.inside and field.trees.size()>25)
-	field.hero.position = Vector2(144,-21)
-	field.camera.position = Vector2(165,58)
-	await capture("River")
+	for view in [["River",Vector2(1510,0)],["Narrows",Vector2(1470,-448)],["Candleville",Vector2(914,-980)],["Trail",Vector2(440,-260)]]:
+		field.hero.position = view[1]
+		field.camera.position = view[1]
+		field.hero.queue_redraw()
+		await capture(view[0])
+	print(field.trees.size()," pines, ",roundi(field.terrain.road.get_baked_length())," trail pixels")
 	print("PASS valley boundaries, door glow, entry, saved interior and exit")
 	quit()

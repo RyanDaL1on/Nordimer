@@ -79,6 +79,10 @@ Walk northwest to the grove. Trunks block walking, dashing, knockback and enemy 
 
 ![Cottage and trail](Homestead.png)
 
-The mountain walls bound the north and west. The winding river bounds the east and south. Walk to the cottage door and press E when it glows white. Walk up through the open doorway to enter. Walk down through the gap in the south wall to leave. The interior is intentionally empty. Continue restores the active room, door, and the separate indoor and outdoor item and enemy states.
+The mountain walls bound the north and west. The winding river bounds the east and south. Walk to the cottage door and press E when it glows white. Walk left from the east side through the open doorway to enter. Walk down through the gap in the south wall to leave. The interior is intentionally empty. Continue restores the active room, door, and the separate indoor and outdoor item and enemy states.
+
+Follow the dirt trail east, then north to Candleville. Its four homes and two shops are exterior placeholders. Game/current.gd animates the river from north to south and around the bend to the west.
+
+![Candleville](Candleville.png)
 
 Game/valley.gd draws the landscape and defines the bank, Game/cottage.gd draws both sides of the building, and Game/campaign.gd handles collision, transitions and migration from the placeholder clearing. All carried items should use the two-pass draw_held path in gear.gd so the actor occludes far-side props. Enemy health stays internal. The original pixel Tar is active again with procedural animation. The older experimental tar_sheet.png is retained as unused art.

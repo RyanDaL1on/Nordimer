@@ -1,6 +1,7 @@
 extends Node2D
 
 const LIMIT := Vector2(324,187)
+var bounds := LIMIT
 var hero := preload("res://hero.gd").new()
 var camera := Camera2D.new()
 var center := Vector2.ZERO
@@ -22,6 +23,9 @@ var hurt := 0.0
 
 var trees := []
 const PINE = preload("res://pine.gd")
+
+func can_place_projectile(p: Vector2) -> bool:
+	return Rect2(-342,-210,684,420).has_point(p)
 
 func can_place(_p,_item):
 	return true
@@ -50,12 +54,12 @@ func travel(start: Vector2,motion: Vector2) -> Vector2:
 	var steps := maxi(1,ceili(motion.length()/5))
 	var pos := start
 	for i in steps:
-		pos = (pos+motion/steps).clamp(-LIMIT,LIMIT)
+		pos = (pos+motion/steps).clamp(-bounds,bounds)
 		for tree in trees:
 			var offset: Vector2 = pos+feet-tree.position
 			if offset.length_squared()<121:
 				var normal := Vector2.DOWN if offset.is_zero_approx() else offset.normalized()
-				pos = (tree.position+normal*11-feet).clamp(-LIMIT,LIMIT)
+				pos = (tree.position+normal*11-feet).clamp(-bounds,bounds)
 	return pos
 
 func spawn_tar(p):
@@ -98,10 +102,10 @@ func _ready():
 	camera.position_smoothing_enabled = false
 
 func sort_actors():
-	hero.z_index = 213+roundi(hero.position.y)
+	hero.z_index = 2013+roundi(hero.position.y)
 	gear.z_index = hero.z_index+1
 	for dog in dogs:
-		dog.z_index = 213+roundi(dog.position.y)
+		dog.z_index = 2013+roundi(dog.position.y)
 
 func _process(_dt):
 	sort_actors()

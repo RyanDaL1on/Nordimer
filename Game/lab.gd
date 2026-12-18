@@ -66,7 +66,7 @@ func slide():
 
 func drop():
 	var p: Vector2 = world.get_canvas_transform().affine_inverse()*cursor
-	if cursor.x<0 or cursor.x>=LEFT or cursor.y<0 or cursor.y>=270 or p.abs().x>world.LIMIT.x or p.abs().y>world.LIMIT.y:
+	if cursor.x<0 or cursor.x>=LEFT or cursor.y<0 or cursor.y>=270 or p.abs().x>world.bounds.x or p.abs().y>world.bounds.y:
 		return
 	if not world.can_place(p,item):
 		return

@@ -162,7 +162,7 @@ func _process(dt):
 		closest()
 		for i in range(shots.size()-1,-1,-1):
 			shots[i][0] += shots[i][1]*get_parent().tuning["Fireball speed"]*dt
-			if not Rect2(-342,-210,684,420).has_point(shots[i][0]):
+			if shots[i][0].distance_to(hero.position)>600 or not get_parent().can_place_projectile(shots[i][0]):
 				shots.remove_at(i)
 	queue_redraw()
 	hud.queue_redraw()
