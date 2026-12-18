@@ -10,6 +10,7 @@ const IRON = [".....####.....","...##WMMM##...","..#WWMJMMMJ#..",".#WMMMJMMMJJ#.
 const VISOR = [".#J#......#J#.",".#M#......#M#.",".#D#......#D#.","..#........#.."]
 const SIDE_GUARD = [".#JJMJ#.......",".#DJMJ#.......","..#DJJ#.......","...###........"]
 const NECK = [".#JJMJJJJJMJ#.",".#DJJJJJJJJD#.","..#DDDDDDDD#..","...########..."]
+var equipment
 var helmet := false
 
 const FRONT = [
@@ -216,6 +217,8 @@ func _draw():
 	var face := pose.w
 	var heading := sector(travel) if moving else face
 	var far_leg := -1 if heading in [0,1,7] else 1
+	if equipment:
+		equipment.draw_held(self,face,true)
 	leg(far_leg,heading,frame,bob)
 	leg(-far_leg,heading,frame,bob)
 	var profile := face in [0,4]
@@ -239,6 +242,8 @@ func _draw():
 	if tired:
 		var t := fmod(time*2,1.0)
 		draw_rect(Rect2(8+floor(t*4),-9-floor(t*6),3,2),Color(1,1,1,1-t))
+	if equipment:
+		equipment.draw_held(self,face,false)
 	if not show_indicator:
 		return
 	var dot := (aim*21).round()

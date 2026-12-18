@@ -23,6 +23,9 @@ var hurt := 0.0
 var trees := []
 const PINE = preload("res://pine.gd")
 
+func can_place(_p,_item):
+	return true
+
 func plant(p):
 	var tree = PINE.new()
 	tree.world = self
@@ -87,6 +90,7 @@ func _ready():
 	lab.setup(self)
 	tuning = lab.values
 	grove()
+	hero.equipment = gear
 	add_child(hero)
 	add_child(gear)
 	sort_actors()

@@ -207,20 +207,6 @@ func _draw():
 				draw_line(shine-Vector2.UP*2,shine+Vector2.UP*2,Color.WHITE)
 	if swing>0:
 		draw_attack()
-	for slot in [4,5]:
-		if slots[slot] != SWORD:
-			continue
-		var pose := held_pose(slot)
-		var grip := pose.origin
-		var angle := pose.get_rotation()
-		if swing > 0 and armed:
-			var progress := 1.0-swing/duration
-			angle = heading.angle()+PI/2+lerpf(-spread,spread,minf(1,progress*1.65))
-			for i in 13:
-				var ray := Vector2.UP.rotated(angle-i*0.055)
-				draw_line(grip+ray*13,grip+ray*16,Color(0.7,0.95,1,0.8-i*0.06),1.5)
-		icon(self,SWORD,grip-Vector2(0.5,7.5).rotated(angle),angle)
-		draw_rect(Rect2(grip.round()-Vector2.ONE,Vector2(2,2)),Color("ffbd89"))
 	for shot in shots:
 		var p: Vector2 = shot[0]
 		for i in range(12,0,-1):
@@ -236,3 +222,21 @@ func _draw():
 			var offset := Vector2.UP.rotated(i*TAU/9)*(6+16*(1-pow(1-age,3)))
 			offset.y -= age*age*12
 			draw_circle((smoke_origin+offset).round(),3.5-age*2,Color(0.85,0.86,0.94,0.85*(1-age)))
+
+# All carried props use this two-pass renderer.
+func draw_held(canvas,face,behind):
+	for slot in [4,5]:
+		var hidden: bool = face in [5,6,7] or (face in [0,4] and slot==5)
+		if hidden!=behind or slots[slot] != SWORD:
+			continue
+		var pose := held_pose(slot)
+		var grip: Vector2 = pose.origin-hero.position
+		var angle := pose.get_rotation()
+		if swing > 0 and armed:
+			var progress := 1.0-swing/duration
+			angle = heading.angle()+PI/2+lerpf(-spread,spread,minf(1,progress*1.65))
+			for i in 13:
+				var ray := Vector2.UP.rotated(angle-i*0.055)
+				canvas.draw_line(grip+ray*13,grip+ray*16,Color(0.7,0.95,1,0.8-i*0.06),1.5)
+		icon(canvas,SWORD,grip-Vector2(0.5,7.5).rotated(angle),angle)
+		canvas.draw_rect(Rect2(grip.round()-Vector2.ONE,Vector2(2,2)),Color("ffbd89"))

@@ -6,7 +6,7 @@ The playable game and its history live on [nordimer-prototype](https://github.co
 
 ## Start here
 
-- New Game opens the campaign starter clearing without an intro. Existing progress requires a Yes confirmation. No is preselected.
+- New Game opens the campaign homestead without an intro. Existing progress requires a Yes confirmation. No is preselected.
 - Continue loads the local campaign. It is disabled until a valid save exists.
 - Flat World launches the experimental meadow with all three pickups and the pine grove. It never updates the campaign.
 - Use the mouse or arrow keys and Enter. Esc closes the current overlay or returns to the menu. Q opens the lab in either mode. R only resets Flat World.
@@ -20,7 +20,7 @@ The campaign saves every two seconds, on focus loss, on return to the menu and o
 Run the checks from the repository root with the portable editor or substitute your Godot executable.
 
 ```powershell
-foreach ($suite in 'test','gear_test','lab_test','combat_test','forest_test','menu_test') {
+foreach ($suite in 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test') {
     .\Tools\Godot_v4.8-stable_win64_console.exe --headless --path Game --script "$suite.gd" --quit-after 60
 }
 ```
@@ -43,7 +43,7 @@ Sprint and dodge share hidden stamina. Exhaustion slows Nordimer and triggers he
 
 Game/hero.gd draws the pixel character. Game/meadow.gd contains the seeded clearing, input and movement. From Game run `godot --headless --script test.gd` with the Godot executable on PATH to check movement.
 
-The photos, character concept and master document are design references. The campaign layout is provisional.
+The photos, character concept and master document are design references. The campaign starts at the woodland cottage.
 
 ## Eight-direction movement
 
@@ -69,8 +69,16 @@ Move uses pixels per second and seconds. Energy controls stamina costs and exhau
 
 Press Q and drag Tar onto the meadow. Tar only spawns through the lab. In Flat World R resets the entire playground. Right-click with an iron sword in either hand for 2 damage across a 42-pixel swing marked by a fading blade trail. With empty hands, right-click for 1 damage within 21 pixels. Tar has 4 HP. Each attack checks the center of each target once, 35% through the swing.
 
-Watch Tar draw back and sidestep before the spear extends. Smoke marks the tip of the thrust. A hit flashes Nordimer red and pushes him back without costing life in the lab. Tar flashes red and briefly shows remaining health when struck. Run Godot with --headless --path Game --script combat_test.gd to verify.
+Watch Tar draw back and sidestep before the spear extends. Smoke marks the tip of the thrust. A hit flashes Nordimer red and pushes him back without costing life in the lab. Tar flashes red when struck. Run Godot with --headless --path Game --script combat_test.gd to verify.
 
 ## Pine grove
 
 Walk northwest to the grove. Trunks block walking, dashing, knockback and enemy movement. Crowns fade as Nordimer passes behind them. Drag Pine from the Q panel to place more trees. Reset Flat World with R. Run Godot with --headless --path Game --script forest_test.gd to check collision and canopy behavior.
+
+## Campaign homestead
+
+![Cottage and trail](Homestead.png)
+
+The mountain walls bound the north and west. The winding river bounds the east and south. Walk to the cottage door and press E when it glows white. Walk up through the open doorway to enter. Walk down through the gap in the south wall to leave. The interior is intentionally empty. Continue restores the active room, door, and the separate indoor and outdoor item and enemy states.
+
+Game/valley.gd draws the landscape and defines the bank, Game/cottage.gd draws both sides of the building, and Game/campaign.gd handles collision, transitions and migration from the placeholder clearing. All carried items should use the two-pass draw_held path in gear.gd so the actor occludes far-side props. Enemy health stays internal. The original pixel Tar is active again with procedural animation. The older experimental tar_sheet.png is retained as unused art.

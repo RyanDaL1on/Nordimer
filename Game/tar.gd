@@ -4,20 +4,36 @@ const REACH := 39.0
 const WIDTH := 5.0
 const WINDUP := 0.55
 const IMPACT := 0.68
-static var SHEET: Texture2D = sheet_texture()
-
-static func sheet_texture() -> Texture2D:
-	# Support the portable launcher before Godot has populated its import cache.
-	var path := "res://tar_sheet.png"
-	if FileAccess.file_exists(ProjectSettings.globalize_path(path)) and not FileAccess.file_exists("res://.godot/uid_cache.bin"):
-		var source := Image.load_from_file(path)
-		source.generate_mipmaps()
-		return ImageTexture.create_from_image(source)
-	return load(path)
-
-func _ready():
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-
+const COLORS := {"#":"100f19","f":"29202d","h":"493643","l":"70515a","r":"ff2820","t":"efd5a1","i":"948780","s":"d6c6ab","b":"874833","d":"50312c"}
+const HEAD := [
+	"....#######....",
+	"...#ssibiii##..",
+	"..#siibiiibi###",
+	".#iiiiisssii#hf",
+	".###########ff#",
+	"..#f#rr#fhdbffh",
+	".#hh##ffhfdff#.",
+	"##hfff##ffdffh#",
+	"#ff##ttt#fdfff#",
+	"###t#t#t#hdff#.",
+	"..##ttt##fdb#..",
+	"...####..###..."]
+const BODY := [
+	"....##h#h##.....",
+	"..##hfhfhfh##h#.",
+	".#fdbfffbffhh#..",
+	".#hb#fffdffhff##",
+	"#fsii###bdfff#..",
+	"#siibiiisdffhh#.",
+	"#bibiiibibff#f#.",
+	".#ibiiiibdffh#..",
+	".#bbssdddbff#...",
+	"..#ddbiibffh#...",
+	"...#ibb#ffhf##..",
+	"....###fffffhh#.",
+	".....#fhffh#f#..",
+	".....###ff###..."]
+const FOOT := ["..#hf#","..#ff#","...#f#","..#hf#",".#hf#.","#llff#","######"]
 var hp := 4
 var flash := 0.0
 var phase := 0.0
@@ -27,6 +43,18 @@ var attacking := false
 var stepping := false
 var world
 var origin := Vector2.ZERO
+
+static func pixels(canvas,rows,p,red=false):
+	for j in rows.size():
+		for i in rows[j].length():
+			var key = rows[j][i]
+			if key!=".":
+				var color := Color(COLORS[key])
+				if red and key!="#":
+					color = color.lerp(Color("ff251e"),0.8)
+				canvas.draw_rect(Rect2(p+Vector2(i,j),Vector2.ONE),color)
+
+var breath := 0.0
 
 func hit(amount):
 	if hp<=0:
@@ -38,6 +66,7 @@ func hit(amount):
 	queue_redraw()
 
 func tick(dt):
+	breath += dt*4
 	flash = maxf(0,flash-dt)
 	if hp<=0:
 		if flash<=0:
@@ -71,26 +100,32 @@ func tick(dt):
 
 func _draw():
 	var flip := -1 if facing.x>0 else 1
-	var frame: int = [0,1,0,2][int(phase*0.75)%4] if stepping else 0
 	var thrust := 0.0
 	var pull := 0.0
 	if attacking:
 		pull = smoothstep(0.0,WINDUP,clock)*(1-smoothstep(WINDUP,IMPACT,clock))
 		thrust = smoothstep(WINDUP,IMPACT,clock)*(1-smoothstep(0.78,1.04,clock))
-		if thrust>0.45:
-			frame = 3
-	var bob := int(stepping and frame==0)
-	var offset := Vector2(0,bob)-facing*pull*3
-	var tint := Color(2.8,0.24,0.25) if flash>0 else Color.WHITE
-	draw_rect(Rect2(-12,12,24,4),Color("101323aa"))
-	draw_set_transform(offset.round(),0,Vector2(flip,1))
-	var cell := SHEET.get_size()/2
-	var region := Rect2(Vector2(frame%2,floori(frame/2.0))*cell,cell)
-	draw_texture_rect_region(SHEET,Rect2(-21,-26,42,42),region,tint)
+	var step := roundi(sin(phase)*3) if stepping else 0
+	var bob := roundi(absf(sin(phase))*2) if stepping else roundi(sin(breath))
+	var red := flash>0
+	var lean := (facing*(thrust*6-pull*3-flash*15)).round()
+	var offset := Vector2(lean.x*flip,bob+lean.y)
+	var tint := Color("ff4531") if red else Color.WHITE
+	draw_rect(Rect2(-10,12,20,3),Color("101323aa"))
+	draw_set_transform(Vector2.ZERO,0,Vector2(flip,1))
+	var wag := sin(breath*1.5)*2
+	draw_polyline(PackedVector2Array([Vector2(5,3),Vector2(12,8+bob),Vector2(17,6+wag),Vector2(16,3+wag)]),Color("261c29"),2)
+	pixels(self,FOOT,Vector2(-7+step,7+mini(0,-step)),red)
+	pixels(self,FOOT,Vector2(1-step,7+mini(0,step)),red)
+	var hip := Vector2(1,5)+offset*0.4
+	draw_line(Vector2(-4+step,9),hip,Color("30212e"),4)
+	draw_line(Vector2(4-step,9),hip,Color("30212e"),4)
+	pixels(self,BODY,Vector2(-6,-5)+(offset*0.55).round(),red)
+	pixels(self,HEAD,Vector2(-12,-15)+offset,red)
 	draw_set_transform(Vector2.ZERO)
-	var palm: Vector2 = [Vector2(-6,-3),Vector2(-11,-4),Vector2(-12,-5),Vector2(-19,-7)][frame]
-	palm.x *= flip
-	palm += offset
+	var palm := Vector2(-flip*5,3+bob)+lean+facing*(thrust*8-pull*3)
+	var elbow := Vector2(-flip*9,2)+lean*0.5
+	draw_polyline(PackedVector2Array([Vector2(-flip*4,-3)+lean*0.5,elbow,palm]),Color("241b27"),4)
 	var tip := palm+facing.rotated(-flip*0.37)*18
 	tip = tip.lerp(facing*REACH,thrust)
 	var axis := (tip-palm).normalized()
@@ -110,6 +145,3 @@ func _draw():
 			var end := facing*REACH if clock>=IMPACT else tip
 			var p := end-facing*(i*1.3+age*3)+side*dir*(1+age*(i%5+3))
 			draw_circle(p.round(),1+age,Color(0.94,0.89,0.79,0.58*(1-age)*thrust))
-	if flash>0 and hp>0:
-		for i in 4:
-			draw_rect(Rect2(-8+i*4,-29,3,2),Color("ff6b53" if i<hp else "281b26"))

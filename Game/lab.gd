@@ -68,6 +68,8 @@ func drop():
 	var p: Vector2 = world.get_canvas_transform().affine_inverse()*cursor
 	if cursor.x<0 or cursor.x>=LEFT or cursor.y<0 or cursor.y>=270 or p.abs().x>world.LIMIT.x or p.abs().y>world.LIMIT.y:
 		return
+	if not world.can_place(p,item):
+		return
 	if item=="Pine":
 		if p.distance_to(world.hero.position+Vector2(0,13))<14:
 			return
@@ -166,7 +168,7 @@ func preview(kind,p):
 			var w := 5+i
 			draw_colored_polygon(PackedVector2Array([top,top+Vector2(w,8),top+Vector2(-w,8)]),Color("51ab8e"))
 	elif kind=="Tar":
-		draw_texture_rect_region(world.TAR.SHEET,Rect2(p-Vector2(9,9),Vector2(18,18)),Rect2(Vector2.ZERO,world.TAR.SHEET.get_size()/2))
+		world.TAR.pixels(self,world.TAR.HEAD,p-Vector2(7,6))
 	else:
 		gear.icon(self,kind,p,0.72 if kind==gear.SWORD else 0.0)
 
