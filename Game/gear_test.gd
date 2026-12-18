@@ -33,7 +33,7 @@ func run():
 	gear = field.gear
 	press(KEY_E)
 	press(KEY_F)
-	assert(not gear.casting and gear.loot.size()==2)
+	assert(not gear.casting and gear.loot.size()==3)
 	field.hero.position = gear.loot[gear.SWORD]+Vector2.RIGHT*24
 	gear.closest()
 	assert(gear.near==gear.SWORD)
@@ -59,6 +59,16 @@ func run():
 		assert(gear.transfer(8,i))
 		assert(gear.transfer(i,8))
 	gear.slots[8] = ""
+	press(KEY_I)
+	field.hero.position = gear.loot[gear.HELMET]
+	press(KEY_E)
+	assert(gear.slots[6]==gear.HELMET)
+	press(KEY_I)
+	click_slot(6,true)
+	click_slot(0,false)
+	assert(field.hero.helmet)
+	assert(gear.transfer(0,6) and not field.hero.helmet)
+	assert(gear.transfer(6,0) and field.hero.helmet)
 	gear.hud.reset()
 	await capture("Inventory")
 	press(KEY_I)
@@ -74,8 +84,8 @@ func run():
 				assert(pose.origin.is_equal_approx(field.hero.position+field.hero.hand_position(slot)))
 	field.hero.moving = false
 	field.hero.aim = Vector2.LEFT
+	field.hero.position = Vector2.ZERO
 	field.hero.queue_redraw()
-	gear.timer = 0
 	await capture("Sword")
 	var attack := InputEventMouseButton.new()
 	attack.button_index = MOUSE_BUTTON_RIGHT
@@ -84,7 +94,13 @@ func run():
 	assert(gear.swing>0)
 	press(KEY_F)
 	press(KEY_Q)
-	assert(gear.smoke>0 and gear.shots.is_empty())
+	assert(not gear.casting and gear.smoke==1.45 and gear.shots.is_empty())
+	field.advance(0.05,Vector2.RIGHT,false,false)
+	assert(field.hero.position.x>gear.smoke_origin.x)
+	gear._process(1.0)
+	assert(gear.smoke>0)
+	press(KEY_F)
+	assert(gear.casting)
 	field.hero.aim = Vector2.LEFT
 	for letter in "FIREBALL":
 		press(letter.unicode_at(0))

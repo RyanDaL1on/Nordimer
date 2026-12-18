@@ -2,8 +2,16 @@ extends Node2D
 
 const COLORS = {
 	"#":"120f20","h":"242031","H":"40384e","s":"d78961","S":"ffbd89",
-	"w":"fff2d5","g":"baabb0","b":"663a32","B":"ad633b","L":"e69a56","d":"38212a","y":"f7bf65"
+	"w":"fff2d5","g":"baabb0","b":"663a32","B":"ad633b","L":"e69a56","d":"38212a","y":"f7bf65",
+	"W":"effaff","M":"a3c0d3","J":"607a99","D":"36455c"
 }
+const IRON = [".....####.....","...##WMMM##...","..#WWMJMMMJ#..",".#WMMMJMMMJJ#.",
+	".#MMJJJMMJJJ#.","#JJJJJJJJJJJD#","#MyMMMMMMMMyJ#",".##JJJJJJJJ##."]
+const VISOR = [".#J#......#J#.",".#M#......#M#.",".#D#......#D#.","..#........#.."]
+const SIDE_GUARD = [".#JJMJ#.......",".#DJMJ#.......","..#DJJ#.......","...###........"]
+const NECK = [".#JJMJJJJJMJ#.",".#DJJJJJJJJD#.","..#DDDDDDDD#..","...########..."]
+var helmet := false
+
 const FRONT = [
 	".....####.....",
 	"...##HHhh##...",
@@ -201,6 +209,9 @@ func _draw():
 	stamp(REAR if rear else (SHIRT if face==2 else PROFILE),-7,shoulder_y)
 	sleeve(-4 if profile else -8,shoulder_y,-swing,profile)
 	stamp(HEADS[face],-7,-16+bob)
+	if helmet:
+		stamp(IRON,-7,-17+bob)
+		stamp(NECK if rear else (VISOR if face==2 else SIDE_GUARD),-7,-9+bob)
 	draw_set_transform(Vector2.ZERO)
 	if tired:
 		var t := fmod(time*2,1.0)

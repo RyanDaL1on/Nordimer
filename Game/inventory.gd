@@ -67,16 +67,9 @@ func figure():
 
 func _draw():
 	if not gear.opened:
-		var line := ""
 		if gear.casting:
-			line = "Fizzle!   Try again" if gear.smoke>0 else "Cast   /   "+gear.typed+"|       Esc   Cancel"
-		elif gear.near != "":
-			line = "[E]   Pick up "+gear.near
-		elif gear.timer>0:
-			line = gear.message
-		if line != "":
-			box(Rect2(119,231,242,27),GOLD)
-			label(line,240,249,12)
+			box(Rect2(192,234,96,22),GOLD)
+			label(gear.typed+"|",240,249,12)
 		return
 	draw_rect(Rect2(0,0,480,270),Color("050912dc"))
 	draw_rect(Rect2(12,8,456,254),Color("191d2a"))

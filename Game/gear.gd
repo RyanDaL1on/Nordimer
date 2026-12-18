@@ -2,7 +2,10 @@ extends Node2D
 
 const SWORD = "Iron sword"
 const SCROLL = "Fireball scroll"
-const COLORS = {"#":"141221","w":"fffbe3","s":"b0dded","b":"6282a7","g":"ffc961","d":"96532b","r":"cc4626","p":"f2d092"}
+const HELMET = "Iron helmet"
+const HERO = preload("res://hero.gd")
+const FIZZLE_DURATION = 1.45
+const COLORS = {"W":"effaff","M":"a3c0d3","J":"607a99","D":"36455c","y":"f7bf65","#":"141221","w":"fffbe3","s":"b0dded","b":"6282a7","g":"ffc961","d":"96532b","r":"cc4626","p":"f2d092"}
 const BLADE = [
 	"....#....","...#w#...","...#ws#..","...#ws#..","...#ws#..","...#ws#..",
 	"...#ws#..","...#ws#..","...#sb#..","...#sb#..","...#sb#..","...#sb#..",
@@ -11,16 +14,15 @@ const PAPER = [
 	".##########.","#gwwwwwwwpg#","#dggggggggd#",".#pwwwwwgp#.",".#pdddddgp#.",
 	".#pwwwrwgp#.",".#pwrrrwgp#.",".#prrgrrgp#.",".#pwrgrwgp#.",".#pwwwwwgp#.",
 	"#gggggggggd#","#pwwwwwwppd#",".##########."]
-var loot := {SWORD:Vector2(-64,12), SCROLL:Vector2(67,-14)}
+var loot := {HELMET:Vector2(-10,-58), SWORD:Vector2(-64,12), SCROLL:Vector2(67,-14)}
 var slots := ["","","","","","","","",""]
-const EQUIPMENT = ["Helmet","Chest plate","Leggings","Boots"]
+const EQUIPMENT = [HELMET,"Chest plate","Leggings","Boots"]
 var memory := ["","",""]
 var opened := false
 var casting := false
 var typed := ""
 var near := ""
-var message := ""
-var timer := 0.0
+var smoke_origin := Vector2.ZERO
 var swing := 0.0
 var smoke := 0.0
 var shots := []
@@ -32,10 +34,6 @@ func _ready():
 	add_child(layer)
 	hud.gear = self
 	layer.add_child(hud)
-
-func tell(note):
-	message = note
-	timer = 2.0
 
 func closest():
 	near = ""
@@ -52,15 +50,11 @@ func pickup():
 		return
 	var pocket := slots.find("",6)
 	if pocket < 0:
-		tell("Pockets full")
 		return
 	slots[pocket] = near
 	loot.erase(near)
 	if near == SCROLL:
 		memory[0] = "Fireball"
-		tell("Fireball memorized    /    F to cast")
-	else:
-		tell("Iron sword    /    I to equip")
 	closest()
 
 func fits(item, index):
@@ -74,6 +68,8 @@ func transfer(a,b):
 	var previous = slots[a]
 	slots[a] = slots[b]
 	slots[b] = previous
+	hero.helmet = slots[0] == HELMET
+	hero.queue_redraw()
 	return true
 
 func handle(event):
@@ -93,7 +89,9 @@ func handle(event):
 					shots.append([hero.position+hero.aim*14,hero.aim])
 					casting = false
 				elif not "fireball".begins_with(typed):
-					smoke = 0.45
+					casting = false
+					smoke_origin = hero.position
+					smoke = FIZZLE_DURATION
 					typed = ""
 			return true
 		if key == KEY_I or (opened and key == KEY_ESCAPE):
@@ -108,19 +106,14 @@ func handle(event):
 					typed = ""
 					casting = true
 					hero.moving = false
-				else:
-					tell("Find the Fireball scroll first")
 	if not opened and not casting and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		if slots[4] == SWORD or slots[5] == SWORD:
 			if swing <= 0:
 				swing = 0.32
-		else:
-			tell("Equip a sword in either hand")
 	return opened or casting
 
 func _process(dt):
 	if not opened:
-		timer -= dt
 		smoke = maxf(0,smoke-dt)
 		swing = maxf(0,swing-dt)
 		closest()
@@ -133,12 +126,15 @@ func _process(dt):
 
 func icon(canvas,item,p,angle=0.0,outline=false):
 	var rows = BLADE if item == SWORD else PAPER
+	if item == HELMET:
+		rows = HERO.IRON + HERO.VISOR
+		angle = 0.0
 	canvas.draw_set_transform(p.round(),angle)
 	for y in rows.size():
 		for x in rows[y].length():
 			var c = rows[y][x]
 			if c != ".":
-				var pixel := Vector2(x-4,y-9) if item == SWORD else Vector2(x-6,y-6)
+				var pixel := Vector2(x-4,y-9) if item == SWORD else Vector2(x-rows[y].length()*0.5,y-6)
 				if outline:
 					canvas.draw_rect(Rect2(pixel-Vector2.ONE,Vector2(3,3)),Color.WHITE)
 				else:
@@ -159,10 +155,7 @@ func _draw():
 				draw_circle(p,radius,Color(1,1,1,0.1+0.04*sin(hero.time*6)))
 			icon(self,item,p,angle,true)
 		icon(self,item,p,angle)
-		if item == SCROLL:
-			draw_rect(Rect2(p+Vector2(-21,-23),Vector2(42,12)),Color("121321ce"))
-			draw_string(ThemeDB.fallback_font,p+Vector2(-21,-14),"Fireball",HORIZONTAL_ALIGNMENT_CENTER,42,9,Color("ffda87"))
-		else:
+		if item == SWORD:
 			var glint := fmod(hero.time,2.0)
 			if glint < 0.42:
 				var shine := p+Vector2(1,-8*glint/0.42).rotated(angle)
@@ -193,5 +186,8 @@ func _draw():
 		draw_circle(p,4,Color("ffca38"))
 		draw_circle(p,2,Color("fffee1"))
 	if smoke>0:
+		var age := 1.0-smoke/FIZZLE_DURATION
 		for i in 9:
-			draw_circle(hero.position+Vector2.UP.rotated(i*TAU/9)*(1-smoke*2)*19,3,Color(0.85,0.86,0.94,smoke*2))
+			var offset := Vector2.UP.rotated(i*TAU/9)*(6+16*(1-pow(1-age,3)))
+			offset.y -= age*age*12
+			draw_circle((smoke_origin+offset).round(),3.5-age*2,Color(0.85,0.86,0.94,0.85*(1-age)))

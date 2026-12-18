@@ -26,8 +26,8 @@ Walk.png shows the aligned walk cycles in 32 x 32 cells. Rows run clockwise from
 
 ## Sword and Fireball
 
-Walk left to the sword or right to the scroll. Press E inside the white glow. I opens or closes inventory. Drag the sword to either hand or click the sword and then a hand. Right-click in the meadow to swing.
+Walk left to the sword, right to the scroll or north to the iron helmet. Move the helmet from a pocket to Helm to wear it. Press E inside the white glow. I opens or closes inventory. Drag the sword to either hand or click the sword and then a hand. Right-click in the meadow to swing.
 
-The Fireball scroll occupies one pocket and automatically fills a memory slot. Aim with the mouse, press F, then type Fireball. The final letter launches the projectile. A wrong letter clears the input with a puff of smoke. Escape cancels. R resets the entire playground including items.
+The Fireball scroll occupies one pocket and automatically fills a memory slot. Aim with the mouse, press F, then type Fireball. The final letter launches the projectile. A wrong letter immediately ends casting. Smoke fades over 1.45 seconds. Press F to retry. Escape cancels. R resets the entire playground including items.
 
 Run Godot with --headless --path Game --script gear_test.gd to test interactions.
