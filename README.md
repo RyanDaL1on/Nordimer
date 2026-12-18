@@ -23,3 +23,11 @@ The photos, character concept and master document are design references. This bu
 Mouse aim selects one of eight head and torso poses centered 45 degrees apart. The red dot retains the precise angle. While moving, the legs follow travel independently. Try holding D and circling the mouse around Nordimer.
 
 Walk.png shows the aligned walk cycles in 32 x 32 cells. Rows run clockwise from east through southeast, south, southwest, west, northwest, north and northeast. Columns are the eight stride frames. Run Godot with --path Game --script sheet.gd to regenerate the sheet from the live sprite code.
+
+## Sword and Fireball
+
+Walk left to the sword or right to the scroll. Press E inside the white glow. I opens or closes inventory. Drag the sword to either hand or click the sword and then a hand. Right-click in the meadow to swing.
+
+The Fireball scroll occupies one pocket and automatically fills a memory slot. Aim with the mouse, press F, then type Fireball. The final letter launches the projectile. A wrong letter clears the input with a puff of smoke. Escape cancels. R resets the entire playground including items.
+
+Run Godot with --headless --path Game --script gear_test.gd to test interactions.

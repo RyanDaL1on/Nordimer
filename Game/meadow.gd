@@ -11,13 +11,18 @@ var cooldown := 0.0
 var dodge := Vector2.ZERO
 var requested := false
 var cursor_active := false
+var gear := preload("res://gear.gd").new()
 
 func _ready():
 	add_child(hero)
+	add_child(gear)
 	add_child(camera)
 	camera.position_smoothing_enabled = false
 
 func _input(event):
+	if gear.handle(event):
+		requested = false
+		return
 	if event is InputEventMouseMotion:
 		cursor_active = true
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -30,10 +35,15 @@ func axis(a,b):
 	return int(Input.is_physical_key_pressed(a))-int(Input.is_physical_key_pressed(b))
 
 func _physics_process(dt):
+	if gear.opened:
+		return
 	if cursor_active:
 		var offset := get_global_mouse_position()-hero.position
 		if offset.length()>2:
 			hero.aim = offset.normalized()
+	if gear.casting:
+		hero.queue_redraw()
+		return
 	var direction := Vector2(axis(KEY_D,KEY_A),axis(KEY_S,KEY_W)).normalized()
 	advance(dt,direction,Input.is_key_pressed(KEY_SHIFT),requested)
 	requested = false

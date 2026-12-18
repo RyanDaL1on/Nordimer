@@ -1,0 +1,83 @@
+extends SceneTree
+
+var field
+var gear
+
+func _initialize():
+	run.call_deferred()
+
+func press(key):
+	var e := InputEventKey.new()
+	e.pressed = true
+	e.keycode = key
+	e.physical_keycode = key
+	field._input(e)
+
+func click_slot(index,down):
+	var e := InputEventMouseButton.new()
+	e.position = gear.hud.POINTS[index]
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = down
+	field._input(e)
+
+func capture(file):
+	if "--preview" in OS.get_cmdline_user_args():
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://../"+file+".png")
+
+func run():
+	field = load("res://meadow.tscn").instantiate()
+	root.add_child(field)
+	field.set_physics_process(false)
+	gear = field.gear
+	press(KEY_E)
+	press(KEY_F)
+	assert(not gear.casting and gear.loot.size()==2)
+	field.hero.position = gear.loot[gear.SWORD]+Vector2.RIGHT*24
+	gear.closest()
+	assert(gear.near==gear.SWORD)
+	press(KEY_E)
+	assert(gear.slots[6]==gear.SWORD)
+	field.hero.position = gear.loot[gear.SCROLL]
+	press(KEY_E)
+	assert(gear.slots[7]==gear.SCROLL and gear.memory[0]=="Fireball")
+	press(KEY_I)
+	assert(gear.opened)
+	click_slot(6,true)
+	click_slot(4,false)
+	assert(gear.slots[4]==gear.SWORD and gear.slots[6]=="")
+	click_slot(4,true)
+	click_slot(4,false)
+	click_slot(5,true)
+	click_slot(5,false)
+	assert(gear.slots[5]==gear.SWORD)
+	assert(not gear.transfer(5,0))
+	assert(not gear.transfer(7,4))
+	for i in 4:
+		gear.slots[8] = gear.EQUIPMENT[i]
+		assert(gear.transfer(8,i))
+		assert(gear.transfer(i,8))
+	gear.slots[8] = ""
+	gear.hud.reset()
+	await capture("Inventory")
+	press(KEY_I)
+	var attack := InputEventMouseButton.new()
+	attack.button_index = MOUSE_BUTTON_RIGHT
+	attack.pressed = true
+	field._input(attack)
+	assert(gear.swing>0)
+	press(KEY_F)
+	press(KEY_Q)
+	assert(gear.smoke>0 and gear.shots.is_empty())
+	field.hero.aim = Vector2.LEFT
+	for letter in "FIREBALL":
+		press(letter.unicode_at(0))
+	assert(not gear.casting and gear.shots.size()==1 and not gear.opened)
+	var x = gear.shots[0][0].x
+	gear._process(0.2)
+	assert(gear.shots[0][0].x<x)
+	gear._process(3)
+	assert(gear.shots.is_empty())
+	print("Pickup, slot restrictions, both hands, sword, fizzle and Fireball passed")
+	quit()
