@@ -45,9 +45,13 @@ func run():
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://../Lab.png")
 	for i in 3:
-		mouse(350+48*i,215,true)
+		mouse(346+36*i,215,true)
 		mouse(130+60*i,200,false)
 	assert(field.gear.loot.size()==6)
+	assert(field.dogs.is_empty())
+	mouse(455,215,true)
+	mouse(200,90,false)
+	assert(field.dogs.size()==1 and field.dogs[0].hp==4)
 	for i in 3:
 		field.hero.position = Vector2(-110+60*i,65)
 		field.gear.pickup()

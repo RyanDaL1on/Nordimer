@@ -24,6 +24,54 @@ var typed := ""
 var near := ""
 var smoke_origin := Vector2.ZERO
 var swing := 0.0
+var duration := 0.32
+var armed := false
+var heading := Vector2.RIGHT
+var reach := 0.0
+var spread := 0.0
+var resolved := false
+
+func attack():
+	if swing>0:
+		return
+	armed = slots[4]==SWORD or slots[5]==SWORD
+	heading = hero.aim.normalized()
+	reach = 42.0 if armed else 21.0
+	spread = deg_to_rad(43 if armed else 32)
+	duration = get_parent().tuning["Sword time (s)"] if armed else 0.24
+	swing = duration
+	resolved = false
+
+func strike():
+	resolved = true
+	for dog in get_parent().dogs:
+		var offset: Vector2 = dog.position-hero.position
+		if offset.length()<=reach and (offset.is_zero_approx() or absf(heading.angle_to(offset))<=spread):
+			dog.hit(2 if armed else 1)
+
+func draw_attack():
+	var progress := 1.0-swing/duration
+	var start := heading.angle()-spread
+	var finish := heading.angle()+spread
+	var color := Color("b4efff") if armed else Color("ffd198")
+	var points := PackedVector2Array([hero.position])
+	for i in 25:
+		points.append(hero.position+Vector2.from_angle(lerpf(start,finish,i/24.0))*reach)
+	var fade := minf(1.0,swing/duration*3)
+	draw_colored_polygon(points,Color(color,0.16*fade))
+	draw_arc(hero.position,reach,start,finish,24,Color(color,0.8*fade),1)
+	for i in [1,25]:
+		draw_line(hero.position,points[i],Color(color,0.35*fade))
+	if armed:
+		var sweep := lerpf(start,finish,clampf(progress*1.65,0,1))
+		draw_line(hero.position+Vector2.from_angle(sweep)*12,hero.position+Vector2.from_angle(sweep)*reach,Color(color,0.7*fade),2)
+	else:
+		var grip: Vector2 = hero.position+hero.hand_position(5)
+		var fist := grip.lerp(hero.position+heading*18,sin(PI*progress))
+		draw_line(grip,fist,Color("e3d6b4"),4)
+		draw_rect(Rect2(fist.round()-Vector2(3,3),Vector2(6,6)),Color("291d23"))
+		draw_rect(Rect2(fist.round()-Vector2(2,2),Vector2(4,4)),Color("ffbd89"))
+
 var smoke := 0.0
 var shots := []
 var hud := preload("res://inventory.gd").new()
@@ -107,14 +155,14 @@ func handle(event):
 					casting = true
 					hero.moving = false
 	if not opened and not casting and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		if slots[4] == SWORD or slots[5] == SWORD:
-			if swing <= 0:
-				swing = get_parent().tuning["Sword time (s)"]
+		attack()
 	return opened or casting
 
 func _process(dt):
 	if not opened:
 		smoke = maxf(0,smoke-dt)
+		if swing>0 and not resolved and swing-dt<=duration*0.65:
+			strike()
 		swing = maxf(0,swing-dt)
 		closest()
 		for i in range(shots.size()-1,-1,-1):
@@ -162,18 +210,19 @@ func _draw():
 				var shine := p+Vector2(1,-8*glint/0.42).rotated(angle)
 				draw_line(shine-Vector2.RIGHT*2,shine+Vector2.RIGHT*2,Color.WHITE)
 				draw_line(shine-Vector2.UP*2,shine+Vector2.UP*2,Color.WHITE)
+	if swing>0:
+		draw_attack()
 	for slot in [4,5]:
 		if slots[slot] != SWORD:
 			continue
-		var side := -1 if slot == 4 else 1
 		var pose := held_pose(slot)
 		var grip := pose.origin
 		var angle := pose.get_rotation()
-		if swing > 0:
-			var progress: float = 1.0-swing/get_parent().tuning["Sword time (s)"]
-			angle += side*1.35*sin(TAU*progress)
+		if swing > 0 and armed:
+			var progress := 1.0-swing/duration
+			angle = heading.angle()+PI/2+lerpf(-spread,spread,minf(1,progress*1.65))
 			for i in 13:
-				var ray := Vector2.UP.rotated(angle+side*i*0.055)
+				var ray := Vector2.UP.rotated(angle-i*0.055)
 				draw_line(grip+ray*13,grip+ray*16,Color(0.7,0.95,1,0.8-i*0.06),1.5)
 		icon(self,SWORD,grip-Vector2(0.5,7.5).rotated(angle),angle)
 		draw_rect(Rect2(grip.round()-Vector2.ONE,Vector2(2,2)),Color("ffbd89"))

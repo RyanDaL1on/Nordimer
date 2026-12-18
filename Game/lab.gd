@@ -31,7 +31,7 @@ var serial := 0
 func setup(field):
 	world = field
 	gear = field.gear
-	catalog = [gear.SWORD,gear.SCROLL,gear.HELMET]
+	catalog = [gear.SWORD,gear.SCROLL,gear.HELMET,"Tar"]
 	restore()
 	hide()
 
@@ -67,6 +67,9 @@ func slide():
 func drop():
 	var p: Vector2 = world.get_canvas_transform().affine_inverse()*cursor
 	if cursor.x<0 or cursor.x>=LEFT or cursor.y<0 or cursor.y>=270 or p.abs().x>world.LIMIT.x or p.abs().y>world.LIMIT.y:
+		return
+	if item=="Tar":
+		world.spawn_tar(p.round())
 		return
 	serial += 1
 	gear.loot[item+"|"+str(serial)] = p.round()
@@ -122,7 +125,7 @@ func handle(event):
 			drag = row
 			slide()
 		elif cursor.y>=203 and cursor.y<236:
-			item = catalog[clampi(floori((cursor.x-329)/48),0,2)]
+			item = catalog[clampi(floori((cursor.x-329)/36),0,3)]
 		elif cursor.y>=241 and cursor.y<=264:
 			if cursor.x<401:
 				refill()
@@ -143,6 +146,12 @@ func text_at(s,x,y,size,color,align=HORIZONTAL_ALIGNMENT_LEFT,width=-1):
 func button(x,y,w,s,active=false):
 	rect(x,y,w,18,MINT if active else SLATE)
 	text_at(s,x,y+13,10,INK if active else WHITE,HORIZONTAL_ALIGNMENT_CENTER,w)
+
+func preview(kind,p):
+	if kind=="Tar":
+		world.TAR.pixels(self,world.TAR.HEAD,p-Vector2(7,6))
+	else:
+		gear.icon(self,kind,p,0.72 if kind==gear.SWORD else 0.0)
 
 func _draw():
 	rect(LEFT,0,158,270,INK)
@@ -165,13 +174,13 @@ func _draw():
 		rect(334,y+5,length,3,MINT)
 		rect(331+length,y+3,6,7,GOLD if drag==i else WHITE)
 	text_at("DRAG TO PLACE",330,200,9,GOLD)
-	for i in 3:
-		var x := 329+48*i
-		rect(x,204,46,31,SLATE if item!=catalog[i] else Color("466a71"))
-		gear.icon(self,catalog[i],Vector2(x+23,214),0.72 if i==0 else 0.0)
-		text_at(["Sword","Scroll","Helm"][i],x,233,9,WHITE,HORIZONTAL_ALIGNMENT_CENTER,46)
+	for i in 4:
+		var x := 329+36*i
+		rect(x,204,34,31,SLATE if item!=catalog[i] else Color("466a71"))
+		preview(catalog[i],Vector2(x+17,214))
+		text_at(["Sword","Scroll","Helm","Tar"][i],x,233,9,WHITE,HORIZONTAL_ALIGNMENT_CENTER,34)
 	button(329,242,70,"Refill")
 	button(401,242,70,"Defaults")
 	if item!="":
-		gear.icon(self,item,cursor)
+		preview(item,cursor)
 

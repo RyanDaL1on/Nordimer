@@ -16,6 +16,34 @@ var gear := preload("res://gear.gd").new()
 var lab := preload("res://lab.gd").new()
 var tuning := {}
 
+const TAR = preload("res://tar.gd")
+var dogs := []
+var hurt := 0.0
+
+func spawn_tar(p):
+	var dog := TAR.new()
+	dog.world = self
+	dog.position = p
+	add_child(dog)
+	dogs.append(dog)
+	return dog
+
+func spear_hit(direction):
+	if hurt<=0 and hero.dash<=0:
+		hurt = 0.25
+		hero.position = (hero.position+direction*10).clamp(-LIMIT,LIMIT)
+
+func tick_dogs(dt):
+	for i in range(dogs.size()-1,-1,-1):
+		if not is_instance_valid(dogs[i]):
+			dogs.remove_at(i)
+		else:
+			dogs[i].tick(dt)
+			if dogs[i].is_queued_for_deletion():
+				dogs.remove_at(i)
+	hurt = maxf(0,hurt-dt)
+	hero.modulate = Color(1,0.22,0.22) if hurt>0 else Color.WHITE
+
 func _ready():
 	var layer := CanvasLayer.new()
 	layer.layer = 2
@@ -25,6 +53,7 @@ func _ready():
 	tuning = lab.values
 	add_child(hero)
 	add_child(gear)
+	gear.z_index = 2
 	add_child(camera)
 	camera.position_smoothing_enabled = false
 
@@ -48,6 +77,7 @@ func axis(a,b):
 func _physics_process(dt):
 	if gear.opened:
 		return
+	tick_dogs(dt)
 	if cursor_active and not lab.busy():
 		var offset := get_global_mouse_position()-hero.position
 		if offset.length()>2:

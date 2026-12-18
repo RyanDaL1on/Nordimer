@@ -37,3 +37,9 @@ Run Godot with --headless --path Game --script gear_test.gd to test interactions
 Press Q in the meadow to toggle the side panel. Drag a slider or scroll over its row. WASD remains active. Drag a sword, scroll or helmet onto grass to place another copy. Right-click cancels the drag. I closes the lab and opens inventory.
 
 Move uses pixels per second and seconds. Energy controls stamina costs and exhaustion. World covers pickup range, attacks and camera behavior. Refill resets exhaustion, stamina and dash cooldown. Defaults restores all tuning. Changes last until R or restart. Run Godot with --headless --path Game --script lab_test.gd for lab checks.
+
+## Tar combat lab
+
+Press Q and drag Tar onto the meadow. Tar only spawns through the lab. R resets the entire playground. Right-click with an iron sword in either hand for 2 damage within the blue 42-pixel cone. With empty hands, right-click for 1 damage within 21 pixels. Tar has 4 HP. Each attack checks the center of each target once, 35% through the swing.
+
+Sidestep the orange spear lane before the tip reaches its marker or dash through the strike. A hit flashes Nordimer red and pushes him back without costing life in the lab. Tar flashes red and briefly shows remaining health when struck. Run Godot with --headless --path Game --script combat_test.gd to verify.
