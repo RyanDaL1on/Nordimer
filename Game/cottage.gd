@@ -73,7 +73,7 @@ func doorway(base: Transform2D):
 func _draw():
 	rng.seed = 493+style
 	if inside:
-		rect(-620,-380,1240,760,"0c0e19")
+		rect(-4500,-3200,9000,6400,"0c0e19")
 		wood(-122,-100,244,40)
 		wood(-122,-61,244,144)
 		for y in range(-61,81,7):
@@ -88,6 +88,27 @@ func _draw():
 		for y in [-105,-66,82]:
 			rect(-131,y,262,7,"35222a")
 			rect(-130,y,260,2,"a46c44")
+		# Carved walnut frame, linen pillow and a folded red quilt.
+		rect(-103,-48,34,55,"291b24")
+		rect(-101,-46,30,49,"814732")
+		rect(-99,-42,26,42,"d3b79b")
+		rect(-97,-41,22,10,"af907d")
+		rect(-97,-42,21,9,"fff0ce")
+		rect(-94,-41,14,2,"ffffff")
+		rect(-100,-29,28,30,"632334")
+		rect(-99,-29,24,26,"a53c43")
+		for x in [-97,-78]:
+			rect(x,-26,1,23,"e59658")
+		for y in [-21,-13,-5]:
+			rect(-89,y,5,1,"e59658")
+			rect(-87,y-2,1,5,"e59658")
+		rect(-100,-30,28,4,"f0d8b2")
+		for y in [-49,-2]:
+			rect(-102,y,32,6,"4d2929")
+			rect(-102,y,32,2,"ad643c")
+			for x in [-103,-74]:
+				rect(x,y-3,5,10,"502b2a")
+				rect(x,y-3,5,3,"db9251")
 		rect(-15,81,30,10,"15111c")
 		rect(-14,81,28,3,"c58c54")
 		return

@@ -2,7 +2,7 @@ extends Node2D
 
 const COLORS = {
 	"#":"120f20","h":"242031","H":"40384e","s":"d78961","S":"ffbd89",
-	"w":"fff2d5","g":"baabb0","b":"663a32","B":"ad633b","L":"e69a56","d":"38212a","y":"f7bf65",
+	"w":"fff2d5","g":"baabb0","R":"ad2833","b":"663a32","B":"ad633b","L":"e69a56","d":"38212a","y":"f7bf65",
 	"W":"effaff","M":"a3c0d3","J":"607a99","D":"36455c"
 }
 const IRON = [".....####.....","...##WMMM##...","..#WWMJMMMJ#..",".#WMMMJMMMJJ#.",
@@ -12,6 +12,10 @@ const SIDE_GUARD = [".#JJMJ#.......",".#DJMJ#.......","..#DJJ#.......","...###..
 const NECK = [".#JJMJJJJJMJ#.",".#DJJJJJJJJD#.","..#DDDDDDDD#..","...########..."]
 var equipment
 var helmet := false
+var wear := 0
+var injured := false
+const DENT = ["....#####....","...#WMM#M#...","..#WWM#MMM#..",".#WMJM#MMMM#.",".#MMMMMJMMJ#.","#JJJJJJJJJJJ#","#MyMMMMMMMyJ#",".###########."]
+const CRACKED = ["...###..#....","..#MM#.#M##..","..#WMJ#MMMJ#.",".#WMJ#M#MJJ#.",".#MJ#MMJ#MJ#.","#JJ#JJJJJ#JJ#","#My#MMDMM#yJ#",".##.#####.##."]
 
 const FRONT = [
 	".....####.....",
@@ -171,6 +175,8 @@ func animation_pose() -> Vector4i:
 	var bob := int(abs(swing)==2) if moving else int(sin(time*3)>0.65)
 	if tired:
 		bob = roundi(1.5+sin(time*12))
+	if injured:
+		bob += 1
 	if dash > 0:
 		bob = 2
 	var face := sector(punch_dir if punch>0 else aim)
@@ -225,17 +231,27 @@ func _draw():
 	var rear := face in [5,6,7]
 	draw_set_transform(Vector2.ZERO,0,Vector2(-1 if face in [3,4,5] else 1,1))
 	var shoulder_y := -5+bob
-	sleeve(2 if profile else 4,shoulder_y,swing,profile)
+	var near_slot := 5 if face in [3,6,7] else 4
+	var punch_near: bool = not equipment or equipment.active_hand==near_slot
+	if punch<=0 or punch_near:
+		sleeve(2 if profile else 4,shoulder_y,swing,profile)
 	stamp(REAR if rear else (SHIRT if face==2 else PROFILE),-7,shoulder_y)
 	var arm_x := -4 if profile else -8
-	if punch<=0:
+	if punch<=0 or not punch_near:
 		sleeve(arm_x,shoulder_y,-swing,profile)
-	elif rear:
+	if not punch_near:
+		arm_x = 2 if profile else 4
+	if punch>0 and rear:
 		punch_arm(arm_x,shoulder_y,-1 if face==5 else 1)
-	stamp(HEADS[face],-7,-16+bob)
+	if injured:
+		stamp([".R..","RbR.","bRR.","..R."],-2,shoulder_y+3)
+		var drop := fmod(time*1.6,1.0)
+		draw_rect(Rect2(4,shoulder_y+6+floor(drop*9),1,2),Color("b12f31"))
+	var slump := 2 if injured else 0
+	stamp(HEADS[face],-7,-16+bob+slump)
 	if helmet:
-		stamp(IRON,-7,-17+bob)
-		stamp(NECK if rear else (VISOR if face==2 else SIDE_GUARD),-7,-9+bob)
+		stamp(CRACKED if wear==2 else (DENT if wear==1 else IRON),-7,-17+bob+slump)
+		stamp(NECK if rear else (VISOR if face==2 else SIDE_GUARD),-7,-9+bob+slump)
 	if punch>0 and not rear:
 		punch_arm(arm_x,shoulder_y,-1 if face in [3,4] else 1)
 	draw_set_transform(Vector2.ZERO)

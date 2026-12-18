@@ -7,6 +7,42 @@ var terrain := VALLEY.new()
 var home := preload("res://cottage.gd").new()
 var inside := false
 var other_room := {}
+var collapse := 0.0
+const BED = Rect2(-104,-45,34,51)
+const WAKE = Vector2(-53,-19)
+
+func respawn():
+	if not inside:
+		change_room(true)
+	home.opened = true
+	health = 2
+	collapse = 0
+	hurt = 1.5
+	hit_flash = 0
+	hero.position = WAKE
+	hero.injured = false
+	hero.rotation = 0
+	hero.modulate = Color.WHITE
+	hero.moving = false
+	hero.dash = 0
+	hero.punch = 0
+	requested = false
+	gear.swing = 0
+	gear.casting = false
+	gear.shots.clear()
+	lab.refill()
+	hero.queue_redraw()
+
+func _physics_process(dt):
+	if health>0:
+		super._physics_process(dt)
+		return
+	collapse += dt
+	hero.moving = false
+	hero.rotation = smoothstep(0,0.38,collapse)*PI/2
+	hero.modulate = Color(1,0.65,0.65,1-smoothstep(0.4,0.85,collapse))
+	if collapse>=0.88:
+		respawn()
 var initial_trees := 0
 
 func _draw():
@@ -18,6 +54,8 @@ func can_place_projectile(p: Vector2) -> bool:
 	return valid(p)
 
 func grove():
+	mortal = true
+	other_room = {"loot":{gear.BREAD:Vector2(-42,18)}}
 	bounds = Vector2(1800,1600)
 
 	gear.loot.clear()
@@ -53,6 +91,30 @@ func grove():
 	for pair in [[Vector2(74,-42),"Oak"],[Vector2(-55,86),"Log"],[Vector2(86,62),"Crag"],[Vector2(-186,64),"Oak"],[Vector2(-209,-77),"Stump"],[Vector2(25,-94),"Stones"]]:
 		plant(pair[0],pair[1])
 	initial_trees = trees.size()
+	populate()
+
+func populate():
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	# Woodland margins, well beyond the cottage and town clearings.
+	for anchor in [Vector2(526,-1150),Vector2(530,-838),Vector2(690,98),Vector2(1010,125),Vector2(1230,340)]:
+		var dog = spawn_tar(anchor)
+		for attempt in 100:
+			var a: Vector2 = anchor+Vector2(rng.randf_range(-54,54),rng.randf_range(-52,52))
+			var b := a+Vector2.RIGHT.rotated(rng.randf_range(0,TAU))*rng.randf_range(70,150)
+			if not valid(a) or not valid(b) or not dog.clear_line(a,b):
+				continue
+			if b.distance_to(terrain.TOWN)<365 or b.distance_to(DOOR)<430:
+				continue
+			if Rect2(550,-1460,780,800).has_point(b):
+				continue
+			dog.position = a
+			dog.patrol = PackedVector2Array([a,b])
+			break
+		if dog.patrol.is_empty():
+			dog.patrol = PackedVector2Array([dog.position,travel(dog.position,Vector2.LEFT*65)])
+	for p in [Vector2(167,-63),Vector2(238,100),Vector2(-310,70),Vector2(576,-290),Vector2(804,-370),Vector2(1100,-120)]:
+		spawn_tar(p,true)
 
 func _process(dt):
 	super._process(dt)
@@ -72,6 +134,8 @@ func at_door() -> bool:
 	return not inside and (hero.position+FEET).distance_to(DOOR)<26
 
 func _input(event):
+	if health<=0:
+		return
 	if not lab.free_cam and not gear.opened and not gear.casting and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_E and at_door() and not home.opened:
 		home.opened = true
 		home.glow = false
@@ -83,14 +147,14 @@ func _input(event):
 func valid(p: Vector2) -> bool:
 	var feet := p+FEET
 	if inside:
-		return absf(feet.x)<=110 and feet.y>=-51 and feet.y<=77
+		return not BED.has_point(feet) and absf(feet.x)<=110 and feet.y>=-51 and feet.y<=77
 	return terrain.ground(feet) and not terrain.blocked(feet)
 
 func can_place(p,item):
 	if not valid(p) or (inside and item in lab.SCENERY):
 		return false
 	if inside:
-		return p.y<40 or absf(p.x)>24
+		return p.distance_to(WAKE)>23 and (p.y<40 or absf(p.x)>24)
 	return (p-DOOR).length()>42
 
 func travel(start: Vector2,motion: Vector2) -> Vector2:
@@ -117,7 +181,7 @@ func room_state() -> Dictionary:
 	var enemies := []
 	for dog in dogs:
 		if dog.hp>0:
-			enemies.append([dog.position,dog.hp,dog.facing])
+			enemies.append([dog.position,dog.hp,dog.facing,dog is DEER,dog.patrol,dog.waypoint])
 	var pines := []
 	for pine in trees:
 		pines.append(pine.position if pine.kind=="Pine" else [pine.position,pine.kind])
@@ -127,6 +191,7 @@ func load_room(state: Dictionary):
 	for pine in trees:
 		pine.free()
 	trees.clear()
+	cells.clear()
 	for dog in dogs:
 		dog.free()
 	dogs.clear()
@@ -136,7 +201,10 @@ func load_room(state: Dictionary):
 		else:
 			plant(p)
 	for entry in state.get("dogs",[]):
-		var dog = spawn_tar(entry[0])
+		var dog = spawn_tar(entry[0],entry.size()>3 and entry[3])
+		if entry.size()>=6:
+			dog.patrol = entry[4]
+			dog.waypoint = entry[5]
 		dog.hp = entry[1]
 		dog.facing = entry[2]
 	gear.loot = state.get("loot",{}).duplicate()
@@ -170,7 +238,7 @@ func change_room(enter: bool):
 func snapshot() -> Dictionary:
 	var data := room_state()
 	data.merge({
-		"version":1,"region":3,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
+		"health":health,"version":1,"region":5,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
 		"position":hero.position,"aim":hero.aim,"tired":hero.tired,
 		"stamina":stamina,"recovery":recovery,"cooldown":cooldown,
 		"slots":gear.slots.duplicate(),"memory":gear.memory.duplicate(),
@@ -182,6 +250,16 @@ func resume_game(data: Dictionary):
 	inside = data.get("inside",false)
 	home.opened = data.get("opened",false)
 	other_room = data.get("other_room",{})
+	health = data.get("health",2)
+	hero.injured = health<2
+	if data.get("region",0)<5:
+		var wild: Dictionary = other_room if inside else data
+		wild.dogs.append_array(room_state().dogs)
+	if data.get("region",0)<4:
+		var room: Dictionary = data if inside else other_room
+		if not room.has("loot"):
+			room.loot = {}
+		room.loot[gear.BREAD] = Vector2(-42,18)
 	if data.get("region",0)==2:
 		var yard: Dictionary = other_room if inside else data
 		yard.trees.append_array(room_state().trees.slice(initial_trees-6))
@@ -209,6 +287,8 @@ func resume_game(data: Dictionary):
 	lab.serial = data.serial
 	gear.slots = data.slots
 	gear.memory = data.memory
-	hero.helmet = gear.slots[0]==gear.HELMET
+	gear.sync_helmet()
 	load_room(data)
 	hero.position = travel(hero.position,Vector2.ZERO)
+	if health<=0:
+		respawn()

@@ -66,7 +66,7 @@ func run():
 	field = game.field
 	assert(field.hero.position==Vector2(32,59) and field.hero.helmet)
 	assert(field.gear.memory[0]=="Fireball" and field.gear.loot.size()==1)
-	assert(field.trees.size()==field.initial_trees+1 and field.dogs[0].hp==2)
+	assert(field.trees.size()==field.initial_trees+1 and field.dogs[-1].hp==2 and field.dogs[-1].patrol.is_empty())
 	assert(field.tuning["Walk speed"]==110 and field.lab.serial==1)
 	var key := InputEventKey.new()
 	key.physical_keycode = KEY_Q

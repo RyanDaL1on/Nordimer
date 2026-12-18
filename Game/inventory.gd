@@ -4,7 +4,7 @@ const GOLD = Color("e8c382")
 const INK = Color("090c14")
 const TEXT = Color("f7eed7")
 const POINTS = [Vector2(240,61),Vector2(240,104),Vector2(204,173),Vector2(191,211),Vector2(157,74),Vector2(323,74),Vector2(403,88),Vector2(403,141),Vector2(403,194)]
-const NAMES = ["Helmet","Chest plate","Leggings","Boots","Hand","Hand","Pocket 1","Pocket 2","Pocket 3"]
+const NAMES = ["Helmet","Chest plate","Leggings","Boots","Left","Right","Pocket 1","Pocket 2","Pocket 3"]
 var gear
 var selected := -1
 var hover := -1
@@ -24,6 +24,8 @@ func pointer(event):
 			hover = i
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
+			if event.pressed:
+				gear.eat(hover)
 			reset()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:

@@ -19,13 +19,42 @@ var tuning := {}
 
 const TAR = preload("res://tar.gd")
 var dogs := []
+var health := 2
+var mortal := false
+var hit_flash := 0.0
 var hurt := 0.0
 
 var trees := []
+var cells := {}
+
+func index_tree(tree):
+	var id := Vector2i((tree.position/64).floor())
+	if not cells.has(id):
+		cells[id] = []
+	cells[id].append(tree)
+
+func reindex():
+	cells.clear()
+	for tree in trees:
+		index_tree(tree)
+
+func nearby(a:Vector2,b:Vector2) -> Array:
+	var low := Vector2i(((a.min(b)-Vector2(26,14))/64).floor())
+	var high := Vector2i(((a.max(b)+Vector2(26,14))/64).floor())
+	var found := []
+	for x in range(low.x,high.x+1):
+		for y in range(low.y,high.y+1):
+			var key := Vector2i(x,y)
+			if cells.has(key):
+				found.append_array(cells[key])
+	return found
 const PINE = preload("res://pine.gd")
 
 func can_place_projectile(p: Vector2) -> bool:
 	return Rect2(-342,-210,684,420).has_point(p)
+
+func valid(p: Vector2) -> bool:
+	return p==p.clamp(-bounds,bounds)
 
 func can_place(_p,_item):
 	return true
@@ -38,6 +67,7 @@ func plant(p,kind="Pine"):
 	tree.variant = trees.size()
 	tree.height = 65+(tree.variant*17)%26
 	trees.append(tree)
+	index_tree(tree)
 	add_child(tree)
 
 func grove():
@@ -56,7 +86,7 @@ func travel(start: Vector2,motion: Vector2) -> Vector2:
 	var pos := start
 	for i in steps:
 		pos = (pos+motion/steps).clamp(-bounds,bounds)
-		for tree in trees:
+		for tree in nearby(pos+feet,pos+feet):
 			var anchor: Vector2 = tree.position
 			if tree.kind in ["Log","Crag","Stones"]:
 				anchor.x += clampf(pos.x-anchor.x,-13,13)
@@ -66,8 +96,9 @@ func travel(start: Vector2,motion: Vector2) -> Vector2:
 				pos = (anchor+normal*11-feet).clamp(-bounds,bounds)
 	return pos
 
-func spawn_tar(p):
-	var dog := TAR.new()
+const DEER = preload("res://deer.gd")
+func spawn_tar(p,animal=false):
+	var dog = DEER.new() if animal else TAR.new()
 	dog.world = self
 	dog.position = travel(p,Vector2.ZERO)
 	add_child(dog)
@@ -76,7 +107,12 @@ func spawn_tar(p):
 
 func spear_hit(direction):
 	if hurt<=0 and hero.dash<=0:
-		hurt = 0.25
+		hit_flash = 0.17
+		hurt = 0.5
+		if not gear.absorb() and mortal:
+			health -= 1
+			hero.injured = true
+			hero.queue_redraw()
 		hero.position = travel(hero.position,direction*10)
 
 func tick_dogs(dt):
@@ -88,7 +124,8 @@ func tick_dogs(dt):
 			if dogs[i].is_queued_for_deletion():
 				dogs.remove_at(i)
 	hurt = maxf(0,hurt-dt)
-	hero.modulate = Color(1,0.22,0.22) if hurt>0 else Color.WHITE
+	hit_flash = maxf(0,hit_flash-dt)
+	hero.modulate = Color(1,0.22,0.22) if hit_flash>0 else Color.WHITE
 
 func _ready():
 	var layer := CanvasLayer.new()
@@ -143,6 +180,8 @@ func _physics_process(dt):
 	if gear.opened:
 		return
 	tick_dogs(dt)
+	if health<=0:
+		return
 	if cursor_active and not lab.busy():
 		var offset := get_global_mouse_position()-hero.position
 		if offset.length()>2:

@@ -95,11 +95,27 @@ func peak(x:int,y:int,h:int):
 		rect(a+1,b-1,6,2,"37465a")
 
 func gravel(points: PackedVector2Array):
+	var distance := 0
 	for i in range(1,points.size()):
-		var n := maxi(1,int(points[i].distance_to(points[i-1])))
+		var step := points[i]-points[i-1]
+		var side := step.normalized().orthogonal()
+		var n := maxi(1,roundi(step.length()))
 		for k in n:
-			var p := points[i].lerp(points[i-1],rng.randf())+Vector2(rng.randi_range(-15,15),rng.randi_range(-15,15))
-			rect(p.x,p.y,rng.randi_range(1,5),1,"76503d99" if k%2 else "efd09592")
+			var p := points[i-1]+step*(float(k)/n)
+			distance += 1
+			var rut := sin(distance*0.067)*2.5
+			for signum in [-1,1]:
+				var edge: Vector2 = p+side*signum*(16+sin(distance*0.18)*2+rng.randf_range(-2,3))
+				rect(edge.x-2,edge.y-1,rng.randi_range(2,6),rng.randi_range(1,4),"88593dc0" if k%3 else "b08053aa")
+				if rng.randf()<0.42:
+					var track: Vector2 = p+side*(rut+signum*rng.randf_range(4,7))
+					rect(track.x-2,track.y,4,2,"74493161")
+			if distance%9==0:
+				var heel := p+side*(rut+(-2 if distance%18==0 else 2))
+				rect(heel.x-1,heel.y,3,2,"76472f88")
+				rect(heel.x,heel.y-2,2,1,"69453280")
+			var q := p+side*rng.randf_range(-15,15)
+			rect(q.x,q.y,rng.randi_range(1,5),1,"76503d99" if k%2 else "efd09592")
 
 func _draw():
 	rng.seed = 803
@@ -124,7 +140,7 @@ func _draw():
 		if door.x<TOWN.x:
 			paths.append(PackedVector2Array([Vector2(729,door.y+72),end]))
 		paths.append(PackedVector2Array([door,door+Vector2(65,0),door+Vector2(65,72),end]))
-	for pair in [[40,"36594a"],[34,"705344"],[30,"a57651"],[22,"b88960"]]:
+	for pair in [[33,"80573d"],[30,"a57651"],[22,"b88960"]]:
 		for line in paths:
 			draw_polyline(line,Color(pair[1]),pair[0])
 			for point in line:

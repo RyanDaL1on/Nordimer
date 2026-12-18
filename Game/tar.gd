@@ -60,10 +60,64 @@ func hit(amount):
 	if hp<=0:
 		return
 	hp = maxi(0,hp-amount)
+	pursuit = 6.0
 	flash = 0.2
 	attacking = false
 	clock = -0.32
 	queue_redraw()
+
+var patrol := PackedVector2Array()
+var waypoint := 0
+var pursuit := 0.0
+var repath := 0.0
+var route := PackedVector2Array()
+
+func clear_line(a:Vector2,b:Vector2) -> bool:
+	var start := a+Vector2(0,13)
+	var end := b+Vector2(0,13)
+	for prop in world.nearby(start,end):
+		var p: Vector2 = prop.position
+		if absf(p.x-start.x)>absf(b.x-a.x)+28 or absf(p.y-start.y)>absf(b.y-a.y)+14:
+			continue
+		var near := Geometry2D.get_closest_point_to_segment(p,start,end)
+		if prop.kind in ["Log","Stones","Crag"]:
+			p.x += clampf(near.x-p.x,-13,13)
+			near = Geometry2D.get_closest_point_to_segment(p,start,end)
+		if p.distance_squared_to(near)<120:
+			return false
+	var count := ceili(a.distance_to(b)/5)
+	for i in range(1,count):
+		if not world.valid(a.lerp(b,float(i)/count)):
+			return false
+	return true
+
+func detour(target:Vector2):
+	# A local eight-way search avoids rebuilding the entire forest.
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(-25,-25,51,51)
+	grid.cell_size = Vector2(10,10)
+	grid.offset = position
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	for prop in world.trees:
+		var local: Vector2 = prop.position-position-Vector2(0,13)
+		if local.abs().x>280 or local.abs().y>270:
+			continue
+		var half := 13 if prop.kind in ["Log","Stones","Crag"] else 0
+		for x in range(-2-half/10,3+half/10):
+			for y in range(-2,3):
+				var cell := Vector2i((local/10).round())+Vector2i(x,y)
+				var diff := (Vector2(cell)*10-local).abs()
+				diff.x = maxf(0,diff.x-half)
+				if grid.is_in_boundsv(cell) and diff.length()<13:
+					grid.set_point_solid(cell)
+	for x in range(-25,26):
+		for y in range(-25,26):
+			if not world.valid(position+Vector2(x,y)*10):
+				grid.set_point_solid(Vector2i(x,y))
+	grid.set_point_solid(Vector2i.ZERO,false)
+	var goal := Vector2i(((target-position)/10).round()).clamp(Vector2i(-25,-25),Vector2i(25,25))
+	route = grid.get_point_path(Vector2i.ZERO,goal,true)
 
 var frozen := 0.0
 
@@ -86,18 +140,44 @@ func tick(dt):
 		if previous<IMPACT and clock>=IMPACT:
 			var tip := origin+facing*REACH
 			var closest := Geometry2D.get_closest_point_to_segment(world.hero.position,origin,tip)
-			if closest.distance_to(world.hero.position)<=WIDTH:
+			if closest.distance_to(world.hero.position)<=WIDTH and clear_line(origin,world.hero.position):
 				world.spear_hit(facing)
 		if clock>=1.08:
 			clock = -0.55
 			attacking = false
 	elif flash<=0:
-		if delta.length()>0.1:
-			facing = delta.normalized()
-		if delta.length()>32:
+		pursuit = maxf(0,pursuit-dt)
+		if delta.length()<(124 if not patrol.is_empty() else 182):
+			pursuit = 4
+		if pursuit<=0 and patrol.is_empty():
+			queue_redraw()
+			return
+		var marching := pursuit<=0
+		var target: Vector2 = world.hero.position
+		if marching:
+			if position.distance_to(patrol[waypoint])<5:
+				waypoint = (waypoint+1)%patrol.size()
+			target = patrol[waypoint]
+			delta = target-position
+		repath -= dt
+		var clear := clear_line(position,target)
+		if not clear and repath<=0:
+			detour(target)
+			repath = 0.48
+		while not route.is_empty() and position.distance_to(route[0])<4:
+			route.remove_at(0)
+		var steer: Vector2 = delta if clear or route.is_empty() else route[0]-position
+		if steer.length()>0.1:
+			facing = steer.normalized()
+		if marching:
 			stepping = true
-			phase += dt*12
-			position = world.travel(position,facing*minf(36*dt,delta.length()-32))
+			phase += dt*9
+			position = world.travel(position,facing*minf(32*dt,steer.length()))
+		elif delta.length()>32 or not clear:
+			stepping = true
+			phase += dt*14
+			var speed := 68 if delta.length()>74 else 49
+			position = world.travel(position,facing*minf(speed*dt,delta.length()-32 if clear else steer.length()))
 		elif clock>=0:
 			clock = 0
 			origin = position

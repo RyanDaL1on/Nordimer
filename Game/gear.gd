@@ -17,6 +17,12 @@ const SHAPES = {
 }
 var damage := 1
 const SCROLL = "Fireball scroll"
+const MEAT = "Raw deer meat"
+const VENISON = ["....#####...","..##wwwww#..",".#wwrrrrrw#.","#wrrrwwrrrw#","#wrwwrrwrrw#","#wrrrwwrrrw#",".#wrrrrrrw#.","..#wwwww##..","...#####...."]
+const BREAD = "Bread slice"
+const DENTED = "Dented helmet"
+const BROKEN = "Fractured helmet"
+const SLICE = ["..dddddd..",".dggggggd.","dgwwwwwwgd","dgwpwwwpgd","dgwwwpwwgd",".dgwwwwgd.",".dgwpwwgd.",".dgwwwpgd.",".dgwwwwgd.",".dggggggd.","..dddddd.."]
 const HELMET = "Iron helmet"
 const HERO = preload("res://hero.gd")
 const FIZZLE_DURATION = 1.45
@@ -44,12 +50,16 @@ var armed := false
 var heading := Vector2.RIGHT
 var reach := 0.0
 var spread := 0.0
+var weapon := ""
 var resolved := false
 
-func attack():
+var active_hand := 4
+
+func attack(hand := -1):
 	if swing>0:
 		return
-	var weapon = slots[4] if slots[4] in WEAPONS else slots[5]
+	active_hand = hand if hand>=0 else (4 if slots[4] in WEAPONS else 5)
+	weapon = slots[active_hand]
 	armed = weapon in WEAPONS
 	damage = 3 if weapon=="Axe" else (2 if armed else 1)
 	heading = hero.aim.normalized()
@@ -78,18 +88,32 @@ func strike():
 		if offset.length()<=reach and (offset.is_zero_approx() or absf(heading.angle_to(offset))<=spread):
 			dog.hit(damage)
 
+func sweep_phase(progress:float) -> float:
+	match weapon:
+		"Axe": return smoothstep(0.21,0.49,progress)
+		"Saber": return smoothstep(0.04,0.58,progress)
+		"Frostbrand": return smoothstep(0,0.7,progress)
+	return clampf(progress*1.65,0,1)
+
 func draw_attack():
 	if not armed:
 		return
 	var progress := 1.0-swing/duration
-	var sweep := progress*1.65
+	if weapon=="Rapier":
+		var thrust := smoothstep(0.1,0.35,progress)*(1-smoothstep(0.38,0.75,progress))
+		var tip: Vector2 = hero.position+heading*(16+thrust*36)
+		draw_line(tip-heading*22,tip,Color(0.82,0.97,1,thrust),2)
+		return
+	var sweep := sweep_phase(progress) if progress<0.7 else 1+(progress-0.7)*2.5
 	# Short tapered streaks fade behind the moving blade.
 	for band in 3:
 		for i in 24:
 			var t := sweep-i*0.024-band*0.055
 			if t<0 or t>1:
 				continue
-			var ray := heading.rotated(lerpf(-spread,spread,t))
+			var ray := heading.rotated(lerpf(-spread,spread,1-t if weapon=="Saber" else t))
+			if weapon=="Frostbrand" and i%5==0:
+				draw_circle(hero.position+ray*(reach+i*0.25),1,Color("75dfff"))
 			var radius := reach-band*5-i*0.16
 			var width := (1.0-i/24.0)*(3.5-band)
 			draw_line(hero.position+ray*radius,hero.position+ray*(radius-width),Color(0.79,0.97,1.0,width*0.24),2)
@@ -129,7 +153,29 @@ func pickup():
 		memory[1] = "Ice"
 	closest()
 
+func eat(index):
+	if index<6 or slots[index]!=BREAD or get_parent().health!=1:
+		return
+	slots[index] = ""
+	get_parent().health = 2
+	hero.injured = false
+	hero.queue_redraw()
+
+func sync_helmet():
+	hero.helmet = slots[0] in [HELMET,DENTED,BROKEN]
+	hero.wear = 2 if slots[0]==BROKEN else int(slots[0]==DENTED)
+	hero.queue_redraw()
+
+func absorb():
+	if slots[0] not in [HELMET,DENTED]:
+		return false
+	slots[0] = DENTED if slots[0]==HELMET else BROKEN
+	sync_helmet()
+	return true
+
 func fits(item, index):
+	if index==0 and item in [BROKEN,DENTED]:
+		return true
 	if item == "" or index >= 6:
 		return true
 	return item in WEAPONS if index >= 4 else item == EQUIPMENT[index]
@@ -140,7 +186,7 @@ func transfer(a,b):
 	var previous = slots[a]
 	slots[a] = slots[b]
 	slots[b] = previous
-	hero.helmet = slots[0] == HELMET
+	sync_helmet()
 	hero.queue_redraw()
 	return true
 
@@ -178,8 +224,8 @@ func handle(event):
 					typed = ""
 					casting = true
 					hero.moving = false
-	if not opened and not casting and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		attack()
+	if not opened and not casting and event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+		attack(4 if event.button_index==MOUSE_BUTTON_LEFT else 5)
 	return opened or casting
 
 func _process(dt):
@@ -195,7 +241,7 @@ func _process(dt):
 			shots[i][0] += shots[i][1]*get_parent().tuning["Fireball speed"]*dt
 			var hit := false
 			for dog in get_parent().dogs:
-				if dog.position.distance_to(shots[i][0])<15:
+				if dog.hp>0 and dog.position.distance_to(shots[i][0])<15:
 					if shots[i][2]=="ice":
 						dog.frozen = 2.0
 					dog.hit(1 if shots[i][2]=="ice" else 2)
@@ -223,8 +269,13 @@ func icon(canvas,item,p,angle=0.0,outline=false,held=false):
 		rows = TREASURES[item]
 	if item in SHAPES:
 		rows = SHAPES[item]+BLADE.slice(13)
-	if item == HELMET:
-		rows = HERO.IRON + HERO.VISOR
+	if item==MEAT:
+		rows = VENISON
+	if item==BREAD:
+		rows = SLICE
+		angle = 0
+	if item in [HELMET,DENTED,BROKEN]:
+		rows = (HERO.CRACKED if item==BROKEN else (HERO.DENT if item==DENTED else HERO.IRON)) + HERO.VISOR
 		angle = 0.0
 	canvas.draw_set_transform(p.round(),angle)
 	for y in rows.size():
@@ -293,11 +344,22 @@ func draw_held(canvas,face,behind):
 		var pose := held_pose(slot)
 		var grip: Vector2 = pose.origin-hero.position
 		var angle := pose.get_rotation()
-		if swing > 0 and armed:
+		if swing > 0 and armed and slot==active_hand:
 			var progress := 1.0-swing/duration
-			angle = heading.angle()+PI/2+lerpf(-spread,spread,minf(1,progress*1.65))
-			for i in 13:
-				var ray := Vector2.UP.rotated(angle-i*0.055)
-				canvas.draw_line(grip+ray*13,grip+ray*16,Color(0.7,0.95,1,0.8-i*0.06),1.5)
+			var phase := sweep_phase(progress)
+			var rest := angle
+			var cut := heading.angle()+PI/2+lerpf(-spread,spread,1-phase if weapon=="Saber" else phase)
+			angle = lerp_angle(cut,rest,smoothstep(0.7,1,progress))
+			if weapon=="Rapier":
+				angle = lerp_angle(heading.angle()+PI/2,rest,smoothstep(0.75,1,progress))
+				var old := grip
+				grip += heading*12*smoothstep(0.1,0.35,progress)*(1-smoothstep(0.38,0.75,progress))
+				canvas.draw_line(old,grip,Color("211726"),5)
+				canvas.draw_line(old,grip,Color("eecba4"),3)
+			else:
+				for i in 13:
+					var ray := Vector2.UP.rotated(angle-i*0.055*(-1 if weapon=="Saber" else 1))
+					var tint := Color("8adfff") if weapon=="Frostbrand" else Color("fff3db")
+					canvas.draw_line(grip+ray*13,grip+ray*16,Color(tint,(0.8-i*0.06)*(1-smoothstep(0.6,0.95,progress))),2.5 if weapon=="Axe" else 1.5)
 		icon(canvas,slots[slot],grip-Vector2(0.5,7.5).rotated(angle),angle,false,true)
 		canvas.draw_rect(Rect2(grip.round()-Vector2.ONE,Vector2(2,2)),Color("ffbd89"))

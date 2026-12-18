@@ -37,7 +37,7 @@ var serial := 0
 func setup(field):
 	world = field
 	gear = field.gear
-	catalog = [gear.SWORD,gear.SCROLL,gear.HELMET,"Tar","Pine","Axe","Saber","Frostbrand","Ice scroll","Oak","Log","Crag","Stones","Stump","Rapier"]+gear.TREASURES.keys()
+	catalog = [gear.SWORD,gear.SCROLL,gear.HELMET,"Tar","Pine","Axe","Saber","Frostbrand","Ice scroll","Oak","Log","Crag","Stones","Stump","Rapier"]+gear.TREASURES.keys()+[gear.BREAD,"Deer",gear.MEAT]
 	visibility_changed.connect(follow)
 	restore()
 	hide()
@@ -96,11 +96,12 @@ func drop():
 				return
 		if moving_prop:
 			moving_prop.position = p.round()
+			world.reindex()
 		else:
 			world.plant(p.round(),item)
 		return
-	if item=="Tar":
-		world.spawn_tar(p.round())
+	if item in ["Tar","Deer"]:
+		world.spawn_tar(p.round(),item=="Deer")
 		return
 	if moving_loot!="":
 		gear.loot[moving_loot] = p.round()
@@ -178,9 +179,11 @@ func handle(event):
 				world.requested = false
 				free_cam = true
 		elif cursor.y>=185 and cursor.y<203:
-			shelf = (shelf+1)%4
+			shelf = (shelf+1)%5
 		elif cursor.y>=203 and cursor.y<236:
-			item = catalog[shelf*5+clampi(floori((cursor.x-329)/29),0,4)]
+			var slot := shelf*5+clampi(floori((cursor.x-329)/29),0,4)
+			if slot<catalog.size():
+				item = catalog[slot]
 		elif cursor.y>=241 and cursor.y<=264:
 			if cursor.x<401:
 				refill()
@@ -216,6 +219,8 @@ func preview(kind,p):
 		if kind=="Oak":
 			draw_circle(Vector2(0,-20),20,Color("639653"))
 		draw_set_transform(Vector2.ZERO)
+	elif kind=="Deer":
+		world.DEER.head(self,p,1)
 	elif kind=="Tar":
 		world.TAR.pixels(self,world.TAR.HEAD,p-Vector2(7,6))
 	else:
@@ -244,12 +249,12 @@ func _draw():
 	if page==3:
 		button(329,86,142,"Follow Nordimer" if free_cam else "Detach camera",free_cam)
 		text_at("WASD to pan" if free_cam else "Following Nordimer",332,121,10,MINT)
-	button(329,185,142,"Items   %d / 4    >" % (shelf+1))
-	for i in 5:
-		var x := 329+29*i
+	button(329,185,142,"Items   %d / 5    >" % (shelf+1))
+	for i in mini(5,catalog.size()-shelf*5):
+		var x: int = 329+29*i
 		rect(x,204,27,31,SLATE if item!=catalog[shelf*5+i] else Color("466a71"))
 		preview(catalog[shelf*5+i],Vector2(x+13,214))
-		text_at(["Sword","Scroll","Helm","Tar","Pine","Axe","Saber","Frost","Ice","Oak","Log","Crag","Rock","Cut","Foil","Ruby","Key","Coin","Vial","Fang"][shelf*5+i],x,233,8,WHITE,HORIZONTAL_ALIGNMENT_CENTER,27)
+		text_at(["Sword","Scroll","Helm","Tar","Pine","Axe","Saber","Frost","Ice","Oak","Log","Crag","Rock","Cut","Foil","Ruby","Key","Coin","Vial","Fang","Bread","Deer","Meat"][shelf*5+i],x,233,8,WHITE,HORIZONTAL_ALIGNMENT_CENTER,27)
 	button(329,242,70,"Refill")
 	button(401,242,70,"Defaults")
 	if item!="":
