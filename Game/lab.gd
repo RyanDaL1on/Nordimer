@@ -1,0 +1,177 @@
+extends Node2D
+
+# Setting name, minimum, maximum, step, default
+const PAGES = [
+	[["Walk speed",10,250,1,84],["Sprint speed",20,400,1,150],
+	["Tired speed",5,150,1,48],["Dash speed",50,600,5,300],
+	["Dash time (s)",0.04,0.8,0.01,0.16],["Cooldown (s)",0,2,0.01,0.48]],
+	[["Capacity",10,300,5,100],["Sprint cost / s",0,80,1,24],
+	["Dash cost",0,100,1,25],["Recovery / s",1,100,1,32],
+	["Regen delay (s)",0,3,0.05,0.55],["Recover at %",5,100,1,40]],
+	[["Pickup radius",10,100,1,29],["Fireball speed",40,600,5,235],
+	["Sword time (s)",0.1,1,0.01,0.32],["Follow speed",1,30,1,9],
+	["Dead zone X",0,80,1,27],["Dead zone Y",0,70,1,17]]]
+const TABS = ["Move","Energy","World"]
+const GOLD = Color("efc681")
+const MINT = Color("79e3c3")
+const INK = Color("101521")
+const SLATE = Color("303b50")
+const WHITE = Color("e6edf1")
+const LEFT = 322
+var world
+var gear
+var values := {}
+var page := 0
+var drag := -1
+var item := ""
+var cursor := Vector2.ZERO
+var catalog := []
+var serial := 0
+
+func setup(field):
+	world = field
+	gear = field.gear
+	catalog = [gear.SWORD,gear.SCROLL,gear.HELMET]
+	restore()
+	hide()
+
+func restore():
+	for group in PAGES:
+		for spec in group:
+			values[spec[0]] = float(spec[4])
+	refill()
+
+func refill():
+	world.stamina = values["Capacity"]
+	world.hero.tired = false
+	world.recovery = 0
+	world.cooldown = 0
+
+func set_value(spec,amount):
+	var v := clampf(snappedf(amount,spec[3]),spec[1],spec[2])
+	if spec[0] == "Capacity":
+		world.stamina *= v/values["Capacity"]
+	values[spec[0]] = v
+
+func cancel():
+	drag = -1
+	item = ""
+
+func busy():
+	return visible and (cursor.x>=LEFT or drag>=0 or item!="")
+
+func slide():
+	var spec = PAGES[page][drag]
+	set_value(spec,lerpf(spec[1],spec[2],clampf((cursor.x-334)/134,0,1)))
+
+func drop():
+	var p: Vector2 = world.get_canvas_transform().affine_inverse()*cursor
+	if cursor.x<0 or cursor.x>=LEFT or cursor.y<0 or cursor.y>=270 or p.abs().x>world.LIMIT.x or p.abs().y>world.LIMIT.y:
+		return
+	serial += 1
+	gear.loot[item+"|"+str(serial)] = p.round()
+	gear.closest()
+
+func handle(event):
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode==KEY_Q and not gear.casting and not gear.opened:
+			visible = not visible
+			cursor = get_viewport().get_mouse_position()
+			cancel()
+			return true
+		if visible and event.physical_keycode==KEY_ESCAPE:
+			if drag<0 and item=="":
+				hide()
+			cancel()
+			return true
+		if event.physical_keycode==KEY_I:
+			hide()
+			cancel()
+	if not visible or not event is InputEventMouse:
+		return false
+	cursor = event.position
+	if event is InputEventMouseMotion:
+		if drag>=0:
+			slide()
+		return busy()
+	if not event is InputEventMouseButton:
+		return false
+	if not event.pressed and event.button_index==MOUSE_BUTTON_LEFT and (drag>=0 or item!=""):
+		if item!="":
+			drop()
+		else:
+			slide()
+		cancel()
+		return true
+	if not busy():
+		return false
+	if not event.pressed:
+		return true
+	var row := floori((cursor.y-51)/23)
+	if event.button_index==MOUSE_BUTTON_RIGHT:
+		cancel()
+	elif event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN] and row>=0 and row<6:
+		var spec = PAGES[page][row]
+		set_value(spec,values[spec[0]]+spec[3]*(1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1))
+	elif event.button_index==MOUSE_BUTTON_LEFT:
+		if cursor.y<25 and cursor.x>449:
+			hide()
+		elif cursor.y>=28 and cursor.y<49:
+			page = clampi(floori((cursor.x-329)/48),0,2)
+		elif row>=0 and row<6:
+			drag = row
+			slide()
+		elif cursor.y>=203 and cursor.y<236:
+			item = catalog[clampi(floori((cursor.x-329)/48),0,2)]
+		elif cursor.y>=241 and cursor.y<=264:
+			if cursor.x<401:
+				refill()
+			else:
+				restore()
+	return true
+
+func _process(_dt):
+	if visible:
+		queue_redraw()
+
+func rect(x,y,w,h,c):
+	draw_rect(Rect2(x,y,w,h),c)
+
+func text_at(s,x,y,size,color,align=HORIZONTAL_ALIGNMENT_LEFT,width=-1):
+	draw_string(ThemeDB.fallback_font,Vector2(x,y),s,align,width,size,color)
+
+func button(x,y,w,s,active=false):
+	rect(x,y,w,18,MINT if active else SLATE)
+	text_at(s,x,y+13,10,INK if active else WHITE,HORIZONTAL_ALIGNMENT_CENTER,w)
+
+func _draw():
+	rect(LEFT,0,158,270,INK)
+	rect(LEFT,0,1,270,GOLD)
+	text_at("LAB",330,18,13,GOLD)
+	text_at("%d / %d" % [roundi(world.stamina),values["Capacity"]],363,14,10,MINT)
+	rect(363,19,79,3,SLATE)
+	rect(363,19,round(79*world.stamina/values["Capacity"]),3,MINT)
+	text_at("Q",458,18,11,GOLD)
+	for i in 3:
+		button(329+i*48,29,46,TABS[i],page==i)
+	for i in 6:
+		var spec = PAGES[page][i]
+		var v: float = values[spec[0]]
+		var y := 62+23*i
+		text_at(spec[0],332,y,10,WHITE)
+		text_at(str(snappedf(v,0.01)),427,y,10,GOLD,HORIZONTAL_ALIGNMENT_RIGHT,44)
+		var length := roundi(134*inverse_lerp(spec[1],spec[2],v))
+		rect(334,y+5,134,3,SLATE)
+		rect(334,y+5,length,3,MINT)
+		rect(331+length,y+3,6,7,GOLD if drag==i else WHITE)
+	text_at("DRAG TO PLACE",330,200,9,GOLD)
+	for i in 3:
+		var x := 329+48*i
+		rect(x,204,46,31,SLATE if item!=catalog[i] else Color("466a71"))
+		gear.icon(self,catalog[i],Vector2(x+23,214),0.72 if i==0 else 0.0)
+		text_at(["Sword","Scroll","Helm"][i],x,233,9,WHITE,HORIZONTAL_ALIGNMENT_CENTER,46)
+	button(329,242,70,"Refill")
+	button(401,242,70,"Defaults")
+	if item!="":
+		gear.icon(self,item,cursor)
+

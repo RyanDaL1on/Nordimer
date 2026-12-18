@@ -31,3 +31,9 @@ Walk left to the sword, right to the scroll or north to the iron helmet. Move th
 The Fireball scroll occupies one pocket and automatically fills a memory slot. Aim with the mouse, press F, then type Fireball. The final letter launches the projectile. A wrong letter immediately ends casting. Smoke fades over 1.45 seconds. Press F to retry. Escape cancels. R resets the entire playground including items.
 
 Run Godot with --headless --path Game --script gear_test.gd to test interactions.
+
+## Live lab
+
+Press Q in the meadow to toggle the side panel. Drag a slider or scroll over its row. WASD remains active. Drag a sword, scroll or helmet onto grass to place another copy. Right-click cancels the drag. I closes the lab and opens inventory.
+
+Move uses pixels per second and seconds. Energy controls stamina costs and exhaustion. World covers pickup range, attacks and camera behavior. Refill resets exhaustion, stamina and dash cooldown. Defaults restores all tuning. Changes last until R or restart. Run Godot with --headless --path Game --script lab_test.gd for lab checks.

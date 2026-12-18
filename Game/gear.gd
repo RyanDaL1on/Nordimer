@@ -37,7 +37,7 @@ func _ready():
 
 func closest():
 	near = ""
-	var best := 29.0
+	var best: float = get_parent().tuning["Pickup radius"]
 	for item in loot:
 		var distance: float = hero.position.distance_to(loot[item])
 		if distance < best:
@@ -51,9 +51,9 @@ func pickup():
 	var pocket := slots.find("",6)
 	if pocket < 0:
 		return
-	slots[pocket] = near
+	slots[pocket] = near.get_slice("|",0)
 	loot.erase(near)
-	if near == SCROLL:
+	if slots[pocket] == SCROLL:
 		memory[0] = "Fireball"
 	closest()
 
@@ -109,7 +109,7 @@ func handle(event):
 	if not opened and not casting and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		if slots[4] == SWORD or slots[5] == SWORD:
 			if swing <= 0:
-				swing = 0.32
+				swing = get_parent().tuning["Sword time (s)"]
 	return opened or casting
 
 func _process(dt):
@@ -118,7 +118,7 @@ func _process(dt):
 		swing = maxf(0,swing-dt)
 		closest()
 		for i in range(shots.size()-1,-1,-1):
-			shots[i][0] += shots[i][1]*235*dt
+			shots[i][0] += shots[i][1]*get_parent().tuning["Fireball speed"]*dt
 			if not Rect2(-342,-210,684,420).has_point(shots[i][0]):
 				shots.remove_at(i)
 	queue_redraw()
@@ -145,12 +145,13 @@ func held_pose(slot: int) -> Transform2D:
 	return Transform2D(hero.aim.angle()+PI/2,hero.position+hero.hand_position(slot))
 
 func _draw():
-	for item in loot:
-		var p: Vector2 = loot[item]
+	for id in loot:
+		var item: String = id.get_slice("|",0)
+		var p: Vector2 = loot[id]
 		var angle := 0.72 if item == SWORD else -0.2
 		draw_rect(Rect2(p+Vector2(-8,7),Vector2(16,3)),Color("10132988"))
 		p.y += round(sin(hero.time*3))
-		if near == item:
+		if near == id:
 			for radius in [19,15,11]:
 				draw_circle(p,radius,Color(1,1,1,0.1+0.04*sin(hero.time*6)))
 			icon(self,item,p,angle,true)
@@ -169,7 +170,7 @@ func _draw():
 		var grip := pose.origin
 		var angle := pose.get_rotation()
 		if swing > 0:
-			var progress := 1.0-swing/0.32
+			var progress: float = 1.0-swing/get_parent().tuning["Sword time (s)"]
 			angle += side*1.35*sin(TAU*progress)
 			for i in 13:
 				var ray := Vector2.UP.rotated(angle+side*i*0.055)

@@ -13,13 +13,24 @@ var requested := false
 var cursor_active := false
 var gear := preload("res://gear.gd").new()
 
+var lab := preload("res://lab.gd").new()
+var tuning := {}
+
 func _ready():
+	var layer := CanvasLayer.new()
+	layer.layer = 2
+	add_child(layer)
+	layer.add_child(lab)
+	lab.setup(self)
+	tuning = lab.values
 	add_child(hero)
 	add_child(gear)
 	add_child(camera)
 	camera.position_smoothing_enabled = false
 
 func _input(event):
+	if lab.handle(event):
+		return
 	if gear.handle(event):
 		requested = false
 		return
@@ -37,7 +48,7 @@ func axis(a,b):
 func _physics_process(dt):
 	if gear.opened:
 		return
-	if cursor_active:
+	if cursor_active and not lab.busy():
 		var offset := get_global_mouse_position()-hero.position
 		if offset.length()>2:
 			hero.aim = offset.normalized()
@@ -52,26 +63,26 @@ func advance(dt: float, direction: Vector2, sprint: bool, roll: bool):
 	hero.time += dt
 	cooldown -= dt
 	recovery -= dt
-	if roll and cooldown <= 0 and not hero.tired and stamina >= 25:
+	if roll and hero.dash<=0 and cooldown <= 0 and not hero.tired and stamina >= tuning["Dash cost"]:
 		dodge = direction if direction != Vector2.ZERO else hero.aim
-		hero.dash = 0.16
-		stamina -= 25
-		recovery = 0.55
-		cooldown = 0.48
-	var speed := 48.0 if hero.tired else 84.0
-	var motion := direction*speed*dt
+		hero.dash = tuning["Dash time (s)"]
+		stamina -= tuning["Dash cost"]
+		recovery = tuning["Regen delay (s)"]
+		cooldown = tuning["Cooldown (s)"]
+	var speed: float = tuning["Tired speed"] if hero.tired else tuning["Walk speed"]
+	var motion: Vector2 = direction*speed*dt
 	if hero.dash > 0:
-		motion = dodge*300*minf(dt,hero.dash)
+		motion = dodge*tuning["Dash speed"]*minf(dt,hero.dash)
 		hero.dash = maxf(0,hero.dash-dt)
 	elif sprint and direction != Vector2.ZERO and not hero.tired:
-		motion = direction*150*dt
-		stamina = maxf(0,stamina-24*dt)
-		recovery = 0.55
+		motion = direction*tuning["Sprint speed"]*dt
+		stamina = maxf(0,stamina-tuning["Sprint cost / s"]*dt)
+		recovery = tuning["Regen delay (s)"]
 	elif recovery <= 0:
-		stamina = minf(100,stamina+32*dt)
+		stamina = minf(tuning["Capacity"],stamina+tuning["Recovery / s"]*dt)
 	if stamina <= 0:
 		hero.tired = true
-	elif stamina >= 40:
+	elif stamina >= tuning["Capacity"]*tuning["Recover at %"]/100.0:
 		hero.tired = false
 	var old := hero.position
 	hero.position = (old+motion).clamp(-LIMIT,LIMIT)
@@ -80,10 +91,10 @@ func advance(dt: float, direction: Vector2, sprint: bool, roll: bool):
 		hero.travel = (hero.position-old).normalized()
 	hero.phase += old.distance_to(hero.position)*0.29
 	var delta := (hero.position-center).abs()
-	if delta.x>27 or delta.y>17:
+	if delta.x>tuning["Dead zone X"] or delta.y>tuning["Dead zone Y"]:
 		following = true
 	if following:
-		center = center.lerp(hero.position,1.0-exp(-9*dt))
+		center = center.lerp(hero.position,1.0-exp(-tuning["Follow speed"]*dt))
 		if center.distance_to(hero.position)<0.5:
 			center = hero.position
 			following = false

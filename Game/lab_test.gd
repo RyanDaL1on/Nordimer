@@ -1,0 +1,59 @@
+extends SceneTree
+
+var field
+
+func _initialize():
+	run.call_deferred()
+
+func mouse(x,y,down,button=MOUSE_BUTTON_LEFT):
+	var event := InputEventMouseButton.new()
+	event.position = Vector2(x,y)
+	event.button_index = button
+	event.pressed = down
+	field._input(event)
+
+func toggle():
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_Q
+	key.pressed = true
+	field._input(key)
+
+func run():
+	field = load("res://meadow.tscn").instantiate()
+	root.add_child(field)
+	field.set_physics_process(false)
+	var lab = field.lab
+	assert(not lab.visible)
+	toggle()
+	assert(lab.visible)
+	mouse(334,68,true)
+	field.advance(0.1,Vector2.RIGHT,false,false)
+	assert(field.hero.position.x==1)
+	mouse(468,68,false)
+	assert(field.tuning["Walk speed"]==250)
+	mouse(350,68,true,MOUSE_BUTTON_WHEEL_DOWN)
+	assert(field.tuning["Walk speed"]==249)
+	mouse(400,35,true)
+	mouse(468,68,true)
+	mouse(468,68,false)
+	assert(field.stamina==300)
+	mouse(450,250,true)
+	assert(field.stamina==100 and field.tuning["Walk speed"]==84)
+	mouse(350,35,true)
+	if "--preview" in OS.get_cmdline_user_args():
+		await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://../Lab.png")
+	for i in 3:
+		mouse(350+48*i,215,true)
+		mouse(130+60*i,200,false)
+	assert(field.gear.loot.size()==6)
+	for i in 3:
+		field.hero.position = Vector2(-110+60*i,65)
+		field.gear.pickup()
+		assert(field.gear.slots[6+i]==lab.catalog[i])
+	assert(field.gear.loot.size()==3)
+	toggle()
+	assert(not lab.visible)
+	print("Lab toggle, live movement, slider, wheel, reset and duplicate drops passed")
+	quit()
