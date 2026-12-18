@@ -62,6 +62,21 @@ func run():
 	gear.hud.reset()
 	await capture("Inventory")
 	press(KEY_I)
+	for slot in [4,5]:
+		for direction in 16:
+			field.hero.aim = Vector2.RIGHT.rotated(direction*TAU/16)
+			field.hero.moving = true
+			for frame in 8:
+				field.hero.phase = frame*TAU/8
+				field.hero.travel = Vector2.RIGHT.rotated(frame*TAU/8)
+				var pose: Transform2D = gear.held_pose(slot)
+				assert((-pose.y).is_equal_approx(field.hero.aim))
+				assert(pose.origin.is_equal_approx(field.hero.position+field.hero.hand_position(slot)))
+	field.hero.moving = false
+	field.hero.aim = Vector2.LEFT
+	field.hero.queue_redraw()
+	gear.timer = 0
+	await capture("Sword")
 	var attack := InputEventMouseButton.new()
 	attack.button_index = MOUSE_BUTTON_RIGHT
 	attack.pressed = true

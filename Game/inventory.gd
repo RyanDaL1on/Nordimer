@@ -3,7 +3,7 @@ extends Node2D
 const GOLD = Color("e8c382")
 const INK = Color("090c14")
 const TEXT = Color("f7eed7")
-const POINTS = [Vector2(240,61),Vector2(240,104),Vector2(240,155),Vector2(191,211),Vector2(157,74),Vector2(323,74),Vector2(403,88),Vector2(403,141),Vector2(403,194)]
+const POINTS = [Vector2(240,61),Vector2(240,104),Vector2(204,173),Vector2(191,211),Vector2(157,74),Vector2(323,74),Vector2(403,88),Vector2(403,141),Vector2(403,194)]
 const NAMES = ["Helmet","Chest plate","Leggings","Boots","Hand","Hand","Pocket 1","Pocket 2","Pocket 3"]
 var gear
 var selected := -1
@@ -109,7 +109,7 @@ func _draw():
 			label("Helm",p.x,p.y+3,9)
 		else:
 			label(NAMES[i] if i<6 else str(i-5),p.x,p.y+3,9,Color("b6b6c3"))
-	var note := "Drag an item or click it and choose a slot"
+	var note := ""
 	if hover>=0:
 		note = NAMES[hover] if gear.slots[hover]=="" else gear.slots[hover]
 	if selected>=0:

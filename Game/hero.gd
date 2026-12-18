@@ -153,14 +153,10 @@ func leg(side: int, heading: int, frame: int, bob: int):
 func sleeve(x: int, y: int, swing: int, profile: bool):
 	# The shoulder stays sewn into the shirt. Only the forearm swings.
 	for i in SLEEVE.size():
-		var weight := clampf((i-2)/5.0,0,1)
-		var offset := roundi(weight*swing) if profile else 0
-		var raise_hand := int(i>=6 and swing>0) if not profile else 0
-		stamp([SLEEVE[i]],x+offset,y+i-raise_hand)
+		var offset := sleeve_offset(i,swing,profile)
+		stamp([SLEEVE[i]],x+offset.x,y+i+offset.y)
 
-func _draw():
-	draw_rect(Rect2(-8,11,16,4),Color("101329a0"))
-	draw_rect(Rect2(-6,10,12,6),Color("10132960"))
+func animation_pose() -> Vector4i:
 	var frame := posmod(roundi(phase*8/TAU),8)
 	var swing: int = STRIDE[frame] if moving else 0
 	var bob := int(abs(swing)==2) if moving else int(sin(time*3)>0.65)
@@ -169,6 +165,30 @@ func _draw():
 	if dash > 0:
 		bob = 2
 	var face := sector(aim)
+	return Vector4i(frame,swing,bob,face)
+
+func sleeve_offset(row: int, swing: int, profile: bool) -> Vector2i:
+	if profile:
+		return Vector2i(roundi(clampf((row-2)/5.0,0,1)*swing),0)
+	return Vector2i(0,-int(row>=6 and swing>0))
+
+func hand_position(slot: int) -> Vector2:
+	var pose := animation_pose()
+	var profile := pose.w in [0,4]
+	var mirrored := pose.w in [3,4,5]
+	var near_arm := slot == (5 if pose.w in [3,6,7] else 4)
+	var x := (-4 if profile else -8) if near_arm else (2 if profile else 4)
+	var offset := sleeve_offset(7,-pose.y if near_arm else pose.y,profile)
+	return Vector2((x+2+offset.x)*(-1 if mirrored else 1),2.5+pose.z+offset.y)
+
+func _draw():
+	draw_rect(Rect2(-8,11,16,4),Color("101329a0"))
+	draw_rect(Rect2(-6,10,12,6),Color("10132960"))
+	var pose := animation_pose()
+	var frame := pose.x
+	var swing := pose.y
+	var bob := pose.z
+	var face := pose.w
 	var heading := sector(travel) if moving else face
 	var far_leg := -1 if heading in [0,1,7] else 1
 	leg(far_leg,heading,frame,bob)

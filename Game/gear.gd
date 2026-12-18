@@ -145,6 +145,9 @@ func icon(canvas,item,p,angle=0.0,outline=false):
 					canvas.draw_rect(Rect2(pixel,Vector2.ONE),Color(COLORS[c]))
 	canvas.draw_set_transform(Vector2.ZERO)
 
+func held_pose(slot: int) -> Transform2D:
+	return Transform2D(hero.aim.angle()+PI/2,hero.position+hero.hand_position(slot))
+
 func _draw():
 	for item in loot:
 		var p: Vector2 = loot[item]
@@ -165,17 +168,21 @@ func _draw():
 				var shine := p+Vector2(1,-8*glint/0.42).rotated(angle)
 				draw_line(shine-Vector2.RIGHT*2,shine+Vector2.RIGHT*2,Color.WHITE)
 				draw_line(shine-Vector2.UP*2,shine+Vector2.UP*2,Color.WHITE)
-	if slots[4] == SWORD or slots[5] == SWORD:
-		var side := -1 if slots[4] == SWORD else 1
-		var grip: Vector2 = hero.position+Vector2(side*6,2)
-		var angle: float = side*0.45
+	for slot in [4,5]:
+		if slots[slot] != SWORD:
+			continue
+		var side := -1 if slot == 4 else 1
+		var pose := held_pose(slot)
+		var grip := pose.origin
+		var angle := pose.get_rotation()
 		if swing > 0:
 			var progress := 1.0-swing/0.32
-			angle = hero.aim.angle()+PI/2+side*lerpf(1.35,-1.35,progress)
+			angle += side*1.35*sin(TAU*progress)
 			for i in 13:
 				var ray := Vector2.UP.rotated(angle+side*i*0.055)
 				draw_line(grip+ray*13,grip+ray*16,Color(0.7,0.95,1,0.8-i*0.06),1.5)
-		icon(self,SWORD,grip+Vector2.UP.rotated(angle)*6,angle)
+		icon(self,SWORD,grip-Vector2(0.5,7.5).rotated(angle),angle)
+		draw_rect(Rect2(grip.round()-Vector2.ONE,Vector2(2,2)),Color("ffbd89"))
 	for shot in shots:
 		var p: Vector2 = shot[0]
 		for i in range(12,0,-1):
