@@ -17,3 +17,9 @@ Sprint and dodge share hidden stamina. Exhaustion slows Nordimer and triggers he
 Game/hero.gd draws the pixel character. Game/meadow.gd contains the seeded clearing, input and movement. From Game run `godot --headless --script test.gd` with the Godot executable on PATH to check movement.
 
 The photos, character concept and master document are design references. This build has no permanent world layout, combat, or inventory.
+
+## Eight-direction movement
+
+Mouse aim selects one of eight head and torso poses centered 45 degrees apart. The red dot retains the precise angle. While moving, the legs follow travel independently. Try holding D and circling the mouse around Nordimer.
+
+Walk.png shows the aligned walk cycles in 32 x 32 cells. Rows run clockwise from east through southeast, south, southwest, west, northwest, north and northeast. Columns are the eight stride frames. Run Godot with --path Game --script sheet.gd to regenerate the sheet from the live sprite code.

@@ -24,6 +24,19 @@ func run():
 	assert(not field.hero.tired and field.stamina==100)
 	assert(field.center==field.hero.position)
 	print("Movement tests passed")
+	for facing in 8:
+		for offset in [-22.49,0,22.49]:
+			var aim := Vector2.RIGHT.rotated(deg_to_rad(facing*45.0+offset))
+			assert(field.hero.sector(aim)==facing)
+		for walking in 8:
+			field.hero.position = Vector2.ZERO
+			field.hero.aim = Vector2.RIGHT.rotated(facing*TAU/8)
+			field.advance(dt,Vector2.RIGHT.rotated(walking*TAU/8),false,false)
+			assert(field.hero.sector(field.hero.aim)==facing)
+			assert(field.hero.sector(field.hero.travel)==walking)
+	field.hero.aim = Vector2.DOWN
+	field.hero.moving = false
+	print("All 64 aim and movement pairs passed")
 	if "--preview" in OS.get_cmdline_user_args():
 		field.hero.position = Vector2.ZERO
 		field.camera.position = Vector2.ZERO

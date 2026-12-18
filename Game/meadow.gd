@@ -66,6 +66,8 @@ func advance(dt: float, direction: Vector2, sprint: bool, roll: bool):
 	var old := hero.position
 	hero.position = (old+motion).clamp(-LIMIT,LIMIT)
 	hero.moving = hero.position != old
+	if hero.moving:
+		hero.travel = (hero.position-old).normalized()
 	hero.phase += old.distance_to(hero.position)*0.29
 	var delta := (hero.position-center).abs()
 	if delta.x>27 or delta.y>17:
