@@ -110,5 +110,21 @@ func run():
 	assert(gear.shots[0][0].x<x)
 	gear._process(3)
 	assert(gear.shots.is_empty())
-	print("Pickup, slot restrictions, both hands, sword, fizzle and Fireball passed")
+	gear.slots[6] = ""
+	gear.loot["Ice scroll"] = field.hero.position
+	gear.pickup()
+	assert(gear.memory.has("Ice"))
+	press(KEY_F)
+	for letter in "ICE":
+		press(letter.unicode_at(0))
+	var dog = field.spawn_tar(field.hero.position+Vector2.LEFT*26)
+	gear._process(0.05)
+	assert(dog.frozen>0 and dog.hp==3)
+	for weapon in gear.WEAPONS:
+		assert(gear.fits(weapon,4) and gear.fits(weapon,5))
+		gear.slots[4] = weapon
+		gear.swing = 0
+		gear.attack()
+		assert(gear.armed)
+	print("Pickup, slot restrictions, both hands, sword, fizzle Fireball, Ice and weapons passed")
 	quit()

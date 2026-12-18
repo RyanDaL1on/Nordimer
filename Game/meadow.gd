@@ -30,9 +30,10 @@ func can_place_projectile(p: Vector2) -> bool:
 func can_place(_p,_item):
 	return true
 
-func plant(p):
+func plant(p,kind="Pine"):
 	var tree = PINE.new()
 	tree.world = self
+	tree.kind = kind
 	tree.position = p
 	tree.variant = trees.size()
 	tree.height = 65+(tree.variant*17)%26
@@ -56,10 +57,13 @@ func travel(start: Vector2,motion: Vector2) -> Vector2:
 	for i in steps:
 		pos = (pos+motion/steps).clamp(-bounds,bounds)
 		for tree in trees:
-			var offset: Vector2 = pos+feet-tree.position
+			var anchor: Vector2 = tree.position
+			if tree.kind in ["Log","Crag","Stones"]:
+				anchor.x += clampf(pos.x-anchor.x,-13,13)
+			var offset: Vector2 = pos+feet-anchor
 			if offset.length_squared()<121:
 				var normal := Vector2.DOWN if offset.is_zero_approx() else offset.normalized()
-				pos = (tree.position+normal*11-feet).clamp(-bounds,bounds)
+				pos = (anchor+normal*11-feet).clamp(-bounds,bounds)
 	return pos
 
 func spawn_tar(p):
@@ -114,6 +118,8 @@ func _input(event):
 	if lab.handle(event):
 		get_viewport().set_input_as_handled()
 		return
+	if lab.free_cam:
+		return
 	if gear.handle(event):
 		get_viewport().set_input_as_handled()
 		requested = false
@@ -129,6 +135,11 @@ func axis(a,b):
 	return int(Input.is_physical_key_pressed(a))-int(Input.is_physical_key_pressed(b))
 
 func _physics_process(dt):
+	camera.zoom = Vector2.ONE*tuning["Zoom"]
+	if lab.free_cam:
+		var pan := Vector2(axis(KEY_D,KEY_A),axis(KEY_S,KEY_W)).normalized()
+		camera.position = (camera.position+pan*dt*190/camera.zoom.x).clamp(-bounds,bounds)
+		return
 	if gear.opened:
 		return
 	tick_dogs(dt)
@@ -182,7 +193,7 @@ func advance(dt: float, direction: Vector2, sprint: bool, roll: bool):
 		if center.distance_to(hero.position)<0.5:
 			center = hero.position
 			following = false
-	camera.position = center.round()
+	camera.position = center.round() if camera.zoom.x==1 else hero.position.round()
 	hero.queue_redraw()
 
 func _draw():

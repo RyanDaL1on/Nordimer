@@ -88,7 +88,7 @@ func _draw():
 		box(Rect2(p-Vector2(16,16),Vector2(32,32)),border)
 		var item = gear.slots[i]
 		if item != "":
-			gear.icon(self,item,p,0.68 if item==gear.SWORD else 0.0)
+			gear.icon(self,item,p,0.68 if item in gear.WEAPONS else 0.0)
 		elif i==1:
 			label("Chest",p.x,p.y+3,9)
 		elif i==2:

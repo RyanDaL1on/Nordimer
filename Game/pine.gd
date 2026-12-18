@@ -3,11 +3,12 @@ extends Node2D
 var height := 74
 var variant := 0
 var world
+var kind := "Pine"
 
 func _process(dt):
 	var feet: Vector2 = world.hero.position+Vector2(0,13)
-	var distance := (feet-position).abs()
-	visible = distance.x<378 and distance.y<341
+	var distance: Vector2 = (world.camera.position-position).abs()*world.camera.zoom
+	visible = distance.x<360 and distance.y<345
 	if not visible:
 		return
 	var behind := feet.y<position.y
@@ -27,9 +28,43 @@ func _draw():
 	for row in 6:
 		var width := 19-absi(3-row)*3
 		block(-width,row-4,width*2,1,"0d1b2a80")
+	if kind in ["Crag","Stones"]:
+		for i in 5:
+			var x := [-10,5,13,-3,-16][i] as int
+			var h := rng.randi_range(10,24) if kind=="Crag" else rng.randi_range(4,9)
+			for j in h:
+				var w := mini(9,3+j)
+				block(x-w,j-h,2*w,1,"192438")
+				block(x-w+1,j-h,w,1,"8898a2" if j<3 else "51617a")
+				block(x,j-h,w-1,1,"364558")
+			block(x-4,-h,6,2,"8ca267")
+		return
+	if kind in ["Log","Stump"]:
+		var w := 39 if kind=="Log" else 14
+		for i in 13:
+			var shift := absi(i-6)/3
+			block(-w/2+shift,i-12,w-2*shift,1,["231926","603030","a15a34","774231","573134"][mini(i,4)] if i<12 else "231926")
+			if i in [5,8,10]:
+				block(-w/2+3,i-12,w-6,1,"382230")
+		var end := Vector2(w/2-3,-6) if kind=="Log" else Vector2(0,-11)
+		for r in [6,5,3,2]:
+			draw_circle(end,r,Color({6:"281d27",5:"db9653",3:"935032",2:"efb56c"}[r]))
+		block(-w/2+3,-13,8,3,"557c42")
+		return
 	block(-6,-25,12,26,"171a2a")
 	block(-4,-22,6,22,"513638")
 	block(-3,-18,2,16,"86504a")
+	if kind=="Oak":
+		for side in [-1,1]:
+			draw_line(Vector2(0,-12),Vector2(side*16,-32),Color("513638"),5)
+		for pos in [Vector2(-16,-32),Vector2(13,-32),Vector2(0,-44),Vector2(0,-28)]:
+			for i in 25:
+				var p: Vector2 = pos+Vector2(rng.randi_range(-11,11),rng.randi_range(-8,8))
+				draw_circle(p,8,Color("102e31"))
+				draw_circle(p-Vector2(1,3),7,Color("265842"))
+				block(p.x-5,p.y-9,7,3,"44805b")
+				block(p.x-3,p.y-10,3,2,"8ca65c")
+		return
 	for s in [-1,1]:
 		for i in 6:
 			block(s*(4+i)-1,i-6,3,5,"281e2b")

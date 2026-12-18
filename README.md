@@ -86,3 +86,7 @@ Follow the dirt trail east, then north to Candleville. Its four homes and two sh
 ![Candleville](Candleville.png)
 
 Game/valley.gd draws the landscape and defines the bank, Game/cottage.gd draws both sides of the building, and Game/campaign.gd handles collision, transitions and migration from the placeholder clearing. All carried items should use the two-pass draw_held path in gear.gd so the actor occludes far-side props. Enemy health stays internal. The original pixel Tar is active again with procedural animation. The older experimental tar_sheet.png is retained as unused art.
+
+See the [December 18 playtest notes](Playtest.md) for the new weapons, Ice, scenery, detached camera and four lab shelves.
+
+![Camera controls](LabView.png)

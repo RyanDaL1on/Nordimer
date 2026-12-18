@@ -50,6 +50,8 @@ func grove():
 			if terrain.road.get_closest_point(p-Vector2(0,42)).distance_to(p-Vector2(0,42))<34:
 				continue
 			plant(p)
+	for pair in [[Vector2(74,-42),"Oak"],[Vector2(-55,86),"Log"],[Vector2(86,62),"Crag"],[Vector2(-186,64),"Oak"],[Vector2(-209,-77),"Stump"],[Vector2(25,-94),"Stones"]]:
+		plant(pair[0],pair[1])
 	initial_trees = trees.size()
 
 func _process(dt):
@@ -63,13 +65,14 @@ func _process(dt):
 	for house in village+[home]:
 		var local: Vector2 = hero.position-house.position
 		var behind := local.y<21 and local.y> -134 and local.x> -125 and local.x<42 and local.y+local.x*0.86< -70
+		house.z_index = 2034+roundi(house.position.y) if behind else 1950+roundi(house.position.y)
 		house.modulate.a = move_toward(house.modulate.a,0.4 if behind else 1.0,dt*8)
 
 func at_door() -> bool:
 	return not inside and (hero.position+FEET).distance_to(DOOR)<26
 
 func _input(event):
-	if not gear.opened and not gear.casting and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_E and at_door() and not home.opened:
+	if not lab.free_cam and not gear.opened and not gear.casting and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_E and at_door() and not home.opened:
 		home.opened = true
 		home.glow = false
 		home.queue_redraw()
@@ -84,7 +87,7 @@ func valid(p: Vector2) -> bool:
 	return terrain.ground(feet) and not terrain.blocked(feet)
 
 func can_place(p,item):
-	if not valid(p) or (inside and item=="Pine"):
+	if not valid(p) or (inside and item in lab.SCENERY):
 		return false
 	if inside:
 		return p.y<40 or absf(p.x)>24
@@ -117,7 +120,7 @@ func room_state() -> Dictionary:
 			enemies.append([dog.position,dog.hp,dog.facing])
 	var pines := []
 	for pine in trees:
-		pines.append(pine.position)
+		pines.append(pine.position if pine.kind=="Pine" else [pine.position,pine.kind])
 	return {"trees":pines,"dogs":enemies,"loot":gear.loot.duplicate()}
 
 func load_room(state: Dictionary):
@@ -128,7 +131,10 @@ func load_room(state: Dictionary):
 		dog.free()
 	dogs.clear()
 	for p in state.get("trees",[]):
-		plant(p)
+		if p is Array:
+			plant(p[0],p[1])
+		else:
+			plant(p)
 	for entry in state.get("dogs",[]):
 		var dog = spawn_tar(entry[0])
 		dog.hp = entry[1]
@@ -164,7 +170,7 @@ func change_room(enter: bool):
 func snapshot() -> Dictionary:
 	var data := room_state()
 	data.merge({
-		"version":1,"region":2,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
+		"version":1,"region":3,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
 		"position":hero.position,"aim":hero.aim,"tired":hero.tired,
 		"stamina":stamina,"recovery":recovery,"cooldown":cooldown,
 		"slots":gear.slots.duplicate(),"memory":gear.memory.duplicate(),
@@ -176,6 +182,9 @@ func resume_game(data: Dictionary):
 	inside = data.get("inside",false)
 	home.opened = data.get("opened",false)
 	other_room = data.get("other_room",{})
+	if data.get("region",0)==2:
+		var yard: Dictionary = other_room if inside else data
+		yard.trees.append_array(room_state().trees.slice(initial_trees-6))
 	if data.get("region",0)<2:
 		var outside: Dictionary = other_room if inside else data
 		# The original valley generated 59 pines before lab additions.

@@ -1,6 +1,21 @@
 extends Node2D
 
 const SWORD = "Iron sword"
+const WEAPONS = [SWORD,"Axe","Saber","Frostbrand","Rapier"]
+const TREASURES = {
+	"Ruby":["..#####..",".#wgrrr#.","#wgrrrrd#","#grrrrdd#",".#rrrdd#.","..#rdd#..","...#d#...","....#...."],
+	"Key":[".###.","#gyg#","#g.g#","#ygy#",".#g#.",".#y#.",".#g#.",".#ygg",".#g#.",".#ygg",".###."],
+	"Coin":["..#####..",".#ggggg#.","#gwwgggd#","#gyyyggd#","#gyggygd#","#gyyyggd#","#gggggdd#",".#ddddg#.","..#####.."],
+	"Elixir":["..#dd#..",".#WWWW#.","..#ss#..","..#ws#..",".#wsss#.","#wJJJJJ#","#wsbbbb#","#sbbbbb#","#JbbbbJ#",".#JJJJ#.","..####.."],
+	"Fang":["#######","#WWsss#","#wwssb#",".#wsb#.",".#wsb#.","..#ws#.","..#ws#.","..#w#..",".#w#...","###...."]
+}
+const SHAPES = {
+	"Axe":["....#....","...#g#..#","..##d###w",".#JJdMMsw",".#DJdMMsw","..##dJJsw","...#d##sw","...#d#.#w","...#d#..#","...#d#...","...#d#...","...#d#...","...#d#..."],
+	"Saber":[".......#.","......#w#",".....#sw#","....#sw#.","....#sw#.","...#bsw#.","...#bsw#.","...#sw#..","...#sw#..","...#sw#..","...#sw#..","...#sw#..",".gg#sb#.."],
+	"Frostbrand":["....W....","...#s#...","..#sWs#..",".#bsWsb#.","..#sWs#..","..#sWs#..","..#bWb#..","..#sWs#..","..#sWs#..","..#sWs#..","..#sWs#..","W.#sWs#.W","#s#bWb#s#"],
+	"Rapier":["....W....","....W....","....W....","....W....","....W....","....W....","....W....","....W....","....W....","...#W....","...#W....","...#W...g","...#W..g."]
+}
+var damage := 1
 const SCROLL = "Fireball scroll"
 const HELMET = "Iron helmet"
 const HERO = preload("res://hero.gd")
@@ -34,11 +49,25 @@ var resolved := false
 func attack():
 	if swing>0:
 		return
-	armed = slots[4]==SWORD or slots[5]==SWORD
+	var weapon = slots[4] if slots[4] in WEAPONS else slots[5]
+	armed = weapon in WEAPONS
+	damage = 3 if weapon=="Axe" else (2 if armed else 1)
 	heading = hero.aim.normalized()
 	reach = 42.0 if armed else 21.0
 	spread = deg_to_rad(43 if armed else 32)
 	duration = get_parent().tuning["Sword time (s)"] if armed else 0.24
+	match weapon:
+		"Axe":
+			reach = 34
+			duration *= 1.45
+		"Saber":
+			spread = deg_to_rad(57)
+			duration *= 0.84
+		"Rapier":
+			reach = 52
+			spread = deg_to_rad(22)
+		"Frostbrand":
+			reach = 46
 	swing = duration
 	resolved = false
 
@@ -47,7 +76,7 @@ func strike():
 	for dog in get_parent().dogs:
 		var offset: Vector2 = dog.position-hero.position
 		if offset.length()<=reach and (offset.is_zero_approx() or absf(heading.angle_to(offset))<=spread):
-			dog.hit(2 if armed else 1)
+			dog.hit(damage)
 
 func draw_attack():
 	if not armed:
@@ -96,12 +125,14 @@ func pickup():
 	loot.erase(near)
 	if slots[pocket] == SCROLL:
 		memory[0] = "Fireball"
+	if slots[pocket]=="Ice scroll":
+		memory[1] = "Ice"
 	closest()
 
 func fits(item, index):
 	if item == "" or index >= 6:
 		return true
-	return item == SWORD if index >= 4 else item == EQUIPMENT[index]
+	return item in WEAPONS if index >= 4 else item == EQUIPMENT[index]
 
 func transfer(a,b):
 	if not fits(slots[a],b) or not fits(slots[b],a):
@@ -126,10 +157,10 @@ func handle(event):
 				typed = typed.left(-1)
 			elif key >= KEY_A and key <= KEY_Z:
 				typed += String.chr(key).to_lower()
-				if typed == "fireball":
-					shots.append([hero.position+hero.aim*14,hero.aim])
+				if memory.has(typed.capitalize()):
+					shots.append([hero.position+hero.aim*14,hero.aim,typed])
 					casting = false
-				elif not "fireball".begins_with(typed):
+				elif not memory.any(func(word): return word.to_lower().begins_with(typed)):
 					casting = false
 					smoke_origin = hero.position
 					smoke = FIZZLE_DURATION
@@ -143,7 +174,7 @@ func handle(event):
 			if key == KEY_E:
 				pickup()
 			if key == KEY_F:
-				if memory.has("Fireball"):
+				if memory.has("Fireball") or memory.has("Ice"):
 					typed = ""
 					casting = true
 					hero.moving = false
@@ -162,13 +193,28 @@ func _process(dt):
 		closest()
 		for i in range(shots.size()-1,-1,-1):
 			shots[i][0] += shots[i][1]*get_parent().tuning["Fireball speed"]*dt
-			if shots[i][0].distance_to(hero.position)>600 or not get_parent().can_place_projectile(shots[i][0]):
+			var hit := false
+			for dog in get_parent().dogs:
+				if dog.position.distance_to(shots[i][0])<15:
+					if shots[i][2]=="ice":
+						dog.frozen = 2.0
+					dog.hit(1 if shots[i][2]=="ice" else 2)
+					if shots[i][2]=="ice" and dog.hp>0:
+						dog.flash = 0
+						dog.queue_redraw()
+					hit = true
+					break
+			if hit or shots[i][0].distance_to(hero.position)>600 or not get_parent().can_place_projectile(shots[i][0]):
 				shots.remove_at(i)
 	queue_redraw()
 	hud.queue_redraw()
 
 func icon(canvas,item,p,angle=0.0,outline=false):
-	var rows = BLADE if item == SWORD else PAPER
+	var rows = BLADE if item in WEAPONS else PAPER
+	if item in TREASURES:
+		rows = TREASURES[item]
+	if item in SHAPES:
+		rows = SHAPES[item]+BLADE.slice(13)
 	if item == HELMET:
 		rows = HERO.IRON + HERO.VISOR
 		angle = 0.0
@@ -177,11 +223,11 @@ func icon(canvas,item,p,angle=0.0,outline=false):
 		for x in rows[y].length():
 			var c = rows[y][x]
 			if c != ".":
-				var pixel := Vector2(x-4,y-9) if item == SWORD else Vector2(x-rows[y].length()*0.5,y-6)
+				var pixel := Vector2(x-4,y-9) if item in WEAPONS else Vector2(x-rows[y].length()*0.5,y-6)
 				if outline:
 					canvas.draw_rect(Rect2(pixel-Vector2.ONE,Vector2(3,3)),Color.WHITE)
 				else:
-					canvas.draw_rect(Rect2(pixel,Vector2.ONE),Color(COLORS[c]))
+					canvas.draw_rect(Rect2(pixel,Vector2.ONE),Color("47bcff" if item=="Ice scroll" and c in ["r","g"] else COLORS[c]))
 	canvas.draw_set_transform(Vector2.ZERO)
 
 func held_pose(slot: int) -> Transform2D:
@@ -191,7 +237,7 @@ func _draw():
 	for id in loot:
 		var item: String = id.get_slice("|",0)
 		var p: Vector2 = loot[id]
-		var angle := 0.72 if item == SWORD else -0.2
+		var angle := 0.72 if item in WEAPONS else -0.2
 		draw_rect(Rect2(p+Vector2(-8,7),Vector2(16,3)),Color("10132988"))
 		p.y += round(sin(hero.time*3))
 		if near == id:
@@ -199,7 +245,7 @@ func _draw():
 				draw_circle(p,radius,Color(1,1,1,0.1+0.04*sin(hero.time*6)))
 			icon(self,item,p,angle,true)
 		icon(self,item,p,angle)
-		if item == SWORD:
+		if item in WEAPONS:
 			var glint := fmod(hero.time,2.0)
 			if glint < 0.42:
 				var shine := p+Vector2(1,-8*glint/0.42).rotated(angle)
@@ -209,6 +255,11 @@ func _draw():
 		draw_attack()
 	for shot in shots:
 		var p: Vector2 = shot[0]
+		if shot[2]=="ice":
+			draw_circle(p,10,Color("59deff55"))
+			draw_line(p-shot[1]*17,p,Color("58bfff"),3)
+			draw_colored_polygon(PackedVector2Array([p+shot[1]*8,p+shot[1].orthogonal()*4,p-shot[1]*6,p-shot[1].orthogonal()*4]),Color("cbffff"))
+			continue
 		for i in range(12,0,-1):
 			var tail: Vector2 = p-shot[1]*i*1.7+shot[1].orthogonal()*sin(hero.time*30+i)*2
 			draw_circle(tail.round(),maxf(1,5-i*0.34),Color("f15927"))
@@ -227,7 +278,7 @@ func _draw():
 func draw_held(canvas,face,behind):
 	for slot in [4,5]:
 		var hidden: bool = face in [5,6,7] or (face in [0,4] and slot==5)
-		if hidden!=behind or slots[slot] != SWORD:
+		if hidden!=behind or slots[slot] not in WEAPONS:
 			continue
 		var pose := held_pose(slot)
 		var grip: Vector2 = pose.origin-hero.position
@@ -238,5 +289,5 @@ func draw_held(canvas,face,behind):
 			for i in 13:
 				var ray := Vector2.UP.rotated(angle-i*0.055)
 				canvas.draw_line(grip+ray*13,grip+ray*16,Color(0.7,0.95,1,0.8-i*0.06),1.5)
-		icon(canvas,SWORD,grip-Vector2(0.5,7.5).rotated(angle),angle)
+		icon(canvas,slots[slot],grip-Vector2(0.5,7.5).rotated(angle),angle)
 		canvas.draw_rect(Rect2(grip.round()-Vector2.ONE,Vector2(2,2)),Color("ffbd89"))

@@ -13,7 +13,8 @@ func _draw():
 	var camera := get_viewport().get_camera_2d()
 	if not camera:
 		return
-	var view := Rect2(camera.position-Vector2(260,155),Vector2(520,310))
+	var half := Vector2(240,135)/camera.zoom+Vector2(20,20)
+	var view := Rect2(camera.position-half,half*2)
 	for section in sections:
 		if not view.intersects(section[0]):
 			continue

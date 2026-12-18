@@ -94,9 +94,7 @@ func peak(x:int,y:int,h:int):
 		rect(a,b,9,5,"141e32")
 		rect(a+1,b-1,6,2,"37465a")
 
-func path(points: PackedVector2Array):
-	for pair in [[40,"36594a"],[34,"705344"],[30,"a57651"],[22,"b88960"]]:
-		draw_polyline(points,Color(pair[1]),pair[0])
+func gravel(points: PackedVector2Array):
 	for i in range(1,points.size()):
 		var n := maxi(1,int(points[i].distance_to(points[i-1])))
 		for k in n:
@@ -119,10 +117,19 @@ func _draw():
 	grass_tile = ImageTexture.create_from_image(grass)
 	texture_repeat = TEXTURE_REPEAT_ENABLED
 	draw_texture_rect(grass_tile,Rect2(-1000,-1800,3400,3100),true)
-	path(trail)
+	var paths := [trail]
 	for door in buildings.slice(1):
 		var end := Vector2(TOWN.x,door.y+72)
-		path(PackedVector2Array([door,door+Vector2(65,0),door+Vector2(65,72),end]))
+		if door.x<TOWN.x:
+			paths.append(PackedVector2Array([Vector2(729,door.y+72),end]))
+		paths.append(PackedVector2Array([door,door+Vector2(65,0),door+Vector2(65,72),end]))
+	for pair in [[40,"36594a"],[34,"705344"],[30,"a57651"],[22,"b88960"]]:
+		for line in paths:
+			draw_polyline(line,Color(pair[1]),pair[0])
+			for point in line:
+				draw_circle(point,pair[0]*0.5,Color(pair[1]))
+	for line in paths:
+		gravel(line)
 	for i in range(1,river.size()):
 		var a := river[i-1]
 		var b := river[i]
@@ -130,11 +137,12 @@ func _draw():
 		var d := far_bank[i-1]
 		draw_colored_polygon(PackedVector2Array([a,b,c,d]),Color("164267"))
 	for bank in [river,far_bank]:
-		for pair in [[24,"486853"],[19,"735442"],[14,"283746"],[10,"70b9b2"],[7,"4695a3"]]:
+		for pair in [[24,"59392e"],[21,"805438"],[14,"916343"],[7,"69412f"]]:
 			draw_polyline(bank,Color(pair[1]),pair[0])
 		for p in bank:
-			rect(p.x-3,p.y-2,6,4,"384957")
-			rect(p.x-3,p.y-2,4,2,"809388")
+			for j in 8:
+				var q = p+Vector2(rng.randi_range(-7,7),rng.randi_range(-6,6))
+				rect(q.x,q.y,rng.randi_range(1,4),2,"54332e" if j%2 else "ae7850")
 	for i in range(1,river.size()):
 		var a := river[i]
 		var b := far_bank[i]

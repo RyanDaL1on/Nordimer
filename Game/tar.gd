@@ -65,7 +65,13 @@ func hit(amount):
 	clock = -0.32
 	queue_redraw()
 
+var frozen := 0.0
+
 func tick(dt):
+	if frozen>0 and hp>0:
+		frozen = maxf(0,frozen-dt)
+		modulate = Color("62dafa") if frozen>0 else Color.WHITE
+		return
 	breath += dt*4
 	flash = maxf(0,flash-dt)
 	if hp<=0:

@@ -65,6 +65,20 @@ func run():
 		field.camera.position = view[1]
 		field.hero.queue_redraw()
 		await capture(view[0])
-	print(field.trees.size()," pines, ",roundi(field.terrain.road.get_baked_length())," trail pixels")
+	field.hero.position = Vector2(817,-853)
+	field.camera.position = field.hero.position
+	field._process(0.1)
+	assert(field.hero.z_index>field.village[0].z_index)
+	await capture("Perspective")
+	field.hero.position = Vector2.ZERO
+	field.camera.position = Vector2.ZERO
+	field.lab.show()
+	field.lab.page = 3
+	field.lab.shelf = 1
+	for i in 5:
+		field.gear.loot[field.gear.WEAPONS[i]] = Vector2(-32+i*31,26)
+	field.gear.queue_redraw()
+	await capture("LabView")
+	print(field.trees.size()," scenery objects, ",roundi(field.terrain.road.get_baked_length())," trail pixels")
 	print("PASS valley boundaries, door glow, entry, saved interior and exit")
 	quit()
