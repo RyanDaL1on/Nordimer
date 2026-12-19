@@ -1,102 +1,257 @@
 # Nordimer
 
-The playable game and its history live on [nordimer-prototype](https://github.com/RyanDaL1on/Nordimer/tree/nordimer-prototype). This branch is separate from main. On the development PC double-click Play.cmd. On another machine use Godot 4.8 Standard, import Game/project.godot, and press F5. Tools and export templates are excluded from Git.
+**Playable Windows prototype | Godot 4.8 Standard | GDScript | 18 December 2026**
 
-![Main menu](Menu.png)
+Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design goals. The current build lets you explore the homestead and Candleville, fight patrolling Tar, hunt deer, test equipment and spells, and save a campaign. The story, economy, dungeons and endgame are still in design.
+
+[Quick handoff for another chat](HANDOFF.md) | [Playable branch](https://github.com/RyanDaL1on/Nordimer/tree/nordimer-prototype) | [Master document](https://docs.google.com/document/d/1NXr9b1nVzY0Jk_psBLPXyt1VmnCaoPXWalsMmv-pTkQ/edit) | [Earlier playtest notes](Playtest.md)
+
+![The cottage and the first stretch of forest trail](Homestead.png)
 
 ## Start here
 
-- New Game opens the campaign homestead without an intro. Existing progress requires a Yes confirmation. No is preselected.
-- Continue loads the local campaign. It is disabled until a valid save exists.
-- Flat World launches the experimental meadow with all three pickups and the pine grove. It never updates the campaign.
-- Use the mouse or arrow keys and Enter. Esc closes the current overlay or returns to the menu. Q opens the lab in either mode. R only resets Flat World.
+1. On Ryan's PC, open `C:\Users\ryanm\Downloads\Nordimer` and double-click [Play.cmd](Play.cmd). The launcher resolves both the engine and project relative to its own folder. It reports a missing engine or project before starting.
+2. On another computer, check out the **nordimer-prototype** branch. With Godot 4.8 Standard already available, import [Game/project.godot](Game/project.godot) and press **F5**. The portable engine is local only. Ask Ryan before downloading software, assets or dependencies.
+3. Choose **Flat World** for experiments that can be discarded. Choose **Continue** to resume the campaign, or **New Game** to create one. Replacing a save requires confirmation with No selected by default.
+4. Use the mouse or arrow keys and Enter in the menu. Escape closes the active overlay or returns to the menu. Running [meadow.tscn](Game/meadow.tscn) directly bypasses the menu.
 
-## Saves and developer handoff
+**First five minutes.** In Flat World, walk left to the sword, right to the scroll and north to the helmet. Pick up each with E when it glows. Open I, move the sword to a hand, equip the helmet and try that hand's mouse button. Press Q and drag a Tar onto the grass. Close Q, aim, press F and type Fireball. Press R to reset the experiment.
 
-Game/main.tscn starts main.gd, which owns menu transitions and the single local save. title.gd draws the menu. campaign.gd extends meadow.gd with its own initial layout and version 1 snapshot. Extend the campaign layout there. Running meadow.tscn directly bypasses the menu. gear.gd and inventory.gd handle items, spells and melee. lab.gd controls tuning and placement. tar.gd and pine.gd handle enemies and scenery.
+In the campaign, approach the door on the right side of the cottage. Press E when it glows white, then walk left through the opening. Pick up the bread near the bed. Walk south through the gap to leave. Follow the dirt trail east and then north to reach Candleville. The lab can supply test equipment here too. **Campaign lab edits are saved.**
 
-The campaign saves every two seconds, on focus loss, on return to the menu and on normal window close. user://campaign.save normally resolves to %APPDATA%\Godot\app_userdata\Nordimer\campaign.save on Windows. Before confirmed replacement the prior file is copied to campaign.save.bak in the same directory. To restore it, close the game, preserve the current file elsewhere and copy the backup to campaign.save. Saves are local and excluded from source history. Position, aim, stamina, cooldowns, equipment, pockets, memory, pickups, trees, lab settings and living enemies persist. Transient effects and attacks reset.
+## Design direction
 
-Run the checks from the repository root with the portable editor or substitute your Godot executable.
+Nordimer inherits his late father's property in Tillia. Three Rulers of the Night have cast the land into endless night. The intended journey is to protect the nearby village, explore dangerous places for equipment and magic, defeat the rulers and restore the family home. The house should eventually support healing, storage and upgrades. This premise guides the work. The current New Game goes directly to the cottage without an introduction.
+
+### Principles to preserve
+
+- **Keep the screen quiet.** Show proximity with a white glow, aim with the red dot, fatigue through breathing, wounds on the sprite and armor damage on the armor. Avoid enemy health bars, repeated instructions, pickup banners and success or failure messages.
+- **Show attacks through movement.** Use a moving weapon, brief blade trails, impact flashes and spear smoke. Keep the actual hit cone and collision shapes invisible. Empty hands animate from the shoulder.
+- **Separate aim from travel.** The head and torso select eight 45-degree sectors around the mouse. Feet follow WASD independently. Exact aim drives the dot and attacks. Keep sleeves attached, boots under the hips and grips tied to animated hands. Draw far-side props before the actor so blades do not cross his back.
+- **Maintain the pixel scale.** The project renders at 480 x 270, defaults to a 1440 x 810 window and uses integer viewport scaling, nearest filtering and the compatibility renderer. Check art at normal zoom and in motion. The walk sheet uses 32 x 32 cells.
+- **Make the terrain readable.** Keep the forest dense around a clear route. Use trampled dirt, joined crossroads, brown muddy banks, moving water and silhouettes that separate the player from scenery. Block trunks at foot level, allow passage behind the crown and fade obstructions. Keep Nordimer visible along the front and east walls of buildings.
+- **Keep experiments separate.** Shared systems belong in both modes when appropriate. Flat World is disposable and grants infinite health. Story mode has consequences. Preserve older saves and keep unrelated player changes intact.
+
+## Controls
+
+| Input | Behavior |
+| --- | --- |
+| WASD | Walk in eight directions. Opposing inputs cancel. |
+| Mouse | Aim independently of walking. |
+| Shift | Sprint using stamina. |
+| Space | Dodge along movement, or toward aim when stationary. |
+| Left / right mouse | Use the matching inventory hand. An empty hand punches. The two hands share attack recovery. |
+| E | Pick up eligible nearby loot or open the cottage door. Opening and walking through are separate actions. |
+| I | Open or close inventory. Drag items or select an item and then a compatible slot. Right-click a pocketed bread slice to eat it. |
+| F | Begin a memorized spell. Type the name without pressing Enter. Backspace edits, Escape cancels. A wrong prefix fizzles and releases movement immediately. |
+| Q | Toggle the live lab. Attached movement continues while it is open. |
+| R | Reset Flat World, including its lab changes. |
+| Escape | Cancel a spell or close an overlay first. From gameplay, return to the menu. |
+
+## What works today
+
+### Survival and equipment
+
+Story mode starts with **two health**. The first unprotected hit changes Nordimer's posture and shirt. The second causes a collapse and respawn beside the cottage bed. Health and stamina refill. Inventory and helmet wear survive. A bread slice heals one injury and is kept if already healthy. Exhaustion is separate and recovers through rest or walking.
+
+A fresh iron helmet absorbs two hits. It dents after one and fractures after two. It stays visible and equipped when broken and provides no more protection. Moving it between slots or reloading does not repair it. Flat World still demonstrates helmet wear and knockback.
+
+![Injured Nordimer with a fractured helmet](Injured.png)
+![Respawn room, bed and bread](Interior.png)
+
+The inventory has helmet, chest, legs, boots, two hands, three pockets and three spell-memory slots. The iron helmet is the implemented protective armor. Chest, leg and boot slots are reserved for later gear. Ruby, key, coin, elixir and fang are collectible test items without active effects. Raw deer meat can be collected. Cooking is pending.
+
+### Weapons and spells
+
+The following are default balance values. Reach is in world pixels. Melee resolves once at 35% of the animation against targets within range and angle. The lab's sword time changes armed attack timing.
+
+| Attack | Damage | Reach | Animation or behavior |
+| --- | ---: | ---: | --- |
+| Empty hand | 1 | 21 | Attached punch |
+| Iron sword | 2 | 42 | Standard sweep |
+| Axe | 3 | 34 | Heavy wind-up and chop, blade oriented down |
+| Saber | 2 | 42 | Faster, wider reverse cut |
+| Frostbrand | 2 | 46 | Longer sweep with ice crystals. The crystals are visual. |
+| Rapier | 2 | 52 | Narrow forward thrust |
+| Fireball | 2 | Projectile | Fiery trail aimed at the cursor |
+| Ice | 1 | Projectile | Freezes a surviving target for two seconds |
+
+Picking up a scroll puts it in a pocket and memorizes its spell. Spell input is case-insensitive. Press F again after a failed cast. The smoke lasts 1.45 seconds without locking movement.
+
+### Region and wildlife
+
+- The starting valley has a cottage clearing, over a thousand pines, oaks, logs, stumps, crags and smaller stones. Mountains bound the north and west. A river flows south along the east and bends west across the bottom. Some stretches hide the far bank.
+- A roughly 2,051-pixel trail connects the house to Candleville. The village has four homes and two shops with distinct roofs, signs and awnings. They are exterior placeholders. Only the starter cottage has an accessible interior.
+- Five Tar spear guards patrol randomized routes in designated outlying areas. Nearby players draw pursuit. Guards use local eight-way pathfinding around obstacles and return toward patrol after losing interest. Tar has four health. A spear can hit during its forward thrust.
+- Six deer wander and flee. Each has two health and drops one raw deer meat on death. Defeated creatures stay gone in the saved campaign. Flat World starts without creatures.
+
+![A deer beside the rough trail](Deer.png)
+![Candleville crossroads and shops](Candleville.png)
+
+### Live lab
+
+Press Q. Drag a slider or scroll over its row. Click **Items** to cycle shelves, drag an icon into the world and release on valid ground. Right-click cancels placement. Refill restores stamina and clears exhaustion and dash cooldown. Defaults resets tuning. Neither repairs a helmet.
+
+| Tab | Adjustable settings and starting values |
+| --- | --- |
+| Move | Walk 84, sprint 150, tired 48 and dash 300 px/s. Dash lasts 0.16 s with 0.48 s cooldown. |
+| Energy | Capacity 100, sprint drain 24/s, dash cost 25, recovery 32/s, delay 0.55 s, exhaustion clears at 40%. |
+| World | Pickup radius 29 px, projectile speed 235 px/s, sword time 0.32 s, follow speed 9, camera dead zone 27 x 17 px. |
+| View | Zoom 0.1x to 2x in 0.05 steps, default 1x. Detach camera to pan with WASD while Nordimer stays put. Follow Nordimer or close the lab to return. |
+
+While detached, drag loose loot or grab scenery at its base to relocate it. Creatures can be placed. They cannot be dragged after spawning. The free camera is an editing view and does not provide remote combat or pickup. Some simulation pauses while detached.
+
+| Shelf | Contents |
+| --- | --- |
+| 1 | Iron sword, Fireball scroll, iron helmet, Tar, pine |
+| 2 | Axe, saber, Frostbrand, Ice scroll, oak |
+| 3 | Log, crag, stones, stump, rapier |
+| 4 | Ruby, key, coin, elixir, fang |
+| 5 | Bread slice, deer, raw deer meat |
+
+[Camera preview](LabView.png) and [wide view](Overview.png) show the lab. Screenshots are snapshots of particular builds and may show earlier settings.
+
+
+## Where everything lives
+
+The **Nordimer folder is the repository root**. The **Game folder is the Godot project root**. In Godot, `res://hero.gd` means `Game/hero.gd` on disk. The local folder holds playable files and reference material. Git records selected changes locally. Pushing publishes those commits to the GitHub branch.
+
+| Location | Purpose |
+| --- | --- |
+| [Game/](Game/) | Runtime scenes, GDScript, tests, project settings and tracked Godot resource metadata. Keep matching .gd.uid and .import files with their sources. |
+| [Play.cmd](Play.cmd) | Windows launcher. Looks for Tools/Godot_v4.8-stable_win64.exe and Game/project.godot. |
+| [References/](References/) | IMG_0919 through IMG_0921 cover the original world, house and story. IMG_0148 is the inventory sketch. IMG_0149 shows the expanded starting region. |
+| [Concepts/](Concepts/) | Eight dog-soldier studies. [Tar](Concepts/8-Tar.png) was selected. Game/tar_sheet.png remains an unused experiment. |
+| [Character reference](Nordimer%20Junior_%20Moonlit%20Pixel%20Adventurer.png) and [original master PDF](Nordimer%20Master%20Document%201.0.pdf) | Local source art and an earlier design snapshot. The [editable Google Doc](https://docs.google.com/document/d/1NXr9b1nVzY0Jk_psBLPXyt1VmnCaoPXWalsMmv-pTkQ/edit) and its [playtest tab](https://docs.google.com/document/d/1NXr9b1nVzY0Jk_psBLPXyt1VmnCaoPXWalsMmv-pTkQ/edit?tab=t.xlvmvckbpt9x) are separate from Git. |
+| Root PNGs | Visual checkpoints including [walk cycles](Walk.png), [inventory](Inventory.png), [door perspective](Perspective.png), [trail](Trail.png), [wide river](River.png) and [narrows](Narrows.png). Runtime art is largely drawn in code. Editing screenshots does not change the game. |
+| [Playtest.md](Playtest.md), README.md, [HANDOFF.md](HANDOFF.md) | Earlier notes, current project guide and short context for a new chat. Use the latest user direction for intended behavior and the code and tests for actual behavior. |
+| Tools/, Game/.godot/, Builds/ | Local engine, generated Godot cache and build outputs. Excluded by [.gitignore](.gitignore). A fresh clone requires an available engine. |
+| .git/ | Local branches, commits and remote configuration. Use Git commands to inspect or change history. |
+
+### Runtime map for developers
+
+| File | Responsibility |
+| --- | --- |
+| [main.tscn](Game/main.tscn), [main.gd](Game/main.gd), [title.gd](Game/title.gd) | Boot, title menu, mode selection, overwrite confirmation, save validation, disk writes and exit handling. |
+| [meadow.tscn](Game/meadow.tscn), [meadow.gd](Game/meadow.gd) | Flat World and shared systems. Owns hero, gear, camera, lab, stamina, combatants, damage, spatial index, movement and draw order. |
+| [campaign.gd](Game/campaign.gd) | Extends meadow.gd. Builds the region, places patrols and wildlife, checks doors and collision, switches rooms, respawns Nordimer and serializes state. |
+| [valley.gd](Game/valley.gd), [current.gd](Game/current.gd) | Region geometry, river banks, road curves, terrain textures, mountains and moving water streaks. |
+| [cottage.gd](Game/cottage.gd), [pine.gd](Game/pine.gd) | Projected buildings, doors, room and bed. Pine also draws other scenery, culls distant props and handles fading. |
+| [hero.gd](Game/hero.gd), [sheet.gd](Game/sheet.gd) | Pixel rows, stride poses, arm anchors, injury, helmet variants and sprite-sheet generation. |
+| [gear.gd](Game/gear.gd), [inventory.gd](Game/inventory.gd) | Pickup IDs, slot compatibility, transfers, consumables, helmet wear, hand-specific attacks, spells, effects and inventory input. |
+| [tar.gd](Game/tar.gd), [deer.gd](Game/deer.gd) | Tar patrol, line checks, detours, spear timing and animation. Deer extends Tar with fleeing, different art and a meat drop. The shared dogs array includes both species. |
+| [lab.gd](Game/lab.gd) | Panel, tuning defaults, camera mode, placement, item shelves and drag operations. |
+
+**When extending the game**
+
+- For a new item, connect its name, icon, pickup, slot rules and use behavior in gear.gd. Add the corresponding lab entry, name and preview. Test duplicates, both hands where applicable, and save/reload. Loot keys may include a unique suffix after a vertical bar.
+- For scenery, keep the drawing, placement restrictions, collision footprint, spatial index and enemy navigation consistent. Movement tests the feet, 13 pixels below the actor origin. Reindex moved props. Verify draw order from both sides and keep doorways clear.
+- For creatures, update spawning, combat, navigation, rendering and room serialization together. Test both fresh and continued games. A new default spawn must not reappear every time a defeated creature's save loads.
+- For UI, check inventory, casting and lab input priority before sending mouse events to combat. Check attached and detached cameras, including 0.1x zoom. Keep lab tools out of the regular HUD.
+- When changing controls or persistent state, update tests and this guide. Regenerate the relevant previews deliberately. Preserve original sketches and concepts.
+
+## Campaign saves and recovery
+
+The campaign uses one local binary Godot save, `user://campaign.save`. On a normal Windows launch this is usually `%APPDATA%\Godot\app_userdata\Nordimer\campaign.save`. A shell that redirects APPDATA uses a different directory. Two launches can therefore show different Continue states.
+
+The campaign autosaves about every two seconds, on focus loss, on return to the menu and on normal window close. The writer checks a temporary file before renaming it. A confirmed replacement copies the old save to `campaign.save.bak`. This is a single overwrite backup. Regular autosaves do not create an archive.
+
+- **Restore progress** by closing the game, copying the current save somewhere safe, then copying the desired backup into the same folder as `campaign.save`. Preserve the backup itself.
+- **Restore code** using Git history. Changing commits does not rewind player data. Test historical builds with separate save data to prevent an older build from overwriting progress.
+- **Current schema** uses save version 1 and campaign region revision 5. main.gd checks the outer format. campaign.gd handles older region data in resume_game. Review both before changing keys.
+- **Persistent data** includes the active room, door state, position, aim, health, stamina, equipment and wear, pockets, spell memory, lab tuning, loot IDs, scenery, surviving creatures, patrol routes and waypoints. Indoor and outdoor contents are stored separately. Temporary attacks, projectile flight, pursuit timers and detached camera state reset.
+
+## Test and inspect a build
+
+From the repository root in PowerShell, run the nine suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
 
 ```powershell
-foreach ($suite in 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test') {
-    .\Tools\Godot_v4.8-stable_win64_console.exe --headless --path Game --script "$suite.gd" --quit-after 60
+$godot = '.\Tools\Godot_v4.8-stable_win64_console.exe'
+$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test'
+$originalAppData = $env:APPDATA
+try {
+    $env:APPDATA = Join-Path $PWD 'Tools'
+    foreach ($suite in $suites) {
+        & $godot --headless --path Game --script "$suite.gd" --quit-after 60
+    }
+} finally {
+    $env:APPDATA = $originalAppData
 }
 ```
 
-Check each pass message and look for script errors. menu_test.gd uses an isolated test file. Inspect prior milestones with `git log --oneline nordimer-prototype`. To examine a previous build separately use `git switch -c review-build <commit>` in a clean clone. The original master document, character reference, References and Concepts are design sources.
+Look for a pass message from **each** suite. Godot can print a script error or failed assertion even if the process exits successfully. A timeout without a pass needs investigation.
 
-## Playground
-
-![Meadow preview](Preview.png)
-
-| Control | Action |
+| Script | Main coverage |
 | --- | --- |
-| WASD | Walk, including diagonals |
-| Mouse | Aim independently. The red dot shows the exact heading. |
-| Hold Shift | Sprint |
-| Space | Dodge along movement or toward the aim point while stationary |
-| R | Reset Flat World only |
+| test.gd | Movement and all 64 aim/travel combinations |
+| gear_test.gd | Pickup, slot rules, helmet, casting, weapon behavior and axe orientation |
+| lab_test.gd | Live tuning, reset, placement, zoom, free camera and relocation |
+| combat_test.gd | Attack reach, single-hit timing, punch, dodge and spear |
+| forest_test.gd | Trunk collision, canopy clearance, fading and punches |
+| menu_test.gd | Continue, isolated Flat World, replacement cancellation and backup |
+| valley_test.gd | Clear route, boundaries, building depth, door and saved interior |
+| survival_test.gd | Helmet persistence, injury, bread, indoor and outdoor death, pursuit |
+| wildlife_test.gd | Patrols, aggression, hand input, deer drops and persistence |
 
-Sprint and dodge share hidden stamina. Exhaustion slows Nordimer and triggers heavy breathing. Rest or walk to recover. The camera follows after leaving a small central rectangle. The grassy boundary is temporary.
+For a visual check, run a supported suite with a rendering window and the preview argument. These commands write PNGs in the repository root. Review the diff before committing.
 
-Game/hero.gd draws the pixel character. Game/meadow.gd contains the seeded clearing, input and movement. From Game run `godot --headless --script test.gd` with the Godot executable on PATH to check movement.
+```powershell
+& $godot --path Game --script valley_test.gd --quit-after 120 -- --preview
+& $godot --path Game --script sheet.gd
+```
 
-The photos, character concept and master document are design references. The campaign starts at the woodland cottage.
+Walk.png contains eight stride frames per row, starting east and proceeding clockwise. Manually check the feel of movement, attack readability, tree occlusion, zoom, frame rate and transitions. The automated suites cannot judge those qualities.
 
-## Eight-direction movement
+## GitHub and project history
 
-Mouse aim selects one of eight head and torso poses centered 45 degrees apart. The red dot retains the precise angle. While moving, the legs follow travel independently. Try holding D and circling the mouse around Nordimer.
+**Remote** [RyanDaL1on/Nordimer](https://github.com/RyanDaL1on/Nordimer) named `origin`. **Working branch** [nordimer-prototype](https://github.com/RyanDaL1on/Nordimer/tree/nordimer-prototype), tracking `origin/nordimer-prototype`. Open that branch directly on GitHub. The work in this guide is based on gameplay commit [7991625](https://github.com/RyanDaL1on/Nordimer/commit/7991625).
 
-Walk.png shows the aligned walk cycles in 32 x 32 cells. Rows run clockwise from east through southeast, south, southwest, west, northwest, north and northeast. Columns are the eight stride frames. Run Godot with --path Game --script sheet.gd to regenerate the sheet from the live sprite code.
+Before editing, inspect the checkout and any existing work.
 
-## Sword and Fireball
+```powershell
+git status -sb
+git remote -v
+git branch -vv
+git log -10 --oneline
+```
 
-In Flat World walk left to the sword, right to the scroll or north to the iron helmet. Move the helmet from a pocket to Helm to wear it. Press E inside the white glow. I opens or closes inventory. Drag the sword to either hand or click the sword and then a hand. The left and right inventory slots correspond to the left and right mouse buttons. An empty hand punches.
+If the active branch or remote differs, establish why before publishing. Preserve unrelated local changes. Review and stage the specific files that belong to the update. The following example publishes a documentation update.
 
-The Fireball scroll occupies one pocket and automatically fills a memory slot. Aim with the mouse, press F, then type Fireball. The final letter launches the projectile. A wrong letter immediately ends casting. Smoke fades over 1.45 seconds. Press F to retry. Escape cancels. In Flat World R resets the entire playground including items.
+```powershell
+git diff
+git add -- README.md HANDOFF.md
+git diff --cached --check
+git diff --cached
+git commit -m "Refresh the Nordimer project guide and chat handoff"
+git push origin nordimer-prototype
+git rev-parse HEAD
+git ls-remote origin refs/heads/nordimer-prototype
+git status -sb
+```
 
-Run Godot with --headless --path Game --script gear_test.gd to test interactions.
+The two hashes should match after a successful push. If the remote has diverged, inspect the differences before integrating. Avoid force pushes or destructive resets. A GitHub push records committed source, references and selected previews. Local saves, ignored files and live Google Docs edits travel separately.
 
-## Live lab
+### Useful checkpoints
 
-Press Q in the meadow to toggle the side panel. Drag a slider or scroll over its row. WASD remains active. Drag a sword, scroll or helmet onto grass to place another copy. Right-click cancels the drag. I closes the lab and opens inventory.
+| Commit | What changed |
+| --- | --- |
+| 86648c4 and 304a6af | Independent eight-way movement, leather legs and sleeve alignment |
+| bfcf1f2 through 0515980 | Inventory, pickup glow, Fireball, hand anchors and iron helmet |
+| cb0dd50 through d0495eb | Lab, dog concepts, Tar, melee and collidable pines |
+| 228d914 | Menu, protected campaign save and Flat World separation |
+| fdcc798 and bb52adf | Cottage, interior, Candleville, forest and flowing river |
+| 929064d and abce108 | Expanded lab, weapons, scenery, Ice, free camera, zoom and axe facing |
+| 7991625 | Two-hit survival, bread, helmet wear, hand controls, deer, patrols and worn trails |
 
-Move uses pixels per second and seconds. Energy controls stamina costs and exhaustion. World covers pickup range, attacks and camera behavior. Refill resets exhaustion, stamina and dash cooldown. Defaults restores all tuning. Flat World changes last until R or restart. Campaign changes are saved. Run Godot with --headless --path Game --script lab_test.gd for lab checks.
+Use `git show --stat 7991625` to inspect a milestone or `git diff bb52adf..7991625 -- Game/campaign.gd` to compare one file without changing the working copy.
 
-## Tar combat lab
+## Work still open
 
-Press Q and drag Tar onto the meadow. The campaign also starts with five Tar patrols on the forest outskirts. In Flat World R resets the entire playground. Click the button matching the hand holding an iron sword for 2 damage across a 42-pixel swing marked by a fading blade trail. With empty hands, right-click for 1 damage within 21 pixels. Tar has 4 HP. Each attack checks the center of each target once, 35% through the swing.
+These are directions and known gaps, not a task queue for the next chat. Confirm the next feature with Ryan.
 
-Watch Tar draw back and sidestep before the spear extends. Smoke marks the tip of the thrust. A hit flashes Nordimer red and pushes him back without costing life in the lab. Tar flashes red when struck. Run Godot with --headless --path Game --script combat_test.gd to verify.
+- **Survival loop.** Raw meat currently has no use. Cooking, a repeatable food supply, storage, home upgrades, equipment repair and larger carrying capacity remain open. Death retains items. A broader roguelite progression and reset policy is undecided.
+- **World atmosphere.** Dynamic nighttime lighting, light spill from windows, lanterns and spells, swaying trees, drifting leaves, fog and ambient sound remain pending. Audio was explicitly deferred. The game already has visual fireflies, window colors and moving river details.
+- **Settlement and progression.** Candleville needs interiors, residents, dialogue, trade, quests and village defense. The three rulers, dungeons, bosses, opening sequence and ending are unimplemented.
+- **Balance and production.** Playtest patrol placement, combat feedback, resource scarcity and performance on larger maps. No release build is included in Git.
 
-## Pine grove
-
-Walk northwest to the grove. Trunks block walking, dashing, knockback and enemy movement. Crowns fade as Nordimer passes behind them. Drag Pine from the Q panel to place more trees. Reset Flat World with R. Run Godot with --headless --path Game --script forest_test.gd to check collision and canopy behavior.
-
-## Campaign homestead
-
-![Cottage and trail](Homestead.png)
-
-The mountain walls bound the north and west. The winding river bounds the east and south. Walk to the cottage door and press E when it glows white. Walk left from the east side through the open doorway to enter. Walk down through the gap in the south wall to leave. The bed is the story respawn point. Pick up the bread slice with E and right-click it in a pocket to heal one injury. More bread is available on the fifth lab shelf. Continue restores the active room, door, and the separate indoor and outdoor item and enemy states.
-
-Follow the dirt trail east, then north to Candleville. Its four homes and two shops are exterior placeholders. Game/current.gd animates the river from north to south and around the bend to the west.
-
-![Candleville](Candleville.png)
-
-Game/valley.gd draws the landscape and defines the bank, Game/cottage.gd draws both sides of the building, and Game/campaign.gd handles collision, transitions and migration from the placeholder clearing. All carried items should use the two-pass draw_held path in gear.gd so the actor occludes far-side props. Enemy health stays internal. The original pixel Tar is active again with procedural animation. The older experimental tar_sheet.png is retained as unused art.
-
-See the [December 18 playtest notes](Playtest.md) for the new weapons, Ice, scenery, detached camera and lab shelves.
-
-![Camera controls](LabView.png)
-
-## Survival
-
-Story mode gives Nordimer two hits. An equipped iron helmet absorbs two additional hits. Dents and fractures stay on the helmet through transfers and saves. A fractured helmet provides no protection. On death Nordimer wakes beside the bed with full health and stamina and keeps his gear. Flat World grants unlimited health. Helmet wear still applies there.
-
-Tar pursues nearby targets and uses local eight-way pathfinding when blocked. The axe winds up for a heavy chop, the saber cuts in reverse, the rapier thrusts and Frostbrand trails ice crystals. The iron sword retains its standard sweep.
-
-## Forest wildlife
-
-Six deer roam the campaign. A deer has two health and drops one slice of raw deer meat. Press E to pocket it. Cooking is planned for later. Tar guards march between waypoints, pursue nearby players and return to patrol after losing the trail. Surviving animals, routes and dropped meat persist across saves. Flat World still starts without enemies. Lab shelf five includes bread, deer and raw meat.
+**Suggested next playable milestone.** Let Nordimer bring venison home, cook it and recover from a hunt. That would connect the existing wildlife, danger, inventory and bed into a repeatable trip before adding more territory.
