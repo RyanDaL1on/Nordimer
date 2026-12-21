@@ -17,6 +17,7 @@ const SHAPES = {
 }
 var damage := 1
 const SCROLL = "Fireball scroll"
+const COOKED = "Roast venison"
 const MEAT = "Raw deer meat"
 const VENISON = ["....#####...","..##wwwww#..",".#wwrrrrrw#.","#wrrrwwrrrw#","#wrwwrrwrrw#","#wrrrwwrrrw#",".#wrrrrrrw#.","..#wwwww##..","...#####...."]
 const BREAD = "Bread slice"
@@ -154,7 +155,7 @@ func pickup():
 	closest()
 
 func eat(index):
-	if index<6 or slots[index]!=BREAD or get_parent().health!=1:
+	if index<6 or slots[index] not in [BREAD,COOKED] or get_parent().health!=1:
 		return
 	slots[index] = ""
 	get_parent().health = 2
@@ -269,7 +270,7 @@ func icon(canvas,item,p,angle=0.0,outline=false,held=false):
 		rows = TREASURES[item]
 	if item in SHAPES:
 		rows = SHAPES[item]+BLADE.slice(13)
-	if item==MEAT:
+	if item in [MEAT,COOKED]:
 		rows = VENISON
 	if item==BREAD:
 		rows = SLICE
@@ -281,6 +282,8 @@ func icon(canvas,item,p,angle=0.0,outline=false,held=false):
 	for y in rows.size():
 		for x in rows[y].length():
 			var c = rows[y][x]
+			if item==COOKED:
+				c = {"r":"d","w":"p"}.get(c,c)
 			if c != ".":
 				var pixel := Vector2(x-4,y-9) if item in WEAPONS else Vector2(x-rows[y].length()*0.5,y-6)
 				if held and item=="Axe":

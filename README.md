@@ -6,7 +6,7 @@ Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design
 
 [Quick handoff for another chat](HANDOFF.md) | [Playable branch](https://github.com/RyanDaL1on/Nordimer/tree/nordimer-prototype) | [Master document](https://docs.google.com/document/d/1NXr9b1nVzY0Jk_psBLPXyt1VmnCaoPXWalsMmv-pTkQ/edit) | [Earlier playtest notes](Playtest.md)
 
-![The cottage and the first stretch of forest trail](Homestead.png)
+![The cottage and the first stretch of forest trail](Night.png)
 
 ## Start here
 
@@ -21,7 +21,7 @@ In the campaign, approach the door on the right side of the cottage. Press E whe
 
 ## Design direction
 
-Nordimer inherits his late father's property in Tillia. Three Rulers of the Night have cast the land into endless night. The intended journey is to protect the nearby village, explore dangerous places for equipment and magic, defeat the rulers and restore the family home. The house should eventually support healing, storage and upgrades. This premise guides the work. The current New Game goes directly to the cottage without an introduction.
+Nordimer inherits his late father's property in Tillia. Three Rulers of the Night have cast the land into endless night. The intended journey is to protect the nearby village, explore dangerous places for equipment and magic, defeat the rulers and restore the family home. The house supports healing, storage and upgrades. This premise guides the work. The current New Game goes directly to the cottage without an introduction.
 
 ### Principles to preserve
 
@@ -41,8 +41,8 @@ Nordimer inherits his late father's property in Tillia. Three Rulers of the Nigh
 | Shift | Sprint using stamina. |
 | Space | Dodge along movement, or toward aim when stationary. |
 | Left / right mouse | Use the matching inventory hand. An empty hand punches. The two hands share attack recovery. |
-| E | Pick up eligible nearby loot or open the cottage door. Opening and walking through are separate actions. |
-| I | Open or close inventory. Drag items or select an item and then a compatible slot. Right-click a pocketed bread slice to eat it. |
+| E | Pick up eligible nearby loot or open a door or use nearby furniture or the furnisher. Opening and walking through are separate actions. |
+| I | Open or close inventory. Drag items or select an item and then a compatible slot. Right-click a pocketed bread slice or roast to eat it. |
 | F | Begin a memorized spell. Type the name without pressing Enter. Backspace edits, Escape cancels. A wrong prefix fizzles and releases movement immediately. |
 | Q | Toggle the live lab. Attached movement continues while it is open. |
 | R | Reset Flat World, including its lab changes. |
@@ -57,9 +57,22 @@ Story mode starts with **two health**. The first unprotected hit changes Nordime
 A fresh iron helmet absorbs two hits. It dents after one and fractures after two. It stays visible and equipped when broken and provides no more protection. Moving it between slots or reloading does not repair it. Flat World still demonstrates helmet wear and knockback.
 
 ![Injured Nordimer with a fractured helmet](Injured.png)
-![Respawn room, bed and bread](Interior.png)
 
-The inventory has helmet, chest, legs, boots, two hands, three pockets and three spell-memory slots. The iron helmet is the implemented protective armor. Chest, leg and boot slots are reserved for later gear. Ruby, key, coin, elixir and fang are collectible test items without active effects. Raw deer meat can be collected. Cooking is pending.
+
+The inventory has helmet, chest, legs, boots, two hands, three pockets and three spell-memory slots. The iron helmet is the implemented protective armor. Chest, leg and boot slots are reserved for later gear. Ruby, key, elixir and fang are collectible test items without active effects. Raw deer meat can be cooked at home.
+
+### Home and Candleville
+
+![Furnished cottage](Home.png)
+![Furniture store](Furnisher.png)
+
+Approach a furnishing and press E or left-click it. Escape closes the panel. The book on the right gives a short guide.
+
+- Drag a dented or fractured helmet from the bottom row onto the mending bench, or raw deer meat onto the kitchenette. The five-second bar completes automatically and returns the result to the same slot. Closing early or reloading leaves the original item intact. Right-click roast venison in an inventory pocket to heal one wound.
+- Drag items between the ten chest slots and your gear or pockets. Transfers are immediate. Three starter coins are in the chest, including when loading a pre-furniture save.
+- Choose Sleep at the bed to heal and refill stamina. This replaces all outdoor creatures, including lab additions, with five fresh Tar and six deer. Loot, equipment and scenery remain. Death alone does not reset spawns.
+- The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Approach the owner behind the desk and press E or click the owner. Each purchase costs one pocketed coin. The bench and kitchenette upgrades shorten their timers to three seconds. The chest upgrade adds five slots. Display furniture is decorative.
+- The sword and flask shops each have a wandering resident. The northeast house with a crown belongs to the mayor. These residents have no dialogue or trade. Walk south through the floor opening to leave any interior.
 
 ### Weapons and spells
 
@@ -81,9 +94,9 @@ Picking up a scroll puts it in a pocket and memorizes its spell. Spell input is 
 ### Region and wildlife
 
 - The starting valley has a cottage clearing, over a thousand pines, oaks, logs, stumps, crags and smaller stones. Mountains bound the north and west. A river flows south along the east and bends west across the bottom. Some stretches hide the far bank.
-- A roughly 2,051-pixel trail connects the house to Candleville. The village has four homes and two shops with distinct roofs, signs and awnings. They are exterior placeholders. Only the starter cottage has an accessible interior.
+- A roughly 2,051-pixel trail connects the house to Candleville. Torches mark the road through moonlit trees and drifting fog. The three shops and mayor’s house have interiors. Two private homes remain closed.
 - Five Tar spear guards patrol randomized routes in designated outlying areas. Nearby players draw pursuit. Guards use local eight-way pathfinding around obstacles and return toward patrol after losing interest. Tar has four health. A spear can hit during its forward thrust.
-- Six deer wander and flee. Each has two health and drops one raw deer meat on death. Defeated creatures stay gone in the saved campaign. Flat World starts without creatures.
+- Six deer wander and flee. Each has two health and drops one raw deer meat on death. Defeated creatures stay gone until sleep. Flat World starts without creatures.
 
 ![A deer beside the rough trail](Deer.png)
 ![Candleville crossroads and shops](Candleville.png)
@@ -135,6 +148,8 @@ The **Nordimer folder is the repository root**. The **Game folder is the Godot p
 | [main.tscn](Game/main.tscn), [main.gd](Game/main.gd), [title.gd](Game/title.gd) | Boot, title menu, mode selection, overwrite confirmation, save validation, disk writes and exit handling. |
 | [meadow.tscn](Game/meadow.tscn), [meadow.gd](Game/meadow.gd) | Flat World and shared systems. Owns hero, gear, camera, lab, stamina, combatants, damage, spatial index, movement and draw order. |
 | [campaign.gd](Game/campaign.gd) | Extends meadow.gd. Builds the region, places patrols and wildlife, checks doors and collision, switches rooms, respawns Nordimer and serializes state. |
+| [furnishings.gd](Game/furnishings.gd), [house_panel.gd](Game/house_panel.gd) | Indoor props, NPC animation, interaction distances, storage, timers and purchases. |
+| [night.gd](Game/night.gd) | Campaign lighting, torch shadows, window spill and drifting fog. |
 | [valley.gd](Game/valley.gd), [current.gd](Game/current.gd) | Region geometry, river banks, road curves, terrain textures, mountains and moving water streaks. |
 | [cottage.gd](Game/cottage.gd), [pine.gd](Game/pine.gd) | Projected buildings, doors, room and bed. Pine also draws other scenery, culls distant props and handles fading. |
 | [hero.gd](Game/hero.gd), [sheet.gd](Game/sheet.gd) | Pixel rows, stride poses, arm anchors, injury, helmet variants and sprite-sheet generation. |
@@ -159,15 +174,15 @@ The campaign autosaves about every two seconds, on focus loss, on return to the 
 - **Restore progress** by closing the game, copying the current save somewhere safe, then copying the desired backup into the same folder as `campaign.save`. Preserve the backup itself.
 - **Restore code** using Git history. Changing commits does not rewind player data. Test historical builds with separate save data to prevent an older build from overwriting progress.
 - **Current schema** uses save version 1 and campaign region revision 5. main.gd checks the outer format. campaign.gd handles older region data in resume_game. Review both before changing keys.
-- **Persistent data** includes the active room, door state, position, aim, health, stamina, equipment and wear, pockets, spell memory, lab tuning, loot IDs, scenery, surviving creatures, patrol routes and waypoints. Indoor and outdoor contents are stored separately. Temporary attacks, projectile flight, pursuit timers and detached camera state reset.
+- **Persistent data** includes the active room, door state, position, aim, health, stamina, equipment and wear, pockets, spell memory, lab tuning, loot IDs, scenery, surviving creatures, patrol routes and waypoints. Indoor and outdoor contents are stored separately. Optional room_id, rooms, chest and upgrades fields preserve village visits and furniture progress. Temporary attacks, projectile flight, pursuit timers and detached camera state reset.
 
 ## Test and inspect a build
 
-From the repository root in PowerShell, run the nine suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
+From the repository root in PowerShell, run the ten suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
 
 ```powershell
 $godot = '.\Tools\Godot_v4.8-stable_win64_console.exe'
-$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test'
+$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test'
 $originalAppData = $env:APPDATA
 try {
     $env:APPDATA = Join-Path $PWD 'Tools'
@@ -183,6 +198,7 @@ Look for a pass message from **each** suite. Godot can print a script error or f
 
 | Script | Main coverage |
 | --- | --- |
+| house_test.gd | Older save defaults, stations, storage, sleep, purchases and village room reloads |
 | test.gd | Movement and all 64 aim/travel combinations |
 | gear_test.gd | Pickup, slot rules, helmet, casting, weapon behavior and axe orientation |
 | lab_test.gd | Live tuning, reset, placement, zoom, free camera and relocation |
@@ -249,9 +265,7 @@ Use `git show --stat 7991625` to inspect a milestone or `git diff bb52adf..79916
 
 These are directions and known gaps, not a task queue for the next chat. Confirm the next feature with Ryan.
 
-- **Survival loop.** Raw meat currently has no use. Cooking, a repeatable food supply, storage, home upgrades, equipment repair and larger carrying capacity remain open. Death retains items. A broader roguelite progression and reset policy is undecided.
-- **World atmosphere.** Dynamic nighttime lighting, light spill from windows, lanterns and spells, swaying trees, drifting leaves, fog and ambient sound remain pending. Audio was explicitly deferred. The game already has visual fireflies, window colors and moving river details.
-- **Settlement and progression.** Candleville needs interiors, residents, dialogue, trade, quests and village defense. The three rulers, dungeons, bosses, opening sequence and ending are unimplemented.
+- **Survival loop.** More armor types, recipes and a renewable coin supply remain open. Death retains items.
+- **World atmosphere.** Spell lighting and audio remain open. Audio was explicitly deferred.
+- **Settlement and progression.** Two private homes, dialogue, wider trade, quests, village defense, the rulers, dungeons and story sequences remain open.
 - **Balance and production.** Playtest patrol placement, combat feedback, resource scarcity and performance on larger maps. No release build is included in Git.
-
-**Suggested next playable milestone.** Let Nordimer bring venison home, cook it and recover from a hunt. That would connect the existing wildlife, danger, inventory and bed into a repeatable trip before adding more territory.

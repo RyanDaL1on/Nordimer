@@ -7,11 +7,20 @@ var terrain := VALLEY.new()
 var home := preload("res://cottage.gd").new()
 var inside := false
 var other_room := {}
+var room_id := 0
+var rooms := {}
+var chest := ["Coin","Coin","Coin","","","","","","",""]
+var upgrades := []
+var panel := preload("res://house_panel.gd").new()
+var decor := preload("res://furnishings.gd").new()
+var night := preload("res://night.gd").new()
 var collapse := 0.0
 const BED = Rect2(-104,-45,34,51)
 const WAKE = Vector2(-53,-19)
 
 func respawn():
+	if inside and room_id!=0:
+		change_room(false)
 	if not inside:
 		change_room(true)
 	home.opened = true
@@ -34,6 +43,9 @@ func respawn():
 	hero.queue_redraw()
 
 func _physics_process(dt):
+	if panel.visible:
+		panel.tick(dt)
+		return
 	if health>0:
 		super._physics_process(dt)
 		return
@@ -68,7 +80,7 @@ func grove():
 		house.position = terrain.buildings[i+1]
 		house.z_index = 2034+roundi(house.position.y)
 		house.style = [2,1,3,0,1,2][i]
-		house.shop = [0,1,2,0,0,0][i]
+		house.shop = [3,1,2,0,0,4][i]
 		village.append(house)
 		add_child(house)
 	var rng := RandomNumberGenerator.new()
@@ -90,6 +102,18 @@ func grove():
 			plant(p)
 	for pair in [[Vector2(74,-42),"Oak"],[Vector2(-55,86),"Log"],[Vector2(86,62),"Crag"],[Vector2(-186,64),"Oak"],[Vector2(-209,-77),"Stump"],[Vector2(25,-94),"Stones"]]:
 		plant(pair[0],pair[1])
+	decor.world = self
+	add_child(decor)
+	decor.hide()
+	var ui := CanvasLayer.new()
+	ui.layer = 3
+	add_child(ui)
+	panel.world = self
+	panel.gear = gear
+	ui.add_child(panel)
+	panel.hide()
+	night.world = self
+	add_child(night)
 	initial_trees = trees.size()
 	populate()
 
@@ -125,6 +149,11 @@ func _process(dt):
 		home.glow = near
 		home.queue_redraw()
 	for house in village+[home]:
+		if house!=home:
+			var highlight: bool = not house.opened and (hero.position+FEET).distance_to(house.position)<26
+			if house.glow!=highlight:
+				house.glow = highlight
+				house.queue_redraw()
 		var local: Vector2 = hero.position-house.position
 		var behind := local.y<21 and local.y> -134 and local.x> -125 and local.x<42 and local.y+local.x*0.86< -70
 		house.z_index = 2034+roundi(house.position.y) if behind else 1950+roundi(house.position.y)
@@ -136,10 +165,36 @@ func at_door() -> bool:
 func _input(event):
 	if health<=0:
 		return
-	if not lab.free_cam and not gear.opened and not gear.casting and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode==KEY_E and at_door() and not home.opened:
-		home.opened = true
-		home.glow = false
-		home.queue_redraw()
+	if panel.visible:
+		panel.handle_input(event)
+		get_viewport().set_input_as_handled()
+		return
+	var use = event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode==KEY_E or event.keycode==KEY_E)
+	var click = event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT
+	if not lab.visible and not gear.opened and not gear.casting and (use or click):
+		if inside:
+			var target = decor.target(get_canvas_transform().affine_inverse()*event.position if click else null)
+			if use and gear.loot.has(gear.near) and hero.position.distance_to(gear.loot[gear.near])<14:
+				target = ""
+			if target!="":
+				panel.start(target)
+				requested = false
+			else:
+				super._input(event)
+				return
+		elif use:
+			for house in village+[home]:
+				if not house.opened and (hero.position+FEET).distance_to(house.position)<26:
+					house.opened = true
+					house.glow = false
+					house.queue_redraw()
+					get_viewport().set_input_as_handled()
+					return
+			super._input(event)
+			return
+		else:
+			super._input(event)
+			return
 		get_viewport().set_input_as_handled()
 		return
 	super._input(event)
@@ -147,7 +202,7 @@ func _input(event):
 func valid(p: Vector2) -> bool:
 	var feet := p+FEET
 	if inside:
-		return not BED.has_point(feet) and absf(feet.x)<=110 and feet.y>=-51 and feet.y<=77
+		return not decor.blocked(feet) and absf(feet.x)<=110 and feet.y>=-51 and feet.y<=77
 	return terrain.ground(feet) and not terrain.blocked(feet)
 
 func can_place(p,item):
@@ -174,7 +229,13 @@ func advance(dt: float,direction: Vector2,sprint: bool,roll: bool):
 		camera.position = Vector2.ZERO
 		if direction.y>0 and absf(feet.x)<12 and feet.y>=73:
 			change_room(false)
-	elif home.opened and direction.x<0 and absf(feet.y-DOOR.y)<13 and (feet.x-DOOR.x)+(feet.y-DOOR.y)/0.86<11 and feet.x>DOOR.x-20:
+	elif direction.x<0:
+		for i in village.size():
+			var offset: Vector2 = feet-village[i].position
+			if village[i].opened and absf(offset.y)<13 and offset.x+offset.y/0.86<11 and offset.x> -20:
+				change_room(true,i+1)
+				return
+	if not inside and home.opened and direction.x<0 and absf(feet.y-DOOR.y)<13 and (feet.x-DOOR.x)+(feet.y-DOOR.y)/0.86<11 and feet.x>DOOR.x-20:
 		change_room(true)
 
 func room_state() -> Dictionary:
@@ -214,6 +275,12 @@ func load_room(state: Dictionary):
 	gear.swing = 0
 	hero.punch = 0
 	hero.dash = 0
+	decor.visible = inside
+	night.visible = not inside
+	night.tint.color = Color.WHITE if inside else night.MOON
+	if inside and room_id>0:
+		village[room_id-1].opened = true
+	home.room = room_id
 	terrain.visible = not inside
 	for house in village:
 		house.visible = not inside
@@ -228,16 +295,39 @@ func load_room(state: Dictionary):
 	sort_actors()
 	hero.queue_redraw()
 
-func change_room(enter: bool):
+func change_room(enter: bool,id := 0):
 	var previous := room_state()
 	inside = enter
-	hero.position = Vector2(0,44) if inside else DOOR+Vector2(22,-13)
-	load_room(other_room)
-	other_room = previous
+	if enter:
+		room_id = id
+		hero.position = Vector2(0,44)
+		load_room(other_room if id==0 else rooms.get(id,{}))
+		if id!=0:
+			rooms[0] = other_room
+		other_room = previous
+	else:
+		hero.position = terrain.buildings[room_id]+Vector2(22,-13)
+		if room_id!=0:
+			rooms[room_id] = previous
+			previous = rooms[0]
+			rooms.erase(0)
+		room_id = 0
+		load_room(other_room)
+		other_room = previous
+
+func sleep_home():
+	change_room(false)
+	for dog in dogs:
+		dog.free()
+	dogs.clear()
+	populate()
+	change_room(true)
+	respawn()
 
 func snapshot() -> Dictionary:
 	var data := room_state()
 	data.merge({
+		"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
 		"health":health,"version":1,"region":5,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
 		"position":hero.position,"aim":hero.aim,"tired":hero.tired,
 		"stamina":stamina,"recovery":recovery,"cooldown":cooldown,
@@ -247,6 +337,10 @@ func snapshot() -> Dictionary:
 	return data
 
 func resume_game(data: Dictionary):
+	room_id = data.get("room_id",0)
+	rooms = data.get("rooms",{})
+	chest = data.get("chest",chest)
+	upgrades = data.get("upgrades",[])
 	inside = data.get("inside",false)
 	home.opened = data.get("opened",false)
 	other_room = data.get("other_room",{})

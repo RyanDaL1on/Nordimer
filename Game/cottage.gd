@@ -1,5 +1,6 @@
 extends Node2D
 
+var room := 0
 var style := 0
 var shop := 0
 var opened := false
@@ -88,6 +89,10 @@ func _draw():
 		for y in [-105,-66,82]:
 			rect(-131,y,262,7,"35222a")
 			rect(-130,y,260,2,"a46c44")
+		if room!=0:
+			rect(-15,81,30,10,"15111c")
+			rect(-14,81,28,3,"c58c54")
+			return
 		# Carved walnut frame, linen pillow and a folded red quilt.
 		rect(-103,-48,34,55,"291b24")
 		rect(-101,-46,30,49,"814732")
@@ -166,7 +171,7 @@ func exterior():
 		rect(-53+j%2*4,-114+j*5,1,4,"472733")
 	rect(-61,-118,21,5,"422d38")
 	rect(-61,-118,21,2,"bd9284")
-	if shop:
+	if shop in [1,2]:
 		for i in 12:
 			var c := "ffe1ac" if i%2 else ("b44740" if shop==1 else "337b6e")
 			rect(-128+i*8,-10,8,14,c)
@@ -179,3 +184,16 @@ func exterior():
 		else:
 			rect(-82,13,5,6,"ffdfae")
 			draw_circle(Vector2(-80,22),5,Color("96f5be"))
+
+
+	elif shop>=3:
+		rect(-98,-7,36,29,"30202c")
+		rect(-96,-5,32,25,"76412d" if shop==3 else "453962")
+		if shop==3:
+			rect(-91,4,22,5,"ffd782")
+			for x in [-89,-74]:
+				rect(x,9,3,6,"ecae61")
+		else:
+			for x in [-90,-82,-74]:
+				rect(x,2 if x!=-82 else -1,4,11,"ffdb76")
+			rect(-90,9,20,5,"ffdb76")
