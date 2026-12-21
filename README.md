@@ -21,6 +21,10 @@ In the campaign, approach the door on the right side of the cottage. Aim the red
 
 ## Design direction
 
+**Nordimer is a dark Gothic fantasy game.** Carry that mood through character art, architecture, lighting, equipment, menus and future edits. Favor grounded proportions, angular silhouettes, worn iron, aged bone, frayed cloth and damp stone. Use cool shadows and restrained highlights from moonlight, fire or magic. Preserve enough contrast to read faces, weapons, attacks and paths at gameplay size.
+
+Avoid cartoon proportions, oversized heads and eyes, toy-like weapons, candy colors and glossy surfaces. Review character changes as actual pixel sprites at gameplay size and enlarged. Keep the current in-game designs until Ryan approves replacements.
+
 Nordimer inherits his late father's property in Tillia. Three Rulers of the Night have cast the land into endless night. The intended journey is to protect the nearby village, explore dangerous places for equipment and magic, defeat the rulers and restore the family home. The house supports healing, storage and upgrades. This premise guides the work. The current New Game goes directly to the cottage without an introduction.
 
 ### Principles to preserve
