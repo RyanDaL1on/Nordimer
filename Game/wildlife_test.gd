@@ -9,8 +9,8 @@ func run():
 	world.set_physics_process(false)
 	var gear = world.gear
 	gear.set_process(false)
-	assert(world.dogs.size()==11)
-	for animal in world.dogs:
+	assert(world.dogs.size()==17)
+	for animal in world.dogs.slice(0,11):
 		if animal.get_script()==world.DEER:
 			assert(animal.hp==2)
 			continue
@@ -33,7 +33,7 @@ func run():
 	if "--preview" in OS.get_cmdline_user_args():
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://../Deer.png")
+		root.get_texture().get_image().save_png(preload("res://preview_path.gd").path("Deer"))
 	gear.slots[4] = "Saber"
 	gear.slots[5] = "Axe"
 	var click := InputEventMouseButton.new()
@@ -58,8 +58,9 @@ func run():
 	world = preload("res://campaign.gd").new()
 	root.add_child(world)
 	world.resume_game(data)
-	assert(world.dogs.size()==10 and world.dogs[0].patrol==data.dogs[0][4])
-	world.hero.position = Vector2(28,0)
+	assert(world.dogs.size()==16 and world.dogs[0].patrol==data.dogs[0][4])
+	world.hero.position = Vector2(18,0)
+	world.hero.aim = Vector2.RIGHT
 	world.gear.pickup()
 	assert(world.gear.slots[6]==world.gear.MEAT)
 	print("PASS patrol, aggro, hand input, venison, save and reload")

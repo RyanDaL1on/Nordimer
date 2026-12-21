@@ -187,6 +187,9 @@ func tick(dt):
 			attacking = true
 	queue_redraw()
 
+func carries_bow():
+	return false
+
 func _draw():
 	var flip := -1 if facing.x>0 else 1
 	var thrust := 0.0
@@ -215,6 +218,16 @@ func _draw():
 	var palm := Vector2(-flip*5,3+bob)+lean+facing*(thrust*8-pull*3)
 	var elbow := Vector2(-flip*9,2)+lean*0.5
 	draw_polyline(PackedVector2Array([Vector2(-flip*4,-3)+lean*0.5,elbow,palm]),Color("241b27"),4)
+	if carries_bow():
+		var bow = facing*13+Vector2(0,bob)
+		var limb = facing.orthogonal()*11
+		var nock = bow-facing*(4+pull*9)
+		var arc = PackedVector2Array([bow+limb-facing*5,bow+limb*0.6,bow+facing*2,bow-limb*0.6,bow-limb-facing*5])
+		draw_polyline(arc,Color("201422"),4)
+		draw_polyline(arc,Color("d88b49"),2)
+		draw_polyline(PackedVector2Array([arc[0],nock,arc[4]]),Color("fff0bc"),1)
+		draw_line(nock,nock+facing*18,Color("ffe5bb"),2)
+		return
 	var tip := palm+facing.rotated(-flip*0.37)*18
 	tip = tip.lerp(facing*REACH,thrust)
 	var axis := (tip-palm).normalized()

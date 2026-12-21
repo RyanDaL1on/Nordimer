@@ -10,7 +10,7 @@ func capture(title):
 	if "--preview" in OS.get_cmdline_user_args():
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://../"+title+".png")
+		root.get_texture().get_image().save_png(preload("res://preview_path.gd").path(title))
 
 func run():
 	field = MAP.new()
@@ -41,6 +41,7 @@ func run():
 	field.hero.position = field.DOOR+Vector2(18,-13)
 	field.advance(0.2,Vector2.LEFT,false,false)
 	assert(not field.inside and field.at_door())
+	field.hero.aim = Vector2.LEFT
 	field._process(0.2)
 	assert(field.home.glow)
 	var e := InputEventKey.new()

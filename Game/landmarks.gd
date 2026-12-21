@@ -1,0 +1,123 @@
+extends Node2D
+
+const CAMPS = [Vector2(331,225),Vector2(1030,-440),Vector2(-315,-643)]
+const FORT = Vector2(1260,-73)
+const BOX = FORT+Vector2(102,5)
+const WALLS = [Rect2(-80,-68,160,15),Rect2(-80,-66,18,85),Rect2(60,-66,20,85),Rect2(-80,8,52,15),Rect2(30,8,50,15)]
+var bridge := Vector2.ZERO
+var t := 0.0
+var bubble := 0.0
+var focus := ""
+var world
+
+func setup(field):
+	world = field
+	for p in field.terrain.river:
+		if absf(p.y+620)<5:
+			bridge = p.round()
+			break
+
+func clear_site(p):
+	for camp in CAMPS:
+		if p.distance_to(camp)<115:
+			return true
+	return Rect2(-116,-122,264,203).has_point(p-FORT) or Rect2(-100,-48,165,96).has_point(p-bridge)
+
+func blocked(p):
+	for r in WALLS:
+		if r.has_point(p-FORT):
+			return true
+	return Rect2(-15,-4,31,13).has_point(p-BOX)
+
+func target(dot):
+	if Rect2(-50,-21,45,42).has_point(dot-bridge):
+		return "Bridge"
+	if Rect2(-16,-17,32,25).has_point(dot-BOX):
+		return "Ruins"
+	return ""
+
+func _process(dt):
+	if not visible:
+		return
+	t += dt
+	bubble = maxf(0,bubble-dt)
+	focus = target(world.hero.aim_point())
+	queue_redraw()
+
+func rect(x,y,w,h,c):
+	draw_rect(Rect2(x,y,w,h),Color(c))
+
+func _draw():
+	for camp in CAMPS:
+		draw_set_transform(camp)
+		for r in range(7,0,-1):
+			draw_circle(Vector2.ZERO,r*7,Color("ff8a3210"))
+		for j in 12:
+			var p = (Vector2.RIGHT.rotated(j*TAU/12)*14).round()
+			rect(p.x-3,p.y-3,7,6,"202236")
+			rect(p.x-2,p.y-3,5,3,"858094")
+		for side in [-1,1]:
+			draw_line(Vector2(-12,-6*side),Vector2(12,6*side),Color("763722"),5)
+		for j in 6:
+			var h = roundi(14+6*sin(t*9+j*2))
+			rect(-9+j*3,-h,3,h,"ff7524")
+			rect(-9+j*3,-h/2,3,h/2,"ffe576")
+		for j in 6:
+			rect(roundi(7*sin(j+t*3)),-15-int(t*19+j*7)%33,2,2,"ffbd57")
+	draw_set_transform(bridge)
+	for y in [-17,14]:
+		rect(-48,y,110,6,"392331")
+		rect(-48,y,108,2,"b7774a")
+	for x in range(-47,56,8):
+		var y = -15 if x<24 else -9
+		rect(x,y,7,32 if x<24 else 16,"633929")
+		rect(x,y,5,30 if x<24 else 14,"b27949")
+		rect(x+1,y+2,2,2,"392431")
+		rect(x+1,y+7,1,9,"805031")
+	for x in [-44,13]:
+		for y in [-16,16]:
+			rect(x,y-14,6,18,"412332")
+			rect(x,y-15,6,4,"cc9663")
+	if focus=="Bridge":
+		rect(-48,-19,44,39,"fff6c52e")
+	if bubble>0:
+		rect(-80,-57,119,23,"fff1cd")
+		rect(-79,-56,117,21,"201929")
+		rect(-29,-34,5,4,"ffeacc")
+		draw_string(ThemeDB.fallback_font,Vector2(-70,-41),"This looks fixable.",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("fff1cd"))
+	draw_set_transform(FORT)
+	for r in WALLS:
+		for j in range(0,int(r.size.y),8):
+			for k in range(0,int(r.size.x),16):
+				var x = r.position.x+k
+				var y = r.position.y+j
+				var layers = 3+posmod(x*7+j,3)
+				if absf(x)>55 and j==0:
+					layers = 7
+				for h in layers:
+					var a = y-7*h
+					rect(x,a,16,8,"1d2132")
+					rect(x+1,a,14,6,"545568" if (h+k)%2 else "676878")
+					rect(x+1,a,14,1,"9e9e9b")
+					if h==layers-1:
+						rect(x,a-1,9,3,"687544")
+	for x in [-60,52]:
+		rect(x,-72,12,25,"722a3d")
+		rect(x+5,-68,2,15,"efc969")
+		rect(x+2,-64,8,2,"efc969")
+	for i in 34:
+		var x = (i*53)%143-70
+		var y = (i*31)%82-45
+		rect(x,y,7,4,"323443")
+		rect(x,y,5,2,"7d8190")
+	draw_set_transform(BOX)
+	rect(-16,-17,32,24,"1d1929")
+	rect(-15,-16,30,21,"975135")
+	rect(-15,-15,30,3,"da8946")
+	rect(-15,-7,30,3,"3c2731")
+	for x in [-12,9]:
+		rect(x,-16,3,21,"9095a4")
+	rect(-3,-8,6,7,"ffbd58")
+	rect(-1,-6,2,4,"563034")
+	if focus=="Ruins":
+		draw_rect(Rect2(-17,-18,34,26),Color("ffe4a9"),false)

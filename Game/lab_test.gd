@@ -43,7 +43,7 @@ func run():
 	if "--preview" in OS.get_cmdline_user_args():
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://../Lab.png")
+		root.get_texture().get_image().save_png(preload("res://preview_path.gd").path("Lab"))
 	for i in 3:
 		mouse(342+29*i,215,true)
 		mouse(130+60*i,200,false)
@@ -57,7 +57,9 @@ func run():
 	mouse(260,80,false)
 	assert(field.trees.size()==count+1)
 	for i in 3:
-		field.hero.position = Vector2(-110+60*i,65)
+		var p = field.get_canvas_transform().affine_inverse()*Vector2(130+60*i,200)
+		field.hero.position = p-Vector2(21,0)
+		field.hero.aim = Vector2.RIGHT
 		field.gear.pickup()
 		assert(field.gear.slots[6+i]==lab.catalog[i])
 	assert(field.gear.loot.size()==3)

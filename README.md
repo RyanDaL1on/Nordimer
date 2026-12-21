@@ -6,7 +6,7 @@ Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design
 
 [Quick handoff for another chat](HANDOFF.md) | [Playable branch](https://github.com/RyanDaL1on/Nordimer/tree/nordimer-prototype) | [Master document](https://docs.google.com/document/d/1NXr9b1nVzY0Jk_psBLPXyt1VmnCaoPXWalsMmv-pTkQ/edit) | [Earlier playtest notes](Playtest.md)
 
-![The cottage and the first stretch of forest trail](CottageRoof.png)
+![The cottage and the first stretch of forest trail](Images/Homes/CottageRoof.png)
 
 ## Start here
 
@@ -15,9 +15,9 @@ Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design
 3. Choose **Flat World** for experiments that can be discarded. Choose **Continue** to resume the campaign, or **New Game** to create one. Replacing a save requires confirmation with No selected by default.
 4. Use the mouse or arrow keys and Enter in the menu. Escape closes the active overlay or returns to the menu. Running [meadow.tscn](Game/meadow.tscn) directly bypasses the menu.
 
-**First five minutes.** In Flat World, walk left to the sword, right to the scroll and north to the helmet. Pick up each with E when it glows. Open I, move the sword to a hand, equip the helmet and try that hand's mouse button. Press Q and drag a Tar onto the grass. Close Q, aim, press F and type Fireball. Press R to reset the experiment.
+**First five minutes.** In Flat World, walk left to the sword, right to the scroll and north to the helmet. Put the red dot on each item and press E when it glows. Open I, move the sword to a hand, equip the helmet and try that hand's mouse button. Press Q and drag a Tar onto the grass. Close Q, aim, press F and type Fireball. Press R to reset the experiment.
 
-In the campaign, approach the door on the right side of the cottage. Press E when it glows white, then walk left through the opening. Pick up the bread near the bed. Walk south through the gap to leave. Follow the dirt trail east and then north to reach Candleville. The lab can supply test equipment here too. **Campaign lab edits are saved.**
+In the campaign, approach the door on the right side of the cottage. Aim the red dot at the door and press E when it glows, then walk left through the opening. Pick up the bread near the bed. Walk south through the gap to leave. Follow the dirt trail east and then north to reach Candleville. The lab can supply test equipment here too. **Campaign lab edits are saved.**
 
 ## Design direction
 
@@ -25,7 +25,7 @@ Nordimer inherits his late father's property in Tillia. Three Rulers of the Nigh
 
 ### Principles to preserve
 
-- **Keep the screen quiet.** Show proximity with a white glow, aim with the red dot, fatigue through breathing, wounds on the sprite and armor damage on the armor. Avoid enemy health bars, repeated instructions, pickup banners and success or failure messages.
+- **Keep the screen quiet.** Highlight the aimed interaction with a subtle glow, aim with the red dot, fatigue through breathing, wounds on the sprite and armor damage on the armor. Avoid enemy health bars, repeated instructions, pickup banners and success or failure messages.
 - **Show attacks through movement.** Use a moving weapon, brief blade trails, impact flashes and spear smoke. Keep the actual hit cone and collision shapes invisible. Empty hands animate from the shoulder.
 - **Separate aim from travel.** The head and torso select eight 45-degree sectors around the mouse. Feet follow WASD independently. Exact aim drives the dot and attacks. Keep sleeves attached, boots under the hips and grips tied to animated hands. Draw far-side props before the actor so blades do not cross his back.
 - **Maintain the pixel scale.** The project renders at 480 x 270, defaults to a 1440 x 810 window and uses integer viewport scaling, nearest filtering and the compatibility renderer. Check art at normal zoom and in motion. The walk sheet uses 32 x 32 cells.
@@ -41,7 +41,7 @@ Nordimer inherits his late father's property in Tillia. Three Rulers of the Nigh
 | Shift | Sprint using stamina. |
 | Space | Dodge along movement, or toward aim when stationary. |
 | Left / right mouse | Use the matching inventory hand. An empty hand punches. The two hands share attack recovery. |
-| E | Pick up eligible nearby loot or open a door or use nearby furniture or the furnisher. Opening and walking through are separate actions. |
+| E | Place the red dot on loot, a door, furniture, a merchant, a chest, the broken bridge or a puzzle stone and press E. Opening and walking through are separate actions. |
 | I | Open or close inventory. Hover over gear, pockets or spell memory to read the name. Drag items or select an item and then a compatible slot. Right-click a carried or equipped item to drop it. Hover over pocketed bread or roast and press E to eat. |
 | F | Begin a memorized spell. Type the name without pressing Enter. Backspace edits, Escape cancels. A wrong prefix fizzles and releases movement immediately. |
 | Q | Toggle the live lab. Attached movement continues while it is open. |
@@ -56,22 +56,22 @@ Story mode starts with **two health**. The first unprotected hit changes Nordime
 
 A fresh iron helmet absorbs two hits. It dents after one and fractures after two. It stays visible and equipped when broken and provides no more protection. Moving it between slots or reloading does not repair it. Flat World still demonstrates helmet wear and knockback.
 
-![Injured Nordimer with a fractured helmet](Injured.png)
+![Injured Nordimer with a fractured helmet](Images/Characters/Injured.png)
 
 
-The inventory has helmet, chest, legs, boots, two hands, three pockets and three spell-memory slots. The iron helmet is the implemented protective armor. Chest, leg and boot slots are reserved for later gear. Ruby, key, elixir and fang are collectible test items without active effects. Raw deer meat can be cooked at home.
+The inventory has helmet, chest, legs, boots, two hands, three pockets and three spell-memory slots. The iron helmet, [bronze faceplate](Images/Characters/Armor.png) and steel-toed boots absorb two hits each in that order. Worn and broken pieces keep their condition through storage, drops and saves. Drag any damaged piece to the mending bench to repair it. Leg armor is still pending. Ruby, key, elixir and fang are collectible test items without active effects. Raw deer meat can be cooked at home.
 
 ### Home and Candleville
 
-![Furnished cottage](Home.png)
-![Furniture store](Furnisher.png)
+![Furnished cottage](Images/Homes/Home.png)
+![Furniture store](Images/Homes/Furnisher.png)
 
-Approach a furnishing and press E or left-click it. Escape closes the panel. The book on the right gives a short guide.
+Aim the red dot at a furnishing and press E. Mouse buttons only operate the panel once it opens. Escape closes the panel. The book on the right gives a short guide.
 
-- Drag a dented or fractured helmet from the bottom row onto the mending bench, or raw deer meat onto the kitchenette. The five-second bar completes automatically and returns the result to the same slot. Closing early or reloading leaves the original item intact. Hover over pocketed roast venison and press E to heal one wound.
+- Drag damaged armor from the bottom row onto the mending bench, or raw deer meat onto the kitchenette. The five-second bar completes automatically and returns the result to the same slot. Closing early or reloading leaves the original item intact. Hover over pocketed roast venison and press E to heal one wound.
 - Drag items between the ten chest slots and your gear or pockets. Transfers are immediate. Three starter coins are in the chest, including when loading a pre-furniture save.
-- Choose Sleep at the bed to heal and refill stamina. This replaces all outdoor creatures, including lab additions, with five fresh Tar and six deer. Loot, equipment and scenery remain. Death and sleep both restore all six crypt guards. Death leaves outdoor spawns alone.
-- The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Approach the owner behind the desk and press E or click the owner. Each purchase costs one pocketed coin. The bench and kitchenette upgrades shorten their timers to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
+- Choose Sleep at the bed to heal and refill stamina. This replaces all outdoor creatures, including lab additions, with eight spear Tar, three archers and six deer. Loot, equipment and scenery remain. Death and sleep both restore both dungeon garrisons. Death leaves outdoor spawns alone.
+- The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Point the red dot at the shopkeeper or counter and press E. Each purchase costs one pocketed coin. The bench and kitchenette upgrades shorten their timers to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
 - The sword and flask shops each have a wandering resident. The northeast house with a crown belongs to the mayor. These residents have no dialogue or trade. Walk south through the floor opening to leave any interior.
 
 ### Weapons and spells
@@ -93,16 +93,28 @@ Picking up a scroll puts it in a pocket and memorizes its spell. Spell input is 
 
 ### Skull crypt
 
-![The skull gate](SkullGate.png)
+![The skull gate](Images/Dungeons/SkullGate.png)
 
-From the starting position outside the cottage, walk north through the pines and into the skull’s open mouth. The entrance hall forks west and east. Both paths cross a guard chamber and lead to a pillared hall. Take the north passage to the altar. With a free pocket, press E beside the sword to claim Frostbrand. Leave by the south stairs or walk north up the [stairs to the right of the altar](CryptExit.png). Re-entry starts at the beginning. Three one-time coins are split between the side chambers and the central hall.
+From the starting position outside the cottage, walk north through the pines and into the skull’s open mouth. The entrance hall forks west and east. Both paths cross a guard chamber and lead to a pillared hall. Take the north passage to the altar. With a free pocket, aim at the sword and press E to claim Frostbrand. Leave by the south stairs or walk north up the [stairs to the right of the altar](Images/Dungeons/CryptExit.png). Re-entry starts at the beginning. Three one-time coins are split between the side chambers and the central hall.
 
-![Watchman in the entrance hall](CryptHall.png)
-![Frostbrand on its altar](FrostAltar.png)
+![Watchman in the entrance hall](Images/Dungeons/CryptHall.png)
+![Frostbrand on its altar](Images/Dungeons/FrostAltar.png)
 
 Six Watchmen guard the crypt. Each has four health and winds up before a sword sweep. The shield is visual. Death or sleep restores guards and leaves claimed items collected. Death returns you to the cottage. The campaign saves your location inside the crypt.
 
-[Approved Watchman A and alternate sprites](Skeletons.png) · [Inventory hover example](InventoryNames.png)
+[Approved Watchman A and alternate sprites](Images/Concepts/Skeletons.png) · [Inventory hover example](Images/Interface/InventoryNames.png)
+
+### Horned vault and valley landmarks
+
+![Horned skull entrance](Images/Dungeons/VaultGate.png)
+
+Head east from the cottage, then slightly north to the copper skull at (775, −150). Walk up through the mouth. The first passage leads west. The second bends east. Twelve defenders include Watchmen, spear Tar and bow Tar. Red slots warn of rising spikes. Wait for them to retract or dodge through.
+
+Use E with the red dot on each puzzle stone. [Match the marks](Images/Dungeons/Vault.png) at the first gate and light the linked stones at the second. Each solved gate stays open through saves, sleep and death. Take the [bronze chest plate](Images/Dungeons/VaultAltar.png) from the altar and leave by the northeast stairs. Sleep and death restore enemies without duplicating loot.
+
+- Three [Tar camps](Images/World/Camp.png) lie southeast of the cottage, northwest of the first crypt and southeast of Candleville. A spearman and an archer patrol each fire. Archers need a clear shot within 202 pixels and must be at least 22 screen pixels inside the viewport to fire.
+- Continue east past the vault to the [ruined castle](Images/World/Ruins.png) at (1260, −73). Its east-side [chest](Images/Interface/Cache.png) has steel-toed boots, two coins and a bone. Drag items to take or return them. The bone is a collectible.
+- Follow the eastern river north to the [broken bridge](Images/World/Bridge.png) near y = −616. Inspect the near end with E. Repairs are not available yet.
 
 ### Region and wildlife
 
@@ -111,8 +123,8 @@ Six Watchmen guard the crypt. Each has four health and winds up before a sword s
 - Five Tar spear guards patrol randomized routes in designated outlying areas. Nearby players draw pursuit. Guards use local eight-way pathfinding around obstacles and return toward patrol after losing interest. Tar has four health. A spear can hit during its forward thrust.
 - Six deer wander at 20 px/s and flee at 56 px/s, with a 0.28 s burst at 88 px/s every 3.5 to 5 seconds while fleeing. Each has two health and drops one raw deer meat on death. Defeated creatures stay gone until sleep. Flat World starts without creatures.
 
-![A deer beside the rough trail](Deer.png)
-![Candleville crossroads and shops](Candleville.png)
+![A deer beside the rough trail](Images/Characters/Deer.png)
+![Candleville crossroads and shops](Images/World/Candleville.png)
 
 ### Live lab
 
@@ -133,9 +145,10 @@ While detached, drag loose loot or grab scenery at its base to relocate it. Crea
 | 2 | Axe, saber, Frostbrand, Ice scroll, oak |
 | 3 | Log, crag, stones, stump, rapier |
 | 4 | Ruby, key, coin, elixir, fang |
-| 5 | Bread slice, deer, raw deer meat |
+| 5 | Bread slice, deer, raw deer meat, bronze chest plate, steel-toed boots |
+| 6 | Bone |
 
-[Camera preview](LabView.png) and [wide view](Overview.png) show the lab. Screenshots are snapshots of particular builds and may show earlier settings.
+[Camera preview](Images/Interface/LabView.png) and [wide view](Images/World/Overview.png) show the lab. Screenshots are snapshots of particular builds and may show earlier settings.
 
 
 ## Where everything lives
@@ -147,9 +160,9 @@ The **Nordimer folder is the repository root**. The **Game folder is the Godot p
 | [Game/](Game/) | Runtime scenes, GDScript, tests, project settings and tracked Godot resource metadata. Keep matching .gd.uid and .import files with their sources. |
 | [Play.cmd](Play.cmd) | Windows launcher. Looks for Tools/Godot_v4.8-stable_win64.exe and Game/project.godot. |
 | [References/](References/) | IMG_0919 through IMG_0921 cover the original world, house and story. IMG_0148 is the inventory sketch. IMG_0149 shows the expanded starting region. |
-| [Concepts/](Concepts/) | Eight dog-soldier studies. [Tar](Concepts/8-Tar.png) was selected. Game/tar_sheet.png remains an unused experiment. |
-| [Character reference](Nordimer%20Junior_%20Moonlit%20Pixel%20Adventurer.png) and [original master PDF](Nordimer%20Master%20Document%201.0.pdf) | Local source art and an earlier design snapshot. The [editable Google Doc](https://docs.google.com/document/d/1NXr9b1nVzY0Jk_psBLPXyt1VmnCaoPXWalsMmv-pTkQ/edit) and its [playtest tab](https://docs.google.com/document/d/1NXr9b1nVzY0Jk_psBLPXyt1VmnCaoPXWalsMmv-pTkQ/edit?tab=t.xlvmvckbpt9x) are separate from Git. |
-| Root PNGs | Visual checkpoints including [walk cycles](Walk.png), [inventory](Inventory.png), [door perspective](Perspective.png), [trail](Trail.png), [wide river](River.png) and [narrows](Narrows.png). Runtime art is largely drawn in code. Editing screenshots does not change the game. |
+| [Images/Concepts/](Images/Concepts/) | Eight dog-soldier studies. [Tar](Images/Concepts/8-Tar.png) was selected. Images/Concepts/tar_sheet.png remains an unused experiment. |
+| [Character reference](Images/Concepts/Nordimer%20Junior_%20Moonlit%20Pixel%20Adventurer.png) and [original master PDF](Nordimer%20Master%20Document%201.0.pdf) | Local source art and an earlier design snapshot. The [editable Google Doc](https://docs.google.com/document/d/1NXr9b1nVzY0Jk_psBLPXyt1VmnCaoPXWalsMmv-pTkQ/edit) and its [playtest tab](https://docs.google.com/document/d/1NXr9b1nVzY0Jk_psBLPXyt1VmnCaoPXWalsMmv-pTkQ/edit?tab=t.xlvmvckbpt9x) are separate from Git. |
+| [Images/](Images/) | Visual checkpoints including [walk cycles](Images/Characters/Walk.png), [inventory](Images/Interface/Inventory.png), [door perspective](Images/Homes/Perspective.png), [trail](Images/World/Trail.png), [wide river](Images/World/River.png) and [narrows](Images/World/Narrows.png). Runtime art is largely drawn in code. Editing screenshots does not change the game. |
 | [Playtest.md](Playtest.md), README.md, [HANDOFF.md](HANDOFF.md) | Earlier notes, current project guide and short context for a new chat. Use the latest user direction for intended behavior and the code and tests for actual behavior. |
 | Tools/, Game/.godot/, Builds/ | Local engine, generated Godot cache and build outputs. Excluded by [.gitignore](.gitignore). A fresh clone requires an available engine. |
 | .git/ | Local branches, commits and remote configuration. Use Git commands to inspect or change history. |
@@ -162,6 +175,7 @@ The **Nordimer folder is the repository root**. The **Game folder is the Godot p
 | [meadow.tscn](Game/meadow.tscn), [meadow.gd](Game/meadow.gd) | Flat World and shared systems. Owns hero, gear, camera, lab, stamina, combatants, damage, spatial index, movement and draw order. |
 | [campaign.gd](Game/campaign.gd) | Extends meadow.gd. Builds the region, places patrols and wildlife, checks doors and collision, switches rooms, respawns Nordimer and serializes state. |
 | [furnishings.gd](Game/furnishings.gd), [house_panel.gd](Game/house_panel.gd) | Indoor props, NPC animation, interaction distances, storage, timers and purchases. |
+| [vault.gd](Game/vault.gd), [landmarks.gd](Game/landmarks.gd), [archer.gd](Game/archer.gd) | Room 8, gates, traps, campfires, bridge, ruined keep and Tar bow combat. |
 | [crypt.gd](Game/crypt.gd), [skull_gate.gd](Game/skull_gate.gd) | Room 7 floor, pillars, altar, soldier posts and mountain entrance. |
 | [watchman.gd](Game/watchman.gd), [skeleton_art.gd](Game/skeleton_art.gd) | Watchman combat and sprite. Run skeleton_preview.gd with rendering enabled to regenerate the comparison sheet. |
 | [night.gd](Game/night.gd) | Campaign lighting, torch shadows, window spill and drifting fog. |
@@ -189,15 +203,15 @@ The campaign autosaves about every two seconds, on focus loss, on return to the 
 - **Restore progress** by closing the game, copying the current save somewhere safe, then copying the desired backup into the same folder as `campaign.save`. Preserve the backup itself.
 - **Restore code** using Git history. Changing commits does not rewind player data. Test historical builds with separate save data to prevent an older build from overwriting progress.
 - **Current schema** uses save version 1 and campaign region revision 5. main.gd checks the outer format. campaign.gd handles older region data in resume_game. Review both before changing keys.
-- **Persistent data** includes the active room, door state, position, aim, health, stamina, equipment and wear, pockets, spell memory, lab tuning, loot IDs, scenery, surviving creatures, patrol routes and waypoints. Indoor and outdoor contents are stored separately. The optional crypt_valley flag records the one-time forest update. Optional room_id, rooms, chest and upgrades fields preserve village visits and furniture progress. Temporary attacks, projectile flight, pursuit timers and detached camera state reset.
+- **Persistent data** includes the active room, door state, position, aim, health, stamina, equipment and wear, pockets, spell memory, lab tuning, loot IDs, scenery, surviving creatures, patrol routes and waypoints. Indoor and outdoor contents are stored separately. Optional ruin_chest, runes and lamps store the independent cache and puzzle progress. The optional crypt_valley flag records the one-time forest update. Optional room_id, rooms, chest and upgrades fields preserve village visits and furniture progress. Temporary attacks, projectile flight, pursuit timers and detached camera state reset.
 
 ## Test and inspect a build
 
-From the repository root in PowerShell, run the twelve suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
+From the repository root in PowerShell, run the thirteen suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
 
 ```powershell
 $godot = '.\Tools\Godot_v4.8-stable_win64_console.exe'
-$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test'
+$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test'
 $originalAppData = $env:APPDATA
 try {
     $env:APPDATA = Join-Path $PWD 'Tools'
@@ -213,6 +227,7 @@ Look for a pass message from **each** suite. Godot can print a script error or f
 
 | Script | Main coverage |
 | --- | --- |
+| expansion_test.gd | Aimed input, village and wilderness interactions, archers, traps, puzzle traversal, rewards and saves |
 | balance_test.gd | Deer bursts, stamina costs, armor drops, screen limits, bed tiers and older tuning |
 | crypt_test.gd | Inventory names, legacy terrain, both routes, Watchman combat, altar, sleep, death and saves |
 | house_test.gd | Older save defaults, stations, storage, sleep, purchases and village room reloads |
@@ -226,7 +241,7 @@ Look for a pass message from **each** suite. Godot can print a script error or f
 | survival_test.gd | Helmet persistence, injury, bread, indoor and outdoor death, pursuit |
 | wildlife_test.gd | Patrols, aggression, hand input, deer drops and persistence |
 
-For a visual check, run a supported suite with a rendering window and the preview argument. These commands write PNGs in the repository root. Review the diff before committing.
+For a visual check, run a supported suite with a rendering window and the preview argument. These commands write categorized PNGs under Images/ using Game/preview_path.gd. Review the diff before committing.
 
 ```powershell
 & $godot --path Game --script valley_test.gd --quit-after 120 -- --preview

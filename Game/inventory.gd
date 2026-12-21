@@ -83,7 +83,6 @@ func _draw():
 	draw_rect(Rect2(12,8,456,254),Color("191d2a"))
 	draw_rect(Rect2(15,11,450,248),Color("89734f"),false)
 	label("INVENTORY",240,32,16,GOLD)
-	label("I   /   Close",420,30,10)
 	label("Right-click   Drop     /     E   Eat",240,246,10,GOLD)
 	label("SPELLS",77,69,12,GOLD)
 	label("POCKETS",403,55,12,GOLD)

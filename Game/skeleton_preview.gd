@@ -35,5 +35,5 @@ func run():
 	await RenderingServer.frame_post_draw
 	var sheet = root.get_texture().get_image()
 	sheet.resize(1440,810,Image.INTERPOLATE_NEAREST)
-	sheet.save_png("res://../Skeletons.png")
+	sheet.save_png(preload("res://preview_path.gd").path("Skeletons"))
 	quit()

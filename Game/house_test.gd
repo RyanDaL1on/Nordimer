@@ -10,7 +10,7 @@ func capture(title):
 	if "--preview" in OS.get_cmdline_user_args():
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://../Tools/"+title+".png")
+		root.get_texture().get_image().save_png(preload("res://preview_path.gd").path(title))
 
 func mouse(p,pressed):
 	var e = InputEventMouseButton.new()
@@ -43,7 +43,8 @@ func run():
 	var g = field.gear
 	g.slots[0] = g.BROKEN
 	g.sync_helmet()
-	field.hero.position = Vector2(-14,-28)
+	field.hero.position = Vector2(-5,-15)
+	field.hero.aim = Vector2.UP
 	use()
 	assert(panel.visible and panel.mode=="Mending bench")
 	mouse(panel.slot(0).get_center(),true)
@@ -54,7 +55,7 @@ func run():
 	panel.tick(0.2)
 	assert(g.slots[0]==g.HELMET and field.hero.wear==0)
 	panel.hide()
-	field.hero.position = Vector2(72,-27)
+	field.hero.position = Vector2(72,-13)
 	g.slots[6] = g.MEAT
 	use()
 	assert(panel.mode=="Kitchenette")
@@ -75,7 +76,8 @@ func run():
 	g.eat(6)
 	assert(field.health==2 and g.slots[6]=="")
 	panel.hide()
-	field.hero.position = Vector2(-84,16)
+	field.hero.position = Vector2(-84,20)
+	field.hero.aim = Vector2.DOWN
 	use()
 	assert(panel.mode=="Chest" and field.chest.size()==10)
 	panel.drop(9,0)
@@ -86,27 +88,30 @@ func run():
 		panel.drop(9+i,6+i)
 	await capture("Storage")
 	panel.hide()
-	field.hero.position = Vector2(81,0)
+	field.hero.position = Vector2(81,1)
 	use()
 	assert(panel.mode=="House book")
 	panel.hide()
 	field.other_room.dogs.clear()
 	field.health = 1
 	field.hero.position = field.WAKE
+	field.hero.aim = Vector2.LEFT
 	use()
 	assert(panel.mode=="Bed")
 	mouse(panel.REST.get_center(),true)
-	assert(field.health==2 and field.other_room.dogs.size()==11)
+	assert(field.health==2 and field.other_room.dogs.size()==17)
 	field.change_room(false)
 	for id in [1,2,3,6]:
 		var door = field.terrain.buildings[id]
 		field.hero.position = door+Vector2(18,-13)
+		field.hero.aim = Vector2.LEFT
 		use()
 		field.advance(0.12,Vector2.LEFT,false,false)
 		assert(field.inside and field.room_id==id)
 		await capture("Room"+str(id))
 		if id==1:
 			field.hero.position = Vector2(0,-4)
+			field.hero.aim = Vector2.UP
 			use()
 			assert(panel.mode=="Furnisher")
 			for i in 3:

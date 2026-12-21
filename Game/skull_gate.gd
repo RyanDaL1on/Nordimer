@@ -1,5 +1,7 @@
 extends Node2D
 
+var variant := false
+
 func _draw():
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 654
@@ -35,6 +37,20 @@ func _draw():
 		".....#d#.......#d#.....",
 		".....#d#.......#d#....."]
 	var palette = {"#":"1c2031","w":"f6e8c8","b":"d8d2bb","a":"a4a59d","d":"61647a",".":"080a16","e":"7dfbff"}
+	if variant:
+		palette.merge({"b":"c17d51","a":"99503d","d":"6a3845","w":"ffcf77","e":"ff5728"},true)
+		rows[1] = ".....##bbbbgbbaa##....."
+		palette["g"] = "ffab31"
+		rows[7] = "..#b#aaabbbgbbbaaa#d#.."
+		rows[8] = "..#b####abbgbba####d#.."
+		rows[9] = "..#b#ee.##bgb##.ee#d#.."
+		rows[10] = "..#ba#ee.#aba#.ee#ad#.."
+		for side in [-1,1]:
+			for k in 36:
+				var x = side*(29+k)
+				var y = -60-roundi(k*k/34.0)
+				var width = 16-int(k*0.4)
+				draw_rect(Rect2(x,y,side*4,width),Color("da9356" if k%7 else "734035"))
 	for j in rows.size():
 		for i in rows[j].length():
 			var c = rows[j][i]

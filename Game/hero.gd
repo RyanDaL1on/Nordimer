@@ -1,5 +1,10 @@
 extends Node2D
 
+const PLATE = ["#y#...#y#","#ByyyyLB#","#yLBBBLy#","#B##y##B#","#LLByBLL#","#BB###BB#",".#LBBBL#.",".#######."]
+func aim_point():
+	var reach = minf(21,equipment.get_parent().tuning["Pickup radius"]) if equipment else 21
+	return position+(aim*reach).round()
+
 const COLORS = {
 	"#":"120f20","h":"242031","H":"40384e","s":"d78961","S":"ffbd89",
 	"w":"fff2d5","g":"baabb0","R":"ad2833","b":"663a32","B":"ad633b","L":"e69a56","d":"38212a","y":"f7bf65",
@@ -161,6 +166,10 @@ func leg(side: int, heading: int, frame: int, bob: int):
 	var flip := dx < 0 or (dx == 0 and side < 0)
 	draw_set_transform(Vector2(x,y),0,Vector2(-1 if flip else 1,1))
 	stamp(BOOTS[style],-3,0)
+	if equipment and equipment.slots[3] in equipment.STEEL:
+		stamp([".WMM","JJJD"],0,2)
+		if equipment.slots[3]!=equipment.STEEL[0]:
+			stamp(["#D"],1,2)
 	draw_set_transform(Vector2.ZERO)
 
 func sleeve(x: int, y: int, swing: int, profile: bool):
@@ -236,6 +245,13 @@ func _draw():
 	if punch<=0 or punch_near:
 		sleeve(2 if profile else 4,shoulder_y,swing,profile)
 	stamp(REAR if rear else (SHIRT if face==2 else PROFILE),-7,shoulder_y)
+	if equipment and equipment.slots[1] in equipment.BRONZE:
+		stamp(PLATE if not rear else ["#B#####B#","#LyBBByL#","#BBBBBBB#","#byyyybb#","#BBBBBBB#","#byyyybb#",".#BBBBB#."],-4,shoulder_y)
+		var damage = equipment.BRONZE.find(equipment.slots[1])
+		if damage>0:
+			stamp(["#.",".#","#."],-3,shoulder_y+1)
+		if damage==2:
+			stamp(["..#",".#.","#..",".#."],1,shoulder_y+3)
 	var arm_x := -4 if profile else -8
 	if punch<=0 or not punch_near:
 		sleeve(arm_x,shoulder_y,-swing,profile)
@@ -262,6 +278,6 @@ func _draw():
 		equipment.draw_held(self,face,false)
 	if not show_indicator:
 		return
-	var dot := (aim*21).round()
+	var dot = aim_point()-position
 	draw_circle(dot,2.5,Color("431d33"))
 	draw_circle(dot,1.6,Color("ff494b"))

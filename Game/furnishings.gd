@@ -2,10 +2,10 @@ extends Node2D
 
 const HOME = {
 	"Bed":Rect2(-104,-45,34,51),
-	"Mending bench":Rect2(-36,-52,44,25),
-	"Kitchenette":Rect2(53,-52,52,26),
-	"Chest":Rect2(-105,40,38,23),
-	"House book":Rect2(62,25,39,27)
+	"Mending bench":Rect2(-40,-46,44,25),
+	"Kitchenette":Rect2(45,-44,52,26),
+	"Chest":Rect2(-99,35,38,23),
+	"House book":Rect2(68,15,39,27)
 }
 const DESK = Rect2(-31,-28,62,24)
 const DISPLAYS = {"Mending bench":Rect2(-105,-52,44,25),"Kitchenette":Rect2(53,-52,52,26),"Chest":Rect2(-105,26,38,23)}
@@ -18,6 +18,7 @@ func blocked(p):
 			for r in HOME.values():
 				if r.has_point(p):
 					return true
+			return Rect2(75,45,21,14).has_point(p)
 		1,6:
 			if DESK.grow(3).has_point(p) or (absf(p.x)<32 and p.y<0):
 				return true
@@ -29,18 +30,18 @@ func blocked(p):
 				return absf(p.x)>68 and p.y< -20
 	return false
 
-func target(mouse=null):
+func target():
 	var feet = world.hero.position+world.FEET
-	var nearest := 25.0
+	var nearest := 47.0
 	var result := ""
 	var options = HOME if world.room_id==0 else {}
 	if world.room_id==1:
 		options = {"Furnisher":DESK}
 	for key in options:
 		var r: Rect2 = options[key]
-		var hit = r.grow_individual(4,30 if key=="Furnisher" else 12,4,4)
+		var hit = r.grow_individual(0,30 if key=="Furnisher" else (15 if key=="Kitchenette" else 5),0,0)
 		var d = feet.distance_to(feet.clamp(r.position,r.end))
-		if d<nearest and (mouse==null or hit.has_point(mouse)):
+		if d<nearest and hit.has_point(world.hero.aim_point()):
 			result = key
 			nearest = d
 	return result
@@ -61,6 +62,9 @@ func table(w,trim):
 	for j in 3:
 		block(1,-3+j*5,w-2,4,"995936")
 		block(2,-3+j*5,w-4,1,"ce8850")
+	for i in range(3,w-6,7):
+		block(i,1+i%8,5,1,"703528")
+		block(i+1,2+i%8,3,1,"d48b52")
 	block(1,13,w-2,2,trim)
 	for x in [3,w-5]:
 		block(x,13,2,2,"ffe08b")
@@ -86,6 +90,14 @@ func furniture(key,r,display=false):
 			block(0,6,38,3,"281b25")
 			block(15,5,8,9,"ffcb60")
 			block(18,8,2,4,"65352c")
+			for x in [4,30]:
+				for y in [-1,5,14,20]:
+					block(x+1,y,2,1,"fff4be")
+			for j in 4:
+				block(10+j,10+3*j,8,1,"512d29")
+				block(23,10+3*j,5,1,"bd7041")
+			block(9,-2,20,1,"f3b963")
+			block(16,6,6,1,"fff59d")
 		"Mending bench":
 			block(4,-10,24,6,"354151")
 			block(3,-11,26,2,"c5d7d6")
@@ -94,6 +106,21 @@ func furniture(key,r,display=false):
 			block(33,-7,3,16,"f2ba63")
 			block(29,-8,11,6,"313041")
 			block(30,-7,9,3,"a2b8cb")
+			for i in 5:
+				block(5+i,-8+i,20-i,1,"505f73")
+			block(11,-3,3,5,"a6b9c5")
+			block(8,3,16,1,"95a8ba")
+			for i in 3:
+				block(24+i*3,3-i,2,3,"3b2b32")
+				block(24+i*3,3-i,2,1,"ffe6ac")
+			block(33,5,3,2,"754332")
+			block(4,12,11,10,"3d2b31")
+			for i in 3:
+				block(5+i*3,12,2,8-i,"ab6843")
+				block(5+i*3,11,2,3,"dcb06a")
+			block(17,13,17,7,"402635")
+			block(18,14,15,4,"88472d")
+			block(23,15,5,2,"e8b45d")
 		"Kitchenette":
 			block(0,-15,w,37,"382735")
 			for j in 4:
@@ -108,6 +135,22 @@ func furniture(key,r,display=false):
 			block(13,-14,25,10,"262432")
 			block(16,-12,17,2,"627079")
 			block(10,-16,31,3,"b9aea1")
+			block(14,-15,23,1,"ea7942")
+			block(9,-13,5,5,"1b1726")
+			block(38,-13,5,5,"1b1726")
+			block(18,-9,3,4,"778593")
+			block(21,-9,1,4,"545971")
+			block(20,-15,4,1,"ffbf67")
+			for x in [3,42]:
+				for j in 3:
+					block(x,3+5*j,7,4,"542d2b")
+					block(x+1,3+5*j,4,2,"cc8754")
+				block(x,-20,6,6,"48272b")
+				block(x+1,-19,4,4,"a8573e")
+				block(x+2,-22,2,3,"f6c477")
+			block(12,19,28,3,"413037")
+			for x in range(15,37,5):
+				block(x,15,2,6,"392334")
 			for i in 3:
 				block(19+i*6+roundi(sin(t*3+i)),-19-int(t*8+i*5)%12,2,4,"fff3cc77")
 		"House book":
@@ -117,6 +160,13 @@ func furniture(key,r,display=false):
 				for j in 3:
 					block(x+2,-4+3*j,7,1,"a8724c")
 			block(19,-5,1,15,"ad4140")
+			block(4,-5,4,6,"291d31")
+			for i in 8:
+				block(5-i,-6-i,3,1,"efcf96")
+			block(32,0,5,3,"68362d")
+			block(33,-9,3,9,"fff0bd")
+			block(34,-14,2,5,"ffaf41")
+			block(33,-12,2,3,"fff4bc")
 	draw_set_transform(Vector2.ZERO)
 
 func resident(id):
@@ -187,6 +237,26 @@ func _draw():
 		for i in 2:
 			draw_rect(r.grow(1+i),Color(1,1,1,0.34/(i+1)),false)
 	if id==0:
+		# Fringed rug with stepped corner motifs.
+		for j in range(-28,35,4):
+			block(j,1,2,57,"d6a46a")
+		block(-32,4,69,51,"382032")
+		block(-30,6,65,47,"6e3241")
+		draw_rect(Rect2(-27,9,59,41),Color("dc9955"),false)
+		for side in [-1,1]:
+			for i in range(0,24,3):
+				block(2+i*side,17+i/2,2,2,"edb86d")
+				block(2+i*side,41-i/2,2,2,"edb86d")
+		for x in [-25,23]:
+			for y in [12,40]:
+				block(x,y,7,6,"bd653a")
+				block(x+2,y+1,3,4,"f0bd69")
+		# Low oak stool tucked beside the reading table.
+		for x in [77,91]:
+			block(x,50,3,9,"472632")
+		block(75,45,21,10,"34202b")
+		block(76,46,19,6,"b57343")
+		block(77,47,17,1,"e8a761")
 		for key in HOME:
 			if key!="Bed":
 				furniture(key,HOME[key])

@@ -75,18 +75,15 @@ func _draw():
 	rng.seed = 493+style
 	if inside:
 		rect(-4500,-3200,9000,6400,"0c0e19")
-		wood(-122,-100,244,40)
 		wood(-122,-61,244,144)
 		for y in range(-61,81,7):
 			for x in range(-112+rng.randi_range(0,41),117,49):
 				rect(x,y,1,6,"39232a")
 				rect(x+2,y+2,1,1,"33232a")
 		for x in [-121,121]:
-			beam(x,-104,194)
-			beam(x+signi(x)*7,-104,194)
-		for x in [-74,0,74]:
-			beam(x,-103,42)
-		for y in [-105,-66,82]:
+			beam(x,-66,156)
+			beam(x+signi(x)*7,-66,156)
+		for y in [-66,82]:
 			rect(-131,y,262,7,"35222a")
 			rect(-130,y,260,2,"a46c44")
 		if room!=0:
@@ -107,6 +104,9 @@ func _draw():
 		for y in [-21,-13,-5]:
 			rect(-89,y,5,1,"e59658")
 			rect(-87,y-2,1,5,"e59658")
+		for y in range(-24,0,4):
+			rect(-86,y,11,1,"8b303d")
+			rect(-97,y,4,1,"c44b46")
 		rect(-100,-30,28,4,"f0d8b2")
 		for y in [-49,-2]:
 			rect(-102,y,32,6,"4d2929")

@@ -38,7 +38,10 @@ const PAPER = [
 	"#gggggggggd#","#pwwwwwwppd#",".##########."]
 var loot := {HELMET:Vector2(-10,-58), SWORD:Vector2(-64,12), SCROLL:Vector2(67,-14)}
 var slots := ["","","","","","","","",""]
-const EQUIPMENT = [HELMET,"Chest plate","Leggings","Boots"]
+const BRONZE = ["Bronze chest plate","Dented bronze plate","Broken bronze plate"]
+const STEEL = ["Steel-toed boots","Dented steel boots","Broken steel boots"]
+const ARMOR = {0:[HELMET,DENTED,BROKEN],1:BRONZE,3:STEEL}
+const EQUIPMENT = [HELMET,BRONZE[0],"Leggings",STEEL[0]]
 var memory := ["","",""]
 var opened := false
 var casting := false
@@ -145,9 +148,14 @@ func _ready():
 
 func closest():
 	near = ""
-	var best: float = get_parent().tuning["Pickup radius"]
+	var best := INF
+	var dot = hero.aim_point()
 	for item in loot:
-		var distance: float = hero.position.distance_to(loot[item])
+		if hero.position.distance_to(loot[item])>get_parent().tuning["Pickup radius"]:
+			continue
+		var distance: float = dot.distance_to(loot[item])
+		if distance>8:
+			continue
 		if distance < best:
 			best = distance
 			near = item
@@ -206,15 +214,23 @@ func sync_helmet():
 	hero.wear = 2 if slots[0]==BROKEN else int(slots[0]==DENTED)
 	hero.queue_redraw()
 
+func repaired(item):
+	for stages in ARMOR.values():
+		if item in stages:
+			return stages[0]
+	return item
+
 func absorb():
-	if slots[0] not in [HELMET,DENTED]:
-		return false
-	slots[0] = DENTED if slots[0]==HELMET else BROKEN
-	sync_helmet()
-	return true
+	for i in ARMOR:
+		var wear = ARMOR[i].find(slots[i])
+		if wear in [0,1]:
+			slots[i] = ARMOR[i][wear+1]
+			sync_helmet()
+			return true
+	return false
 
 func fits(item, index):
-	if index==0 and item in [BROKEN,DENTED]:
+	if ARMOR.has(index) and item in ARMOR[index]:
 		return true
 	if item == "" or index >= 6:
 		return true
@@ -334,6 +350,20 @@ func icon(canvas,item,p,angle=0.0,outline=false,held=false):
 	if item in [HELMET,DENTED,BROKEN]:
 		rows = (HERO.CRACKED if item==BROKEN else (HERO.DENT if item==DENTED else HERO.IRON)) + HERO.VISOR
 		angle = 0.0
+	if item in BRONZE:
+		rows = HERO.PLATE.duplicate()
+		if item!=BRONZE[0]:
+			rows[2] = "#y#BBBLy#"
+		if item==BRONZE[2]:
+			rows[4] = "#LLB##LL#"
+	elif item in STEEL:
+		rows = ["####..####..","#dd#..#dd#..","#dy#..#dy#..","#dd#..#dd#..","#ddM#.#ddM#.","#dWMM##dWMM#","############"]
+		if item!=STEEL[0]:
+			rows[5] = "#dJ#M##dJ#M#"
+		if item==STEEL[2]:
+			rows[4] = "#d##..#d##.."
+	elif item=="Bone":
+		rows = [".......##..","......#ww#.","......#ww##",".....#wwww#","....#ww###.","...#ww#....",".##ww#.....","#www#......","#www#......",".###......."]
 	canvas.draw_set_transform(p.round(),angle)
 	for y in rows.size():
 		for x in rows[y].length():
@@ -347,7 +377,7 @@ func icon(canvas,item,p,angle=0.0,outline=false,held=false):
 				if outline:
 					canvas.draw_rect(Rect2(pixel-Vector2.ONE,Vector2(3,3)),Color(0.83,0.92,1,0.19))
 				else:
-					canvas.draw_rect(Rect2(pixel,Vector2.ONE),Color("47bcff" if item=="Ice scroll" and c in ["r","g"] else COLORS[c]))
+					canvas.draw_rect(Rect2(pixel,Vector2.ONE),Color("47bcff" if item=="Ice scroll" and c in ["r","g"] else HERO.COLORS[c] if item in BRONZE else COLORS[c]))
 	canvas.draw_set_transform(Vector2.ZERO)
 
 func held_pose(slot: int) -> Transform2D:

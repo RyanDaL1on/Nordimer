@@ -7,7 +7,7 @@ func capture(title):
 	if "--preview" in OS.get_cmdline_user_args():
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://../"+title+".png")
+		root.get_texture().get_image().save_png(preload("res://preview_path.gd").path(title))
 
 func hit(field):
 	field.hurt = 0
@@ -48,7 +48,8 @@ func run():
 	field.hurt = 0
 	field.hero.modulate = Color.WHITE
 	await capture("Interior")
-	field.hero.position = gear.loot[gear.BREAD]
+	field.hero.position = gear.loot[gear.BREAD]+Vector2(21,0)
+	field.hero.aim = Vector2.LEFT
 	gear.pickup()
 	gear.eat(6)
 	assert(gear.slots[6]==gear.BREAD)

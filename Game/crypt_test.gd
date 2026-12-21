@@ -11,7 +11,7 @@ func capture(title,p):
 		field.camera.force_update_scroll()
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://../"+title+".png")
+		root.get_texture().get_image().save_png(preload("res://preview_path.gd").path(title))
 
 func walk(dest):
 	for i in 300:
@@ -81,6 +81,7 @@ func run():
 		walk(Vector2(0,-682))
 		if side==-1:
 			await capture("FrostAltar",Vector2(0,-670))
+			field.hero.aim = Vector2.UP
 			g.pickup()
 			assert(g.slots[6]=="Frostbrand")
 		walk(Vector2(0,-409))

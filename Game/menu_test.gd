@@ -37,7 +37,7 @@ func capture(name):
 	if "--preview" in OS.get_cmdline_user_args():
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://../"+name+".png")
+		root.get_texture().get_image().save_png(preload("res://preview_path.gd").path(name))
 
 func run():
 	launch()

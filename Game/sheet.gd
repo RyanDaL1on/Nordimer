@@ -22,7 +22,7 @@ func run():
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var sheet := root.get_texture().get_image().get_region(Rect2i(0,0,256,256))
-	sheet.save_png("res://../Walk.png")
+	sheet.save_png(preload("res://preview_path.gd").path("Walk"))
 	save_poses(256,"Idle")
 	save_poses(288,"Helmet")
 	quit()
@@ -33,4 +33,4 @@ func save_poses(x: int, title: String):
 	for i in 8:
 		poses.blit_rect(idle,Rect2i(0,32*i,32,32),Vector2i(32*i,0))
 	poses.resize(1024,128,Image.INTERPOLATE_NEAREST)
-	poses.save_png("res://../"+title+".png")
+	poses.save_png(preload("res://preview_path.gd").path(title))

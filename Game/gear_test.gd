@@ -24,7 +24,7 @@ func capture(file):
 	if "--preview" in OS.get_cmdline_user_args():
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://../"+file+".png")
+		root.get_texture().get_image().save_png(preload("res://preview_path.gd").path(file))
 
 func run():
 	field = load("res://meadow.tscn").instantiate()
@@ -35,11 +35,12 @@ func run():
 	press(KEY_F)
 	assert(not gear.casting and gear.loot.size()==3)
 	field.hero.position = gear.loot[gear.SWORD]+Vector2.RIGHT*24
+	field.hero.aim = Vector2.LEFT
 	gear.closest()
 	assert(gear.near==gear.SWORD)
 	press(KEY_E)
 	assert(gear.slots[6]==gear.SWORD)
-	field.hero.position = gear.loot[gear.SCROLL]
+	field.hero.position = gear.loot[gear.SCROLL]+Vector2(21,0)
 	press(KEY_E)
 	assert(gear.slots[7]==gear.SCROLL and gear.memory[0]=="Fireball")
 	press(KEY_I)
@@ -60,7 +61,7 @@ func run():
 		assert(gear.transfer(i,8))
 	gear.slots[8] = ""
 	press(KEY_I)
-	field.hero.position = gear.loot[gear.HELMET]
+	field.hero.position = gear.loot[gear.HELMET]+Vector2(21,0)
 	press(KEY_E)
 	assert(gear.slots[6]==gear.HELMET)
 	press(KEY_I)
@@ -111,7 +112,7 @@ func run():
 	gear._process(3)
 	assert(gear.shots.is_empty())
 	gear.slots[6] = ""
-	gear.loot["Ice scroll"] = field.hero.position
+	gear.loot["Ice scroll"] = field.hero.aim_point()
 	gear.pickup()
 	assert(gear.memory.has("Ice"))
 	press(KEY_F)

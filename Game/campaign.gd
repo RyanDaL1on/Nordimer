@@ -7,6 +7,13 @@ const CRYPT = preload("res://crypt.gd")
 const WATCH = preload("res://watchman.gd")
 const MOUNTAIN = Rect2(-94,-461,188,122)
 var generated_pines := {}
+const ARCHER = preload("res://archer.gd")
+const VAULT = preload("res://vault.gd")
+var vault := VAULT.new()
+var sites := preload("res://landmarks.gd").new()
+var second_gate := preload("res://skull_gate.gd").new()
+var ruin_chest := ["Steel-toed boots","Coin","Coin","Bone","","","","","",""]
+var arrows := []
 var crypt := CRYPT.new()
 var gate := preload("res://skull_gate.gd").new()
 var terrain := VALLEY.new()
@@ -23,6 +30,8 @@ func bed_bonus() -> int:
 	return bed_level*15
 
 func reset_crypt():
+	if rooms.has(VAULT.ID):
+		rooms[VAULT.ID].dogs = vault_guards()
 	if rooms.has(CRYPT.ID):
 		rooms[CRYPT.ID].dogs = fresh_guards()
 
@@ -72,6 +81,10 @@ func _physics_process(dt):
 		return
 	if health>0:
 		super._physics_process(dt)
+		if not gear.opened and not lab.free_cam and health>0:
+			if room_id==VAULT.ID:
+				vault.tick(self,dt)
+			tick_arrows(dt)
 		return
 	collapse += dt
 	hero.moving = false
@@ -80,6 +93,26 @@ func _physics_process(dt):
 	if collapse>=0.88:
 		respawn()
 var initial_trees := 0
+
+func tick_arrows(dt):
+	for arrow in arrows.duplicate():
+		arrow[0] += arrow[1]*dt*155
+		arrow[2] -= dt
+		if arrow[2]<=0 or not valid(arrow[0]) or not get_viewport_rect().has_point(get_canvas_transform()*arrow[0]):
+			arrows.erase(arrow)
+		elif arrow[0].distance_to(hero.position)<9:
+			spear_hit(arrow[1])
+			arrows.erase(arrow)
+	projectiles.queue_redraw()
+
+var projectiles := Node2D.new()
+func draw_arrows():
+	for arrow in arrows:
+		var p = arrow[0]
+		var axis = arrow[1]
+		projectiles.draw_line(p-axis*15,p,Color("d89e54"),2)
+		projectiles.draw_line(p-axis*4,p,Color("fff7cb"),3)
+		projectiles.draw_line(p-axis*16,p-axis*12,Color("bd4f41"),4)
 
 func _draw():
 	pass
@@ -96,6 +129,17 @@ func grove():
 
 	gear.loot.clear()
 	add_child(terrain)
+	add_child(projectiles)
+	projectiles.z_index = 3800
+	projectiles.draw.connect(draw_arrows)
+	sites.setup(self)
+	add_child(sites)
+	add_child(vault)
+	vault.hide()
+	second_gate.variant = true
+	second_gate.position = VAULT.GATE
+	second_gate.z_index = 2000+int(VAULT.GATE.y)
+	add_child(second_gate)
 	add_child(crypt)
 	crypt.hide()
 	gate.position = CRYPT.GATE
@@ -145,10 +189,18 @@ func grove():
 	panel.hide()
 	night.world = self
 	add_child(night)
+	for camp in sites.CAMPS:
+		night.lamp(camp,84)
 	initial_trees = trees.size()
 	populate()
 
+func new_site(p):
+	return sites.clear_site(p) or Rect2(-117,-148,234,210).has_point(p-VAULT.GATE)
+
 func clearing(p):
+	return new_site(p) or crypt_site(p)
+
+func crypt_site(p):
 	return Rect2(-115,-505,230,226).has_point(p) or Rect2(-30,-300,60,231).has_point(p)
 
 func woodland(p):
@@ -177,18 +229,40 @@ func populate():
 			dog.patrol = PackedVector2Array([dog.position,travel(dog.position,Vector2.LEFT*65)])
 	for p in [Vector2(167,-63),Vector2(238,100),Vector2(-310,70),Vector2(576,-290),Vector2(804,-370),Vector2(1100,-120)]:
 		spawn_tar(p,true)
+	for entry in patrols():
+		load_enemy(entry)
+
+func patrols():
+	var result = []
+	for camp in sites.CAMPS:
+		for side in [-1,1]:
+			var path = PackedVector2Array()
+			for i in 4:
+				path.append(camp+Vector2(52*side,0).rotated(i*PI/2))
+			result.append([path[0],4,Vector2.DOWN,false,path,1,false,side==1])
+	return result
+
+func vault_guards():
+	var result = []
+	for i in VAULT.GUARDS.size():
+		result.append([VAULT.GUARDS[i],4,Vector2.DOWN,false,PackedVector2Array(),0,i%2==0,i in [3,7,11]])
+	return result
+
+func aimed_door(house):
+	var p = hero.aim_point()-house.position
+	return not inside and absf(p.x)<=14 and p.y+0.86*p.x>=-36 and p.y+0.86*p.x<=3 and (hero.position+FEET).distance_to(house.position)<39
 
 func _process(dt):
 	super._process(dt)
 	if inside:
 		return
-	var near := at_door() and not home.opened
+	var near = aimed_door(home) and not home.opened
 	if home.glow!=near:
 		home.glow = near
 		home.queue_redraw()
 	for house in village+[home]:
 		if house!=home:
-			var highlight: bool = not house.opened and (hero.position+FEET).distance_to(house.position)<26
+			var highlight: bool = not house.opened and aimed_door(house)
 			if house.glow!=highlight:
 				house.glow = highlight
 				house.queue_redraw()
@@ -208,46 +282,49 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		return
 	var use = event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode==KEY_E or event.keycode==KEY_E)
-	var click = event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT
-	if not lab.visible and not gear.opened and not gear.casting and (use or click):
-		if inside and room_id!=CRYPT.ID:
-			var target = decor.target(get_canvas_transform().affine_inverse()*event.position if click else null)
-			if use and gear.loot.has(gear.near) and hero.position.distance_to(gear.loot[gear.near])<14:
-				target = ""
+	if use and not lab.visible and not gear.opened and not gear.casting:
+		gear.closest()
+		if gear.near!="":
+			gear.pickup()
+		elif room_id==VAULT.ID:
+			vault.press(vault.aim(hero.aim_point()))
+		elif decor.visible:
+			var target = decor.target()
 			if target!="":
 				panel.start(target)
-				requested = false
+		elif not inside:
+			var target = sites.target(hero.aim_point())
+			if target=="Bridge":
+				sites.bubble = 2.4
+			elif target=="Ruins":
+				panel.start(target)
 			else:
-				super._input(event)
-				return
-		elif use:
-			for house in village+[home]:
-				if not house.opened and (hero.position+FEET).distance_to(house.position)<26:
-					house.opened = true
-					house.glow = false
-					house.queue_redraw()
-					get_viewport().set_input_as_handled()
-					return
-			super._input(event)
-			return
-		else:
-			super._input(event)
-			return
+				for house in village+[home]:
+					if not house.opened and aimed_door(house):
+						house.opened = true
+						house.glow = false
+						house.queue_redraw()
+						break
+		requested = false
 		get_viewport().set_input_as_handled()
 		return
 	super._input(event)
 
 func valid(p: Vector2) -> bool:
 	var feet := p+FEET
+	if room_id==VAULT.ID:
+		return vault.valid(feet)
 	if room_id==CRYPT.ID:
 		return crypt.valid(feet)
 	if inside:
 		return not decor.blocked(feet) and absf(feet.x)<=110 and feet.y>=-51 and feet.y<=77
-	if MOUNTAIN.has_point(feet):
+	if MOUNTAIN.has_point(feet) or Rect2(-94,-119,188,122).has_point(feet-VAULT.GATE) or sites.blocked(feet):
 		return false
 	return terrain.ground(feet) and not terrain.blocked(feet)
 
 func can_place(p,item):
+	if room_id==VAULT.ID:
+		return valid(p) and item not in lab.SCENERY
 	if room_id==CRYPT.ID:
 		return valid(p) and item not in lab.SCENERY and p.distance_to(CRYPT.ALTAR)>42 and p.y<35
 	if not inside and clearing(p):
@@ -271,6 +348,13 @@ func travel(start: Vector2,motion: Vector2) -> Vector2:
 func advance(dt: float,direction: Vector2,sprint: bool,roll: bool):
 	super.advance(dt,direction,sprint,roll)
 	var feet := hero.position+FEET
+	if room_id==VAULT.ID:
+		if (direction.y>0 and feet.y>=95) or (direction.y<0 and VAULT.EXIT.has_point(feet)):
+			change_room(false,0,24 if direction.y<0 else 0)
+		return
+	if not inside and direction.y<0 and absf(feet.x-VAULT.GATE.x)<14 and absf(feet.y-VAULT.GATE.y)<9:
+		change_room(true,VAULT.ID)
+		return
 	if room_id==CRYPT.ID:
 		if (direction.y>0 and feet.y>=121) or (direction.y<0 and CRYPT.STAIRS.has_point(feet)):
 			change_room(false,0,24 if direction.y<0 else 0)
@@ -295,19 +379,28 @@ func room_state() -> Dictionary:
 	var enemies := []
 	for dog in dogs:
 		if dog.hp>0:
-			enemies.append([dog.position,dog.hp,dog.facing,dog is DEER,dog.patrol,dog.waypoint,dog is WATCH])
+			enemies.append([dog.position,dog.hp,dog.facing,dog is DEER,dog.patrol,dog.waypoint,dog is WATCH,dog is ARCHER])
 	var pines := []
 	for pine in trees:
 		pines.append(pine.position if pine.kind=="Pine" else [pine.position,pine.kind])
 	return {"bed_coins":room_id==CRYPT.ID,"trees":pines,"dogs":enemies,"loot":gear.loot.duplicate()}
 
-func spawn_watch(p):
-	var guard = WATCH.new()
+func spawn_watch(p,bow=false):
+	var guard = ARCHER.new() if bow else WATCH.new()
 	guard.world = self
 	guard.position = p
 	add_child(guard)
 	dogs.append(guard)
 	return guard
+
+func load_enemy(entry):
+	var bow = entry.size()>7 and entry[7]
+	var dog = spawn_watch(entry[0],bow) if bow or (entry.size()>6 and entry[6]) else spawn_tar(entry[0],entry.size()>3 and entry[3])
+	if entry.size()>=6:
+		dog.patrol = entry[4]
+		dog.waypoint = entry[5]
+	dog.hp = entry[1]
+	dog.facing = entry[2]
 
 func load_room(state: Dictionary):
 	for pine in trees:
@@ -323,12 +416,8 @@ func load_room(state: Dictionary):
 		else:
 			plant(p)
 	for entry in state.get("dogs",[]):
-		var dog = spawn_watch(entry[0]) if entry.size()>6 and entry[6] else spawn_tar(entry[0],entry.size()>3 and entry[3])
-		if entry.size()>=6:
-			dog.patrol = entry[4]
-			dog.waypoint = entry[5]
-		dog.hp = entry[1]
-		dog.facing = entry[2]
+		load_enemy(entry)
+	arrows.clear()
 	gear.loot = state.get("loot",{}).duplicate()
 	gear.near = ""
 	gear.shots.clear()
@@ -338,12 +427,15 @@ func load_room(state: Dictionary):
 	hero.punch = 0
 	hero.dash = 0
 	crypt.visible = room_id==CRYPT.ID
+	vault.visible = room_id==VAULT.ID
+	sites.visible = not inside
+	second_gate.visible = not inside
 	gate.visible = not inside
-	home.visible = not crypt.visible
-	decor.visible = inside and not crypt.visible
+	home.visible = not crypt.visible and not vault.visible
+	decor.visible = inside and not crypt.visible and not vault.visible
 	night.visible = not inside
 	night.tint.color = Color.WHITE if inside else night.MOON
-	if inside and room_id>0 and not crypt.visible:
+	if inside and room_id>0 and not crypt.visible and not vault.visible:
 		village[room_id-1].opened = true
 	home.room = room_id
 	terrain.visible = not inside
@@ -365,7 +457,9 @@ func change_room(enter: bool,id := 0,exit_offset := 0):
 	inside = enter
 	if enter:
 		room_id = id
-		hero.position = Vector2(0,73) if id==CRYPT.ID else Vector2(0,44)
+		if id==VAULT.ID and not rooms.has(id):
+			rooms[id] = {"loot":{gear.BRONZE[0]+"|vault":VAULT.ALTAR},"dogs":vault_guards()}
+		hero.position = Vector2(0,63) if id==VAULT.ID else Vector2(0,73) if id==CRYPT.ID else Vector2(0,44)
 		if id==CRYPT.ID and not rooms.has(id):
 			rooms[id] = {"loot":{"Frostbrand|altar":CRYPT.ALTAR},"dogs":fresh_guards()}
 		if id==CRYPT.ID:
@@ -375,7 +469,10 @@ func change_room(enter: bool,id := 0,exit_offset := 0):
 			rooms[0] = other_room
 		other_room = previous
 	else:
-		hero.position = CRYPT.GATE+Vector2(exit_offset,13) if room_id==CRYPT.ID else terrain.buildings[room_id]+Vector2(22,-13)
+		if room_id in [CRYPT.ID,VAULT.ID]:
+			hero.position = (VAULT.GATE if room_id==VAULT.ID else CRYPT.GATE)+Vector2(exit_offset,13)
+		else:
+			hero.position = terrain.buildings[room_id]+Vector2(22,-13)
 		if room_id!=0:
 			rooms[room_id] = previous
 			previous = rooms[0]
@@ -402,7 +499,7 @@ func sleep_home():
 func snapshot() -> Dictionary:
 	var data := room_state()
 	data.merge({
-		"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
+		"ruin_chest":ruin_chest.duplicate(),"runes":vault.runes.duplicate(),"lamps":vault.lamps.duplicate(),"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
 		"health":health,"version":1,"region":5,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
 		"position":hero.position,"aim":hero.aim,"tired":hero.tired,
 		"stamina":stamina,"recovery":recovery,"cooldown":cooldown,
@@ -411,9 +508,37 @@ func snapshot() -> Dictionary:
 	})
 	return data
 
+func safe_site_position(p):
+	if new_site(p) and (sites.blocked(p+FEET) or Rect2(-94,-119,188,122).has_point(p+FEET-VAULT.GATE)):
+		return (sites.FORT if p.x>1050 else VAULT.GATE)+Vector2(0,40)
+	return p
+
+func migrate_landmarks(outside):
+	var retained = []
+	var moved = 0
+	for tree in outside.trees:
+		var p = tree[0] if tree is Array else tree
+		if not new_site(p):
+			retained.append(tree)
+		elif not generated_pines.has(p):
+			# Preserve custom lab props along the southern edge of the clearing.
+			while new_site(p) and p.y<430:
+				p.y += 24
+			p.x += (moved%3-1)*12
+			moved += 1
+			retained.append([p,tree[1]] if tree is Array else p)
+	outside.trees = retained
+	for id in outside.loot:
+		outside.loot[id] = safe_site_position(outside.loot[id])
+	for dog in outside.dogs:
+		dog[0] = safe_site_position(dog[0])
+
 func resume_game(data: Dictionary):
 	room_id = data.get("room_id",0)
 	rooms = data.get("rooms",{})
+	ruin_chest = data.get("ruin_chest",ruin_chest)
+	vault.runes = data.get("runes",vault.runes)
+	vault.lamps = data.get("lamps",vault.lamps)
 	bed_level = data.get("bed_level",0)
 	if room_id==CRYPT.ID:
 		add_crypt_coins(data)
@@ -454,7 +579,7 @@ func resume_game(data: Dictionary):
 		var updated = []
 		for tree in exterior.get("trees",[]):
 			var p = tree[0] if tree is Array else tree
-			if clearing(p):
+			if crypt_site(p):
 				if tree is Array or not generated_pines.has(p):
 					var shifted = Vector2(90 if p.x>0 else -90,-478+posmod(int(p.y),15))
 					updated.append([shifted,tree[1]] if tree is Array else shifted)
@@ -468,6 +593,13 @@ func resume_game(data: Dictionary):
 		for dog in exterior.dogs:
 			if MOUNTAIN.has_point(dog[0]+FEET):
 				dog[0] = CRYPT.GATE+Vector2(60,40)
+	if not data.has("ruin_chest"):
+		var outside = other_room if inside else data
+		migrate_landmarks(outside)
+		if not inside:
+			data.position = safe_site_position(data.position)
+		if data.get("region",0)>=5:
+			outside.dogs.append_array(patrols())
 	if not inside and clearing(data.position) and not valid(data.position):
 		data.position = CRYPT.GATE+Vector2(0,13)
 	hero.position = data.position if valid(data.position) else Vector2.ZERO

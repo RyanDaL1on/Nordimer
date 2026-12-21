@@ -64,5 +64,5 @@ func run():
 		field.sort_actors()
 		await process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://../Combat.png")
+		root.get_texture().get_image().save_png(preload("res://preview_path.gd").path("Combat"))
 	quit()
