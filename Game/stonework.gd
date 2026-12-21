@@ -90,3 +90,26 @@ static func wall_row(canvas,x,y,rng):
 			canvas.draw_rect(Rect2(p,Vector2(10,1)),Color("878193"))
 	if rng.randf()<0.66:
 		age(canvas,Vector2(x+2,y-26),rng,true)
+
+static func doorway(canvas,top):
+	canvas.draw_set_transform(top+Vector2(28,0))
+	canvas.draw_rect(Rect2(-28,-25,56,65),Color("0b0d1b"))
+	for i in 8:
+		canvas.draw_rect(Rect2(-26,i*5,52,4),Color("655969"))
+		canvas.draw_rect(Rect2(-26,i*5,52,1),Color("deb994"))
+	for side in [-1,1]:
+		for j in 6:
+			var x = -34 if side<0 else 25
+			canvas.draw_rect(Rect2(x,-28+j*11,10,11),Color("191627"))
+			canvas.draw_rect(Rect2(x+1,-28+j*11,8,10),Color("776b78"))
+			canvas.draw_rect(Rect2(x+1,-28+j*11,8,2),Color("ae9285"))
+		for i in 26:
+			var h = 24+roundi(19*sqrt(1-pow(i/26.0,2)))
+			canvas.draw_rect(Rect2(side*i,-h,2,h),Color("0b0d1b"))
+			canvas.draw_rect(Rect2(side*i,-h-7,2,8),Color("877685" if i%7 else "403745"))
+			canvas.draw_rect(Rect2(side*i,-h,2,2),Color("c6aa8a"))
+		for j in 4:
+			canvas.draw_rect(Rect2(side*(20-j*3),-23+j*3,2,23-j*3),Color("2c3146"))
+	canvas.draw_rect(Rect2(-4,-52,9,13),Color("be9869"))
+	canvas.draw_rect(Rect2(-1,-49,3,7),Color("fff4ba"))
+	canvas.draw_set_transform(Vector2.ZERO)

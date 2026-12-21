@@ -29,8 +29,9 @@ func run():
 	g.closest()
 	await capture("Balance")
 	g.loot.clear()
-	for pair in [["",2],[g.SWORD,6],["Rapier",5],["Saber",5],["Frostbrand",8],["Axe",10]]:
+	for pair in [["",2],[g.SWORD,15],["Rapier",15],["Saber",15],["Frostbrand",15],["Foil",15],["Axe",10]]:
 		g.slots[4] = pair[0]
+		f.stamina = 75
 		var before = f.stamina
 		g.attack(4)
 		g.attack(4)

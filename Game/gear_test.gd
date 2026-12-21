@@ -131,10 +131,11 @@ func run():
 	assert(dog.frozen>0 and dog.hp==3)
 	for weapon in gear.WEAPONS:
 		assert(gear.fits(weapon,4) and gear.fits(weapon,5))
+		field.stamina = 75
 		gear.slots[4] = weapon
 		gear.swing = 0
 		gear.attack()
-		assert(gear.armed)
+		assert(gear.armed and gear.weapon==weapon)
 	for i in 8:
 		var angle := i*PI/4+PI/2
 		var edge: Vector2 = gear.axe_pixel(8,7,angle)

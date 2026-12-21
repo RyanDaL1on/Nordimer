@@ -9,7 +9,11 @@ const ALTAR = Vector2(0,-1250)
 const HALLS = [Rect2(-134,-136,268,236),Rect2(-300,-122,222,72),Rect2(-300,-346,110,236),Rect2(-300,-370,452,88),Rect2(-138,-520,276,210),Rect2(-36,-650,72,142),Rect2(-152,-740,304,135),Rect2(90,-724,274,90),Rect2(244,-952,120,258),Rect2(-124,-967,446,82),Rect2(-155,-1080,310,178),Rect2(-36,-1194,72,144),Rect2(-135,-1312,270,165)]
 const GATES = [-553,-1104]
 const BOARDS = [-430,-993]
-const SPIKES = [Vector2(-245,-190),Vector2(-245,-268),Vector2(-80,-328),Vector2(0,-592),Vector2(189,-680),Vector2(304,-771),Vector2(304,-853),Vector2(132,-926),Vector2(0,-1135)]
+const SPIKES = [Vector2(-245,-190),Vector2(-245,-268),Vector2(-80,-328),Vector2(0,-626),Vector2(189,-680),Vector2(304,-771),Vector2(304,-853),Vector2(180,-926),Vector2(0,-1174)]
+const SIZES = [Vector2(100,30),Vector2(90,40),Vector2(110,30),Vector2(70,40),Vector2(100,40),Vector2(110,30),Vector2(100,50),Vector2(100,30),Vector2(70,30)]
+func pit(i):
+	return Rect2(SPIKES[i]-SIZES[i]*0.5,SIZES[i])
+
 const GUARDS = [Vector2(55,-68),Vector2(-242,-126),Vector2(-187,-333),Vector2(65,-355),Vector2(-96,-678),Vector2(118,-682),Vector2(296,-718),Vector2(254,-928),Vector2(-74,-945),Vector2(76,-1014),Vector2(-83,-1210),Vector2(74,-1202)]
 var runes := [1,1,1]
 const TARGET = [2,1,2]
@@ -61,8 +65,7 @@ func tick(world,dt):
 	elapsed += dt
 	selected = aim(world.hero.aim_point())
 	for i in SPIKES.size():
-		var diff = world.hero.position+world.FEET-SPIKES[i]
-		if phase(i)>2.12 and absf(diff.x)<33 and absf(diff.y)<12:
+		if phase(i)>2.12 and pit(i).has_point(world.hero.position+world.FEET):
 			world.spear_hit(Vector2.DOWN)
 	queue_redraw()
 
@@ -83,16 +86,26 @@ func build_floor():
 			layer.draw_rect(r.grow(9),Color("483343"))
 			layer.draw_rect(r.grow(6),Color("937255"))
 			layer.draw_rect(r.grow(4),Color("241e31"))
+		# Clip a single world-space bond to the footprint of all halls.
+		var tiles = {}
 		for r in HALLS:
 			layer.draw_rect(r,Color("221e32"))
-			for y in range(r.position.y,r.end.y,16):
-				for x in range(r.position.x,r.end.x,24):
-					var w = mini(23,r.end.x-x)
-					var h = mini(15,r.end.y-y)
-					layer.draw_rect(Rect2(x,y,w,h),Color(["39334a","3d364b","43394c","383349"][rng.randi()%4]))
-					layer.draw_rect(Rect2(x,y,w,1),Color("51475c"))
-					layer.draw_rect(Rect2(x+2,y+4,3,1),Color("2e2a42"))
-					STONE.age(layer,Vector2(x+2,y+1),rng)
+			for y in range(floori(r.position.y/16)*16,r.end.y,16):
+				for x in range(floori(r.position.x/24)*24,r.end.x,24):
+					var tile = Rect2(x,y,23,15)
+					if not tiles.has(tile):
+						tiles[tile] = []
+					tiles[tile].append(tile.intersection(r))
+		for tile in tiles:
+			var color = Color(["39334a","3d364b","43394c","383349"][rng.randi()%4])
+			for part in tiles[tile]:
+				if part.has_area():
+					layer.draw_rect(part,color)
+					if part.position.y==tile.position.y:
+						layer.draw_rect(Rect2(part.position,Vector2(part.size.x,1)),Color("51475c"))
+		for tile in tiles:
+			if tile in tiles[tile]:
+				STONE.age(layer,tile.position+Vector2(2,1),rng)
 	)
 	add_child(layer)
 
@@ -101,10 +114,10 @@ func _ready():
 
 func _draw():
 	for i in SPIKES.size():
-		draw_set_transform(SPIKES[i])
-		block(-33,-10,66,20,"181828")
-		for x in range(-30,32,10):
-			for y in [-6,3]:
+		draw_set_transform(pit(i).position)
+		block(0,0,SIZES[i].x,SIZES[i].y,"181828")
+		for x in range(5,SIZES[i].x,10):
+			for y in range(3,SIZES[i].y,10):
 				block(x-3,y,7,5,"070816")
 				if phase(i)>1.4:
 					block(x-2,y,5,2,"ff603c")
@@ -135,10 +148,23 @@ func _draw():
 				block(x,-27,2,34,"9f8794")
 			block(-36,-23,72,5,"ab7048")
 			block(-36,-5,72,4,"ab7048")
-		draw_set_transform(Vector2(0,BOARDS[i]-45))
-		block(-120,-13,240,25,"211929")
-		draw_rect(Rect2(-120,-13,240,25),Color("a47c54"),false)
-		draw_string(ThemeDB.fallback_font,Vector2(-116,3),["Match gold. Turn one, next turns twice.","Light all six. Neighbors turn together."][i],HORIZONTAL_ALIGNMENT_CENTER,232,11,Color("ffdb95"))
+		draw_set_transform(Vector2(0,BOARDS[i]-57))
+		block(-104,17,208,7,"161323")
+		block(-100,12,200,8,"776974")
+		block(-96,-19,192,35,"1e1b2d")
+		block(-94,-17,188,31,"62596b")
+		block(-90,-14,180,26,"3a3549")
+		block(-99,-21,198,6,"8e8291")
+		block(-98,-21,196,1,"c2ac94")
+		for side in [-1,1]:
+			for j in 4:
+				block(side*95-5,j*8-15,11,7,"82717a")
+				block(side*95-5,j*8-15,2,7,"ae9887")
+			for j in 5:
+				block(side*86+j*2,-21,2,3+(j*7)%11,"556447")
+		var lines = [["Match the gold marks.","Each turn moves the next twice."],["Light all six.","Neighbors turn together."]][i]
+		for j in 2:
+			draw_string(ThemeDB.fallback_font,Vector2(-90,-3+j*12),lines[j],HORIZONTAL_ALIGNMENT_CENTER,180,10,Color("ffdfa1"))
 	for i in 9:
 		draw_set_transform(switch_pos(i))
 		block(-15,-13,30,30,"191829")
@@ -177,10 +203,6 @@ func _draw():
 	block(-30,-11,60,19,"916046")
 	block(-27,-8,54,14,"4d3040")
 	block(-32,8,64,3,"ffce76")
-	draw_set_transform(EXIT.position)
-	for j in 8:
-		block(0,j*5,56,4,"847280")
-		block(0,j*5,56,1,"f5d69d")
-	draw_set_transform(Vector2.ZERO)
+	STONE.doorway(self,EXIT.position)
 	for i in 5:
 		block(-27,75+i*5,54,4,"aca4af")

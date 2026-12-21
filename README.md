@@ -91,7 +91,7 @@ Put the red dot on each flower or fire and press E. Three dots briefly show prog
 
 ### Weapons and spells
 
-The following are default balance values. Reach is in world pixels. Melee resolves once at 35% of the animation against targets within range and angle. The lab's sword time changes armed attack timing. Punches cost 2 stamina, saber, rapier and foil 5, iron sword 6, Frostbrand 8 and axe 10. Attacks require enough stamina and pause regeneration.
+The following are default balance values. Reach is in world pixels. Melee resolves once at 35% of the animation against targets within range and angle. The lab's sword time changes armed attack timing. Punches cost 2 stamina, axes 10 and every sword swing 15, including saber, rapier, foil and Frostbrand. A miss still costs energy. See the [spell combat trial plan](CombatTrials.md). Attacks require enough stamina and pause regeneration.
 
 | Attack | Damage | Reach | Animation or behavior |
 | --- | ---: | ---: | --- |
@@ -123,9 +123,9 @@ Six Watchmen guard the crypt. Each has four health and winds up before a sword s
 
 ![Horned skull entrance](Images/Dungeons/VaultGate.png)
 
-Head east from the cottage, then slightly north to the copper skull at (775, −150). Walk up through the mouth. The first passage leads west. The second bends east. Twelve defenders include Watchmen, spear Tar and bow Tar. Red slots warn of rising spikes. Wait for them to retract or dodge through.
+Head east from the cottage, then slightly north to the copper skull at (775, −150). Walk up through the mouth. The first passage leads west. The second bends east. Twelve defenders include Watchmen, spear Tar and bow Tar. Nine [spike pits](Images/Dungeons/SpikeHall.png) vary from 70 to 110 pixels across and 30 to 50 deep. Red slots warn of rising spikes. Wait for them to retract or dodge through.
 
-Use E with the red dot on each puzzle stone. At the [first gate](Images/Dungeons/Runes.png), match the gold marks. Each turn advances the next rune twice, wrapping around. At the [second gate](Images/Dungeons/Lamps.png), light all six stones. Each press flips nearby lights too. Previously solved gates stay open and unfinished legacy puzzles restart. Each solved gate stays open through saves, sleep and death. Take the [bronze chest plate](Images/Dungeons/VaultAltar.png) from the altar and leave by the northeast stairs. Sleep and death restore enemies without duplicating loot.
+Use E with the red dot on each puzzle stone. At the [first gate](Images/Dungeons/Runes.png), match the gold marks. Each turn advances the next rune twice, wrapping around. At the [second gate](Images/Dungeons/Lamps.png), light all six stones. Each press flips nearby lights too. Previously solved gates stay open and unfinished legacy puzzles restart. Each solved gate stays open through saves, sleep and death. Take the [bronze chest plate](Images/Dungeons/VaultAltar.png) from the altar and leave through the [northeast arch](Images/Dungeons/VaultExit.png). Sleep and death restore enemies without duplicating loot.
 
 - Three [Tar camps](Images/World/Watchfire.png) lie southeast of the cottage, northwest of the first crypt and southeast of Candleville. A spearman and an archer patrol each fire. Archers need a clear shot within 202 pixels and must be at least 22 screen pixels inside the viewport to fire.
 - Continue east past the vault to the [ruined castle](Images/World/Ruins.png) at (1260, −73). Its east-side [chest](Images/Interface/Cache.png) has steel-toed boots, two coins and a bone. Drag items to take or return them. The bone is a collectible.

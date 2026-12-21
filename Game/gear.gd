@@ -78,7 +78,7 @@ var spread := 0.0
 var weapon := ""
 var resolved := false
 
-const COST = {"":2,SWORD:6,"Saber":5,"Rapier":5,"Foil":5,"Frostbrand":8,"Axe":10}
+const COST = {"":2,SWORD:15,"Saber":15,"Rapier":15,"Foil":15,"Frostbrand":15,"Axe":10}
 var puffs := []
 var active_hand := 4
 

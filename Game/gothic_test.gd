@@ -83,7 +83,8 @@ func run():
 	f.change_room(true,7)
 	f.hero.position = Vector2(-38,-46)
 	f.hero.aim = Vector2.DOWN
-	await snap("Dungeons/Undercroft")
+	f.hero.position = Vector2(64,-710)
+	await snap("Dungeons/CryptExit")
 	f.change_room(false)
 	f.change_room(true,8)
 	f.hero.position = Vector2(0,-405)
@@ -92,5 +93,7 @@ func run():
 	await snap("Dungeons/SpikeHall")
 	f.hero.position = Vector2(0,-970)
 	await snap("Dungeons/Lamps")
+	f.hero.position = Vector2(64,-1250)
+	await snap("Dungeons/VaultExit")
 	print("PASS full pockets, tome learning, memory editing, mender cap and legacy saves")
 	quit()
