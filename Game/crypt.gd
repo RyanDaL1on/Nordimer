@@ -2,6 +2,7 @@ extends Node2D
 
 const GATE = Vector2(0,-342)
 const ID = 7
+const STAIRS = Rect2(48,-768,56,16)
 const ALTAR = Vector2(0,-704)
 const POSTS = [Vector2(-78,-54),Vector2(200,-239),Vector2(-200,-239),Vector2(-90,-405),Vector2(95,-420),Vector2(0,-608)]
 const ROOMS = [
@@ -96,7 +97,7 @@ func _draw():
 				rect(x+15,y-24,2,14,"ebc077")
 				rect(x+11,y-21,10,2,"ebc077")
 				rect(x+13,y-16,6,2,"ebc077")
-			if posmod(tile.x,4)==1:
+			if posmod(tile.x,4)==1 and tile!=Vector2i(1,-24):
 				for i in range(6,0,-1):
 					draw_circle(Vector2(x+14,y-9),i*9,Color("ff9b4010"))
 				rect(x+11,y-13,6,10,"251c30")
@@ -116,6 +117,17 @@ func _draw():
 	for i in 6:
 		rect(-30,96+i*5,60,4,"626f87")
 		rect(-30,96+i*5,60,1,"acbccb")
+	# Upper flight behind the altar, inset into the north wall.
+	rect(45,-796,62,69,"101526")
+	for i in 10:
+		var w = 17+i
+		var y = -790+i*6
+		rect(76-w,y,w*2,5,"536079")
+		rect(76-w,y,w*2,2,"9fb6c9")
+		rect(76-w,y,w*2,1,"d4e6ee")
+	for x in [45,101]:
+		rect(x,-795,6,69,"2a344f")
+		rect(x,-795,2,69,"8ba0b4")
 	draw_set_transform(ALTAR)
 	for i in range(9,0,-1):
 		draw_circle(Vector2.ZERO,i*8,Color("48dbff09"))

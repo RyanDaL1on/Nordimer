@@ -18,7 +18,7 @@ func walk(dest):
 		var offset = dest-field.hero.position
 		if offset.length()<1:
 			return
-		field.advance(minf(offset.length()/84,0.05),offset.normalized(),false,false)
+		field.advance(minf(offset.length()/field.tuning["Walk speed"],0.05),offset.normalized(),false,false)
 	assert(false,"Blocked on route to "+str(dest))
 
 func run():
@@ -52,7 +52,7 @@ func run():
 	g.slots[6] = ""
 	walk(Vector2(0,-310))
 	await capture("SkullGate",Vector2(0,-385))
-	field.advance(0.5,Vector2.UP,false,false)
+	field.advance(0.65,Vector2.UP,false,false)
 	assert(field.room_id==7 and field.dogs.size()==6)
 	for guard in field.dogs:
 		assert(guard.get_script()==MAP.WATCH and field.valid(guard.position))
@@ -94,17 +94,27 @@ func run():
 	root.add_child(field)
 	field.set_physics_process(false)
 	field.resume_game(data)
-	assert(field.room_id==7 and field.dogs.size()==5 and field.gear.loot.is_empty())
-	field.advance(0.5,Vector2.DOWN,false,false)
+	assert(field.room_id==7 and field.dogs.size()==5 and field.gear.loot.size()==3 and not field.gear.loot.has("Frostbrand|altar"))
+	field.advance(0.65,Vector2.DOWN,false,false)
 	assert(not field.inside and field.valid(field.hero.position))
 	field.change_room(true)
 	field.sleep_home()
 	field.change_room(false)
 	field.change_room(true,7)
-	assert(field.dogs.size()==6 and field.gear.loot.is_empty() and field.gear.slots[6]=="Frostbrand")
+	assert(field.dogs.size()==6 and field.gear.loot.size()==3 and not field.gear.loot.has("Frostbrand|altar") and field.gear.slots[6]=="Frostbrand")
+	field.hero.position = Vector2(75,-719)
+	walk(Vector2(75,-756))
+	field.advance(0.27,Vector2.UP,false,false)
+	field.advance(0.4,Vector2.UP,false,false)
+	assert(not field.inside)
+	field.advance(0.36,Vector2.LEFT,false,false)
+	field.advance(0.4,Vector2.UP,false,false)
+	assert(field.room_id==7 and field.hero.position==Vector2(0,73))
+	field.dogs[0].hit(4)
 	field.health = 0
 	field.respawn()
 	assert(field.inside and field.room_id==0 and field.hero.position==field.WAKE)
 	assert(field.gear.loot.has(field.gear.BREAD))
+	assert(field.rooms[7].dogs.size()==6 and not field.rooms[7].loot.has("Frostbrand|altar"))
 	print("PASS inventory names, skull entrance, both routes, sword, Watchmen, sleep and saves")
 	quit()

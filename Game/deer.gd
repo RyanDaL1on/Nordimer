@@ -1,5 +1,7 @@
 extends "res://tar.gd"
 
+var burst := 0.0
+var rest := 0.0
 var turn := 0.0
 var home := Vector2.ZERO
 var rng := RandomNumberGenerator.new()
@@ -35,6 +37,8 @@ func tick(dt):
 		return
 	breath += dt*3
 	turn -= dt
+	rest -= dt
+	burst -= dt
 	pursuit = maxf(0,pursuit-dt)
 	if away.length()<65:
 		if pursuit<=0:
@@ -53,7 +57,10 @@ func tick(dt):
 		turn = 0
 	if stepping and flash<=0:
 		var old := position
-		var stride: float = (105 if pursuit>0 else 34)*dt
+		if pursuit>0 and rest<=0:
+			burst = 0.28
+			rest = rng.randf_range(3.5,5.0)
+		var stride: float = (88 if burst>0 else (56 if pursuit>0 else 20))*dt
 		position = world.travel(old,facing*stride)
 		if old.distance_to(position)<stride*0.4:
 			facing = facing.rotated(1.57)

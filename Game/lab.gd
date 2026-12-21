@@ -2,16 +2,16 @@ extends Node2D
 
 # Setting name, minimum, maximum, step, default
 const PAGES = [
-	[["Walk speed",10,250,1,84],["Sprint speed",20,400,1,150],
-	["Tired speed",5,150,1,48],["Dash speed",50,600,5,300],
-	["Dash time (s)",0.04,0.8,0.01,0.16],["Cooldown (s)",0,2,0.01,0.48]],
-	[["Capacity",10,300,5,100],["Sprint cost / s",0,80,1,24],
-	["Dash cost",0,100,1,25],["Recovery / s",1,100,1,32],
-	["Regen delay (s)",0,3,0.05,0.55],["Recover at %",5,100,1,40]],
+	[["Walk speed",10,250,1,67],["Sprint speed",20,400,1,110],
+	["Tired speed",5,150,1,25],["Dash speed",50,600,5,200],
+	["Dash time (s)",0.04,0.8,0.01,0.25],["Cooldown (s)",0,2,0.01,0.35]],
+	[["Capacity",10,300,5,75],["Sprint cost / s",0,80,1,25],
+	["Dash cost",0,100,1,25],["Recovery / s",1,100,1,15],
+	["Regen delay (s)",0,3,0.05,1.0],["Recover at %",5,100,1,40]],
 	[["Pickup radius",10,100,1,29],["Fireball speed",40,600,5,235],
 	["Sword time (s)",0.1,1,0.01,0.32],["Follow speed",1,30,1,9],
 	["Dead zone X",0,80,1,27],["Dead zone Y",0,70,1,17]],
-	[["Zoom",0.1,2,0.05,1]]]
+	[["Zoom",0.1,2,0.05,1.15]]]
 const TABS = ["Move","Energy","World","View"]
 const SCENERY = ["Pine","Oak","Log","Crag","Stones","Stump"]
 var free_cam := false
@@ -55,7 +55,7 @@ func restore():
 	refill()
 
 func refill():
-	world.stamina = values["Capacity"]
+	world.stamina = world.capacity()
 	world.hero.tired = false
 	world.recovery = 0
 	world.cooldown = 0
@@ -63,7 +63,7 @@ func refill():
 func set_value(spec,amount):
 	var v := clampf(snappedf(amount,spec[3]),spec[1],spec[2])
 	if spec[0] == "Capacity":
-		world.stamina *= v/values["Capacity"]
+		world.stamina *= (v+world.bed_bonus())/world.capacity()
 	values[spec[0]] = v
 
 func cancel():
@@ -230,9 +230,9 @@ func _draw():
 	rect(LEFT,0,158,270,INK)
 	rect(LEFT,0,1,270,GOLD)
 	text_at("LAB",330,18,13,GOLD)
-	text_at("%d / %d" % [roundi(world.stamina),values["Capacity"]],363,14,10,MINT)
+	text_at("%d / %d" % [roundi(world.stamina),world.capacity()],363,14,10,MINT)
 	rect(363,19,79,3,SLATE)
-	rect(363,19,round(79*world.stamina/values["Capacity"]),3,MINT)
+	rect(363,19,round(79*world.stamina/world.capacity()),3,MINT)
 	text_at("Q",458,18,11,GOLD)
 	for i in 4:
 		button(329+i*36,29,34,TABS[i],page==i)
@@ -259,4 +259,3 @@ func _draw():
 	button(401,242,70,"Defaults")
 	if item!="":
 		preview(item,cursor)
-

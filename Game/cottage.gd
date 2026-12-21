@@ -53,8 +53,8 @@ func doorway(base: Transform2D):
 	rect(-14,-34,28,35,"916143")
 	rect(-12,-32,24,33,"100f1b")
 	if glow:
-		for i in 4:
-			draw_rect(Rect2(-14-i,-34-i,28+2*i,35+2*i),Color(1,1,1,0.9/(i+1)),false,1)
+		for i in 2:
+			draw_rect(Rect2(-14-i,-34-i,28+2*i,35+2*i),Color(1,1,1,0.38/(i+1)),false,1)
 	if angle<1:
 		draw_set_transform_matrix(base*Transform2D(0,Vector2(1-0.8*angle,1),0,Vector2(-11*angle,0)))
 		for x in range(-11,11,4):
@@ -165,10 +165,12 @@ func exterior():
 	rect(0,-2,86,6,"352737")
 	rect(0,-2,86,2,"bf9070")
 	draw_set_transform(Vector2.ZERO)
-	rect(-59,-116,17,33,"312432")
-	for j in 6:
+	rect(-59,-116,17,47,"312432")
+	for j in 9:
 		rect(-57,-114+j*5,13,4,"935b4e")
 		rect(-53+j%2*4,-114+j*5,1,4,"472733")
+	rect(-61,-74,21,6,"312432")
+	rect(-60,-74,19,2,"ad7564")
 	rect(-61,-118,21,5,"422d38")
 	rect(-61,-118,21,2,"bd9284")
 	if shop in [1,2]:

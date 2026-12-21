@@ -38,7 +38,7 @@ func run():
 	mouse(468,68,false)
 	assert(field.stamina==300)
 	mouse(450,250,true)
-	assert(field.stamina==100 and field.tuning["Walk speed"]==84)
+	assert(field.stamina==75 and field.tuning["Walk speed"]==67)
 	mouse(350,35,true)
 	if "--preview" in OS.get_cmdline_user_args():
 		await process_frame

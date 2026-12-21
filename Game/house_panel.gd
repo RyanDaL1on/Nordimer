@@ -58,11 +58,18 @@ func tick(dt):
 	queue_redraw()
 
 func offer(i):
-	return Rect2(102,69+i*42,276,34)
+	return Rect2(102,54+i*38,276,32)
 
 func buy(i):
 	var coin = gear.slots.find("Coin",6)
-	if coin<0 or GOODS[i] in world.upgrades:
+	if coin<0:
+		return
+	if i==3:
+		if world.bed_level<3:
+			gear.slots[coin] = ""
+			world.bed_level += 1
+		return
+	if GOODS[i] in world.upgrades:
 		return
 	gear.slots[coin] = ""
 	world.upgrades.append(GOODS[i])
@@ -87,7 +94,7 @@ func handle_input(event):
 			hide()
 			world.sleep_home()
 		elif mode=="Furnisher":
-			for i in 3:
+			for i in 4:
 				if offer(i).has_point(cursor):
 					buy(i)
 		elif mode in GOODS and hover>=0 and item(hover)!="" and source<0:
@@ -105,24 +112,26 @@ func _draw():
 	label("Esc   Close",398,39,9)
 	if mode=="Bed":
 		label("Sleep restores health and stamina.",240,93,12)
-		label("All guards and deer return to the valley.",240,114)
+		label("All guards and deer return.",240,113)
+		label("Maximum stamina   "+str(int(world.capacity())),240,131,10,GOLD)
 		box(REST,GOLD)
 		label("Sleep",240,160,12)
 		return
 	if mode=="House book":
 		for side in [0,1]:
 			draw_rect(Rect2(69+side*172,61,169,163),Color("f1d7a2"))
-		var lines = ["After the hunt","Drag raw venison to the","kitchenette. Right-click","the roast in a pocket to eat.","","Mend a damaged helmet","before setting out again.","Candleville","Follow the torchlit trail.","Look for the table sign","on the first western house.","","Bring coins in your pockets","for household upgrades."]
+		var lines = ["After the hunt","Drag raw venison to the","kitchenette. Hover over","the roast and press E.","","Mend a damaged helmet","before setting out again.","Candleville","Follow the torchlit trail.","Look for the table sign","on the first western house.","","Bring coins in your pockets","for household upgrades."]
 		for i in lines.size():
 			label(lines[i],154+int(i/7)*172,85+(i%7)*19,11,Color("543329"))
 		return
 	if mode=="Furnisher":
-		for i in 3:
+		for i in 4:
 			var r = offer(i)
 			box(r,GOLD if r.has_point(cursor) else Color("866144"))
-			label(GOODS[i],161,r.position.y+21)
-			label(["3 s repairs","3 s cooking","15 slots"][i],269,r.position.y+21)
-			label("Owned" if GOODS[i] in world.upgrades else "1 coin",346,r.position.y+21,10,GOLD)
+			label(("Bed "+str(world.bed_level)+"/3") if i==3 else GOODS[i],161,r.position.y+21)
+			label(["3 s repairs","3 s cooking","15 slots","+15 stamina"][i],269,r.position.y+21)
+			var owned = world.bed_level==3 if i==3 else GOODS[i] in world.upgrades
+			label("Owned" if owned else "1 coin",346,r.position.y+21,10,GOLD)
 		label("Pocket coins   "+str(gear.slots.count("Coin")),240,221,12)
 		return
 	if mode!="Chest":

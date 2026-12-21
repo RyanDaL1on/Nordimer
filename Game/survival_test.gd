@@ -59,6 +59,14 @@ func run():
 	click.pressed = true
 	gear.opened = true
 	gear.handle(click)
+	assert(field.health==1 and gear.slots[6]=="" and gear.loot.size()==1)
+	gear.pickup()
+	assert(gear.slots[6]==gear.BREAD)
+	gear.hud.point_at(click.position)
+	var eat := InputEventKey.new()
+	eat.physical_keycode = KEY_E
+	eat.pressed = true
+	gear.handle(eat)
 	assert(gear.slots[6]=="" and field.health==2 and not field.hero.injured)
 	gear.opened = false
 	hit(field)

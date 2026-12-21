@@ -10,18 +10,21 @@ func run():
 	var dt := 1.0/60
 	for i in 10:
 		field.advance(dt,Vector2.RIGHT,false,false)
-	assert(is_equal_approx(field.hero.position.x,14.0))
-	assert(field.camera.position == Vector2.ZERO)
+	assert(is_equal_approx(field.hero.position.x,67.0/6))
+	assert(field.camera.position == field.hero.position.round())
 	for i in 10:
 		field.advance(dt,Vector2.DOWN,false,i==0)
-	assert(is_equal_approx(field.hero.position.y,48.0))
-	assert(field.camera.position.y>0 and field.stamina==75)
-	for i in 190:
+	assert(is_equal_approx(field.hero.position.y,200.0/6))
+	assert(field.camera.position.y>0 and field.stamina==50)
+	for i in 160:
 		field.advance(dt,Vector2.RIGHT,true,false)
-	assert(field.hero.tired and field.hero.position.x==324)
+	assert(field.hero.tired and field.hero.position.x<324)
 	for i in 240:
+		field.advance(dt,Vector2.RIGHT,false,false)
+	assert(field.hero.position.x==324)
+	for i in 390:
 		field.advance(dt,Vector2.ZERO,false,false)
-	assert(not field.hero.tired and field.stamina==100)
+	assert(not field.hero.tired and field.stamina==75)
 	assert(field.center==field.hero.position)
 	print("Movement tests passed")
 	for facing in 8:

@@ -17,6 +17,22 @@ var room_id := 0
 var rooms := {}
 var chest := ["Coin","Coin","Coin","","","","","","",""]
 var upgrades := []
+var bed_level := 0
+
+func bed_bonus() -> int:
+	return bed_level*15
+
+func reset_crypt():
+	if rooms.has(CRYPT.ID):
+		rooms[CRYPT.ID].dogs = fresh_guards()
+
+func add_crypt_coins(state):
+	if state.get("bed_coins",false):
+		return
+	for i in 3:
+		state.loot["Coin|crypt"+str(i)] = [Vector2(-166,-216),Vector2(166,-216),Vector2(0,-475)][i]
+	state.bed_coins = true
+
 var panel := preload("res://house_panel.gd").new()
 var decor := preload("res://furnishings.gd").new()
 var night := preload("res://night.gd").new()
@@ -29,6 +45,7 @@ func respawn():
 		change_room(false)
 	if not inside:
 		change_room(true)
+	reset_crypt()
 	home.opened = true
 	health = 2
 	collapse = 0
@@ -45,6 +62,7 @@ func respawn():
 	gear.swing = 0
 	gear.casting = false
 	gear.shots.clear()
+	gear.puffs.clear()
 	lab.refill()
 	hero.queue_redraw()
 
@@ -254,8 +272,8 @@ func advance(dt: float,direction: Vector2,sprint: bool,roll: bool):
 	super.advance(dt,direction,sprint,roll)
 	var feet := hero.position+FEET
 	if room_id==CRYPT.ID:
-		if direction.y>0 and feet.y>=121:
-			change_room(false)
+		if (direction.y>0 and feet.y>=121) or (direction.y<0 and CRYPT.STAIRS.has_point(feet)):
+			change_room(false,0,24 if direction.y<0 else 0)
 		return
 	if not inside and direction.y<0 and absf(feet.x)<14 and absf(feet.y-CRYPT.GATE.y)<9:
 		change_room(true,CRYPT.ID)
@@ -281,7 +299,7 @@ func room_state() -> Dictionary:
 	var pines := []
 	for pine in trees:
 		pines.append(pine.position if pine.kind=="Pine" else [pine.position,pine.kind])
-	return {"trees":pines,"dogs":enemies,"loot":gear.loot.duplicate()}
+	return {"bed_coins":room_id==CRYPT.ID,"trees":pines,"dogs":enemies,"loot":gear.loot.duplicate()}
 
 func spawn_watch(p):
 	var guard = WATCH.new()
@@ -314,6 +332,7 @@ func load_room(state: Dictionary):
 	gear.loot = state.get("loot",{}).duplicate()
 	gear.near = ""
 	gear.shots.clear()
+	gear.puffs.clear()
 	gear.smoke = 0
 	gear.swing = 0
 	hero.punch = 0
@@ -341,7 +360,7 @@ func load_room(state: Dictionary):
 	sort_actors()
 	hero.queue_redraw()
 
-func change_room(enter: bool,id := 0):
+func change_room(enter: bool,id := 0,exit_offset := 0):
 	var previous := room_state()
 	inside = enter
 	if enter:
@@ -349,12 +368,14 @@ func change_room(enter: bool,id := 0):
 		hero.position = Vector2(0,73) if id==CRYPT.ID else Vector2(0,44)
 		if id==CRYPT.ID and not rooms.has(id):
 			rooms[id] = {"loot":{"Frostbrand|altar":CRYPT.ALTAR},"dogs":fresh_guards()}
+		if id==CRYPT.ID:
+			add_crypt_coins(rooms[id])
 		load_room(other_room if id==0 else rooms.get(id,{}))
 		if id!=0:
 			rooms[0] = other_room
 		other_room = previous
 	else:
-		hero.position = CRYPT.GATE+Vector2(0,13) if room_id==CRYPT.ID else terrain.buildings[room_id]+Vector2(22,-13)
+		hero.position = CRYPT.GATE+Vector2(exit_offset,13) if room_id==CRYPT.ID else terrain.buildings[room_id]+Vector2(22,-13)
 		if room_id!=0:
 			rooms[room_id] = previous
 			previous = rooms[0]
@@ -370,8 +391,6 @@ func fresh_guards():
 	return guards
 
 func sleep_home():
-	if rooms.has(CRYPT.ID):
-		rooms[CRYPT.ID].dogs = fresh_guards()
 	change_room(false)
 	for dog in dogs:
 		dog.free()
@@ -383,7 +402,7 @@ func sleep_home():
 func snapshot() -> Dictionary:
 	var data := room_state()
 	data.merge({
-		"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
+		"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
 		"health":health,"version":1,"region":5,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
 		"position":hero.position,"aim":hero.aim,"tired":hero.tired,
 		"stamina":stamina,"recovery":recovery,"cooldown":cooldown,
@@ -395,6 +414,9 @@ func snapshot() -> Dictionary:
 func resume_game(data: Dictionary):
 	room_id = data.get("room_id",0)
 	rooms = data.get("rooms",{})
+	bed_level = data.get("bed_level",0)
+	if room_id==CRYPT.ID:
+		add_crypt_coins(data)
 	chest = data.get("chest",chest)
 	upgrades = data.get("upgrades",[])
 	inside = data.get("inside",false)
@@ -454,7 +476,18 @@ func resume_game(data: Dictionary):
 	stamina = data.stamina
 	recovery = data.recovery
 	cooldown = data.cooldown
-	tuning.merge(data.tuning,true)
+	# Only migrate untouched pre-bed defaults. Keep individual lab edits.
+	var saved_tuning = data.tuning.duplicate()
+	if not data.has("bed_level"):
+		var old = {"Walk speed":84,"Sprint speed":150,"Tired speed":48,"Dash speed":300,"Dash time (s)":0.16,"Cooldown (s)":0.48,"Capacity":100,"Sprint cost / s":24,"Recovery / s":32,"Regen delay (s)":0.55,"Zoom":1}
+		for key in old:
+			if saved_tuning.get(key)==old[key]:
+				saved_tuning.erase(key)
+		if not saved_tuning.has("Capacity"):
+			stamina *= 0.75
+	tuning.merge(saved_tuning,true)
+	stamina = minf(stamina,capacity())
+	camera.zoom = Vector2.ONE*tuning["Zoom"]
 	lab.serial = data.serial
 	gear.slots = data.slots
 	gear.memory = data.memory

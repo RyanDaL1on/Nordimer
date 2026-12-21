@@ -54,12 +54,23 @@ var spread := 0.0
 var weapon := ""
 var resolved := false
 
+const COST = {"":2,SWORD:6,"Saber":5,"Rapier":5,"Frostbrand":8,"Axe":10}
+var puffs := []
 var active_hand := 4
 
 func attack(hand := -1):
 	if swing>0:
 		return
-	active_hand = hand if hand>=0 else (4 if slots[4] in WEAPONS else 5)
+	var chosen = hand if hand>=0 else (4 if slots[4] in WEAPONS else 5)
+	var cost = COST[slots[chosen]]
+	var world = get_parent()
+	if world.stamina<cost or hero.tired:
+		return
+	world.stamina -= cost
+	world.recovery = world.tuning["Regen delay (s)"]
+	if world.stamina<=0:
+		hero.tired = true
+	active_hand = chosen
 	weapon = slots[active_hand]
 	armed = weapon in WEAPONS
 	damage = 3 if weapon=="Axe" else (2 if armed else 1)
@@ -156,6 +167,32 @@ func pickup():
 		memory[1] = "Ice"
 	closest()
 
+func drop_item(index):
+	if index<0 or slots[index]=="":
+		return
+	var world = get_parent()
+	var p = hero.position
+	var fallback = hero.position
+	for i in 8:
+		var next = world.travel(hero.position,hero.aim.rotated(i*PI/4)*minf(15,world.tuning["Pickup radius"]-1))
+		if next.distance_to(hero.position)>8 and world.valid(next):
+			fallback = next
+			if loot.values().any(func(q): return next.distance_to(q)<9):
+				continue
+			p = next
+			break
+	if p==hero.position:
+		p = fallback
+	world.lab.serial += 1
+	loot[slots[index]+"|"+str(world.lab.serial)] = p
+	slots[index] = ""
+	if swing>0 and index==active_hand:
+		swing = 0
+		hero.punch = 0
+	sync_helmet()
+	closest()
+	queue_redraw()
+
 func eat(index):
 	if index<6 or slots[index] not in [BREAD,COOKED] or get_parent().health!=1:
 		return
@@ -215,6 +252,10 @@ func handle(event):
 					smoke = FIZZLE_DURATION
 					typed = ""
 			return true
+		if opened and key==KEY_E:
+			eat(hud.hover)
+			hud.reset()
+			return true
 		if key == KEY_I or (opened and key == KEY_ESCAPE):
 			opened = not opened
 			hud.reset()
@@ -242,8 +283,19 @@ func _process(dt):
 		hero.punch = 0.0 if armed or swing<=0 else 1.0-swing/duration
 		hero.punch_dir = heading
 		closest()
+		for puff in puffs:
+			puff[1] -= dt
+		puffs = puffs.filter(func(p): return p[1]>0)
 		for i in range(shots.size()-1,-1,-1):
 			shots[i][0] += shots[i][1]*get_parent().tuning["Fireball speed"]*dt
+			if shots[i][2]=="fireball":
+				var view = get_viewport_rect().grow(-2)
+				var screen = get_canvas_transform()*shots[i][0]
+				if not view.has_point(screen):
+					var edge = screen.clamp(view.position,view.end)
+					puffs.append([get_canvas_transform().affine_inverse()*edge,0.22])
+					shots.remove_at(i)
+					continue
 			var hit := false
 			for dog in get_parent().dogs:
 				if dog.hp>0 and dog.position.distance_to(shots[i][0])<15:
@@ -255,7 +307,7 @@ func _process(dt):
 						dog.queue_redraw()
 					hit = true
 					break
-			if hit or shots[i][0].distance_to(hero.position)>600 or not get_parent().can_place_projectile(shots[i][0]):
+			if hit or (shots[i][2]!="fireball" and shots[i][0].distance_to(hero.position)>600) or not get_parent().can_place_projectile(shots[i][0]):
 				shots.remove_at(i)
 	queue_redraw()
 	hud.queue_redraw()
@@ -293,7 +345,7 @@ func icon(canvas,item,p,angle=0.0,outline=false,held=false):
 				if held and item=="Axe":
 					pixel = axe_pixel(x,y,angle)
 				if outline:
-					canvas.draw_rect(Rect2(pixel-Vector2.ONE,Vector2(3,3)),Color.WHITE)
+					canvas.draw_rect(Rect2(pixel-Vector2.ONE,Vector2(3,3)),Color(0.83,0.92,1,0.19))
 				else:
 					canvas.draw_rect(Rect2(pixel,Vector2.ONE),Color("47bcff" if item=="Ice scroll" and c in ["r","g"] else COLORS[c]))
 	canvas.draw_set_transform(Vector2.ZERO)
@@ -311,8 +363,8 @@ func _draw():
 		draw_rect(Rect2(p+Vector2(-8,7),Vector2(16,3)),Color("10132988"))
 		p.y += round(sin(hero.time*3))
 		if near == id:
-			for radius in [19,15,11]:
-				draw_circle(p,radius,Color(1,1,1,0.1+0.04*sin(hero.time*6)))
+			for radius in [13,10]:
+				draw_circle(p,radius,Color(1,1,1,0.055+0.015*sin(hero.time*6)))
 			icon(self,item,p,angle,true)
 		icon(self,item,p,angle)
 		if item in WEAPONS:
@@ -323,6 +375,11 @@ func _draw():
 				draw_line(shine-Vector2.UP*2,shine+Vector2.UP*2,Color.WHITE)
 	if swing>0:
 		draw_attack()
+	for puff in puffs:
+		var fade = puff[1]/0.22
+		for i in 9:
+			var pos = puff[0]+Vector2.RIGHT.rotated(i*TAU/9)*(3+9*(1-fade))
+			draw_rect(Rect2(pos.round(),Vector2(3,3)),Color(1,0.65,0.29,fade))
 	for shot in shots:
 		var p: Vector2 = shot[0]
 		if shot[2]=="ice":

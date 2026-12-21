@@ -184,8 +184,8 @@ func _draw():
 	var near = target()
 	if near!="":
 		var r = DESK if id==1 else HOME[near]
-		for i in 4:
-			draw_rect(r.grow(2+i),Color(1,1,1,0.65/(i+1)),false)
+		for i in 2:
+			draw_rect(r.grow(1+i),Color(1,1,1,0.34/(i+1)),false)
 	if id==0:
 		for key in HOME:
 			if key!="Bed":

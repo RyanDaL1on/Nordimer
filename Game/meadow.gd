@@ -6,7 +6,14 @@ var hero := preload("res://hero.gd").new()
 var camera := Camera2D.new()
 var center := Vector2.ZERO
 var following := false
-var stamina := 100.0
+var stamina := 75.0
+
+func bed_bonus() -> int:
+	return 0
+
+func capacity() -> float:
+	return lab.values["Capacity"]+bed_bonus()
+
 var recovery := 0.0
 var cooldown := 0.0
 var dodge := Vector2.ZERO
@@ -134,6 +141,7 @@ func _ready():
 	layer.add_child(lab)
 	lab.setup(self)
 	tuning = lab.values
+	camera.zoom = Vector2.ONE*tuning["Zoom"]
 	grove()
 	hero.equipment = gear
 	add_child(hero)
@@ -213,10 +221,10 @@ func advance(dt: float, direction: Vector2, sprint: bool, roll: bool):
 		stamina = maxf(0,stamina-tuning["Sprint cost / s"]*dt)
 		recovery = tuning["Regen delay (s)"]
 	elif recovery <= 0:
-		stamina = minf(tuning["Capacity"],stamina+tuning["Recovery / s"]*dt)
+		stamina = minf(capacity(),stamina+tuning["Recovery / s"]*dt)
 	if stamina <= 0:
 		hero.tired = true
-	elif stamina >= tuning["Capacity"]*tuning["Recover at %"]/100.0:
+	elif stamina >= capacity()*tuning["Recover at %"]/100.0:
 		hero.tired = false
 	var old := hero.position
 	hero.position = travel(old,motion)

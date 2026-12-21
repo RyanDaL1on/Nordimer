@@ -6,7 +6,7 @@ Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design
 
 [Quick handoff for another chat](HANDOFF.md) | [Playable branch](https://github.com/RyanDaL1on/Nordimer/tree/nordimer-prototype) | [Master document](https://docs.google.com/document/d/1NXr9b1nVzY0Jk_psBLPXyt1VmnCaoPXWalsMmv-pTkQ/edit) | [Earlier playtest notes](Playtest.md)
 
-![The cottage and the first stretch of forest trail](Night.png)
+![The cottage and the first stretch of forest trail](CottageRoof.png)
 
 ## Start here
 
@@ -42,7 +42,7 @@ Nordimer inherits his late father's property in Tillia. Three Rulers of the Nigh
 | Space | Dodge along movement, or toward aim when stationary. |
 | Left / right mouse | Use the matching inventory hand. An empty hand punches. The two hands share attack recovery. |
 | E | Pick up eligible nearby loot or open a door or use nearby furniture or the furnisher. Opening and walking through are separate actions. |
-| I | Open or close inventory. Hover over gear, pockets or spell memory to read the name. Drag items or select an item and then a compatible slot. Right-click a pocketed bread slice or roast to eat it. |
+| I | Open or close inventory. Hover over gear, pockets or spell memory to read the name. Drag items or select an item and then a compatible slot. Right-click a carried or equipped item to drop it. Hover over pocketed bread or roast and press E to eat. |
 | F | Begin a memorized spell. Type the name without pressing Enter. Backspace edits, Escape cancels. A wrong prefix fizzles and releases movement immediately. |
 | Q | Toggle the live lab. Attached movement continues while it is open. |
 | R | Reset Flat World, including its lab changes. |
@@ -68,15 +68,15 @@ The inventory has helmet, chest, legs, boots, two hands, three pockets and three
 
 Approach a furnishing and press E or left-click it. Escape closes the panel. The book on the right gives a short guide.
 
-- Drag a dented or fractured helmet from the bottom row onto the mending bench, or raw deer meat onto the kitchenette. The five-second bar completes automatically and returns the result to the same slot. Closing early or reloading leaves the original item intact. Right-click roast venison in an inventory pocket to heal one wound.
+- Drag a dented or fractured helmet from the bottom row onto the mending bench, or raw deer meat onto the kitchenette. The five-second bar completes automatically and returns the result to the same slot. Closing early or reloading leaves the original item intact. Hover over pocketed roast venison and press E to heal one wound.
 - Drag items between the ten chest slots and your gear or pockets. Transfers are immediate. Three starter coins are in the chest, including when loading a pre-furniture save.
-- Choose Sleep at the bed to heal and refill stamina. This replaces all outdoor creatures, including lab additions, with five fresh Tar and six deer. Loot, equipment and scenery remain. Death alone does not reset spawns.
-- The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Approach the owner behind the desk and press E or click the owner. Each purchase costs one pocketed coin. The bench and kitchenette upgrades shorten their timers to three seconds. The chest upgrade adds five slots. Display furniture is decorative.
+- Choose Sleep at the bed to heal and refill stamina. This replaces all outdoor creatures, including lab additions, with five fresh Tar and six deer. Loot, equipment and scenery remain. Death and sleep both restore all six crypt guards. Death leaves outdoor spawns alone.
+- The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Approach the owner behind the desk and press E or click the owner. Each purchase costs one pocketed coin. The bench and kitchenette upgrades shorten their timers to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
 - The sword and flask shops each have a wandering resident. The northeast house with a crown belongs to the mayor. These residents have no dialogue or trade. Walk south through the floor opening to leave any interior.
 
 ### Weapons and spells
 
-The following are default balance values. Reach is in world pixels. Melee resolves once at 35% of the animation against targets within range and angle. The lab's sword time changes armed attack timing.
+The following are default balance values. Reach is in world pixels. Melee resolves once at 35% of the animation against targets within range and angle. The lab's sword time changes armed attack timing. Punches cost 2 stamina, saber and rapier 5, iron sword 6, Frostbrand 8 and axe 10. Attacks require enough stamina and pause regeneration.
 
 | Attack | Damage | Reach | Animation or behavior |
 | --- | ---: | ---: | --- |
@@ -86,7 +86,7 @@ The following are default balance values. Reach is in world pixels. Melee resolv
 | Saber | 2 | 42 | Faster, wider reverse cut |
 | Frostbrand | 2 | 46 | Longer sweep with ice crystals. The crystals are visual. |
 | Rapier | 2 | 52 | Narrow forward thrust |
-| Fireball | 2 | Projectile | Fiery trail aimed at the cursor |
+| Fireball | 2 | Projectile | Dissipates in sparks at the camera edge |
 | Ice | 1 | Projectile | Freezes a surviving target for two seconds |
 
 Picking up a scroll puts it in a pocket and memorizes its spell. Spell input is case-insensitive. Press F again after a failed cast. The smoke lasts 1.45 seconds without locking movement.
@@ -95,12 +95,12 @@ Picking up a scroll puts it in a pocket and memorizes its spell. Spell input is 
 
 ![The skull gate](SkullGate.png)
 
-From the starting position outside the cottage, walk north through the pines and into the skull’s open mouth. The entrance hall forks west and east. Both paths cross a guard chamber and lead to a pillared hall. Take the north passage to the altar. With a free pocket, press E beside the sword to claim Frostbrand. Return to the south stairs to leave.
+From the starting position outside the cottage, walk north through the pines and into the skull’s open mouth. The entrance hall forks west and east. Both paths cross a guard chamber and lead to a pillared hall. Take the north passage to the altar. With a free pocket, press E beside the sword to claim Frostbrand. Leave by the south stairs or walk north up the [stairs to the right of the altar](CryptExit.png). Re-entry starts at the beginning. Three one-time coins are split between the side chambers and the central hall.
 
 ![Watchman in the entrance hall](CryptHall.png)
 ![Frostbrand on its altar](FrostAltar.png)
 
-Six Watchmen guard the crypt. Each has four health and winds up before a sword sweep. The shield is visual. Defeated guards stay down until you sleep at home. Sleep never replaces a claimed sword. Death returns you to the cottage. The campaign saves your location inside the crypt.
+Six Watchmen guard the crypt. Each has four health and winds up before a sword sweep. The shield is visual. Death or sleep restores guards and leaves claimed items collected. Death returns you to the cottage. The campaign saves your location inside the crypt.
 
 [Approved Watchman A and alternate sprites](Skeletons.png) · [Inventory hover example](InventoryNames.png)
 
@@ -109,21 +109,21 @@ Six Watchmen guard the crypt. Each has four health and winds up before a sword s
 - Fallen logs and stone clusters break up the forest away from the trail. The starting valley has a cottage clearing, over a thousand pines, oaks, logs, stumps, crags and smaller stones. Mountains bound the north and west. A river flows south along the east and bends west across the bottom. Some stretches hide the far bank.
 - A roughly 2,051-pixel trail connects the house to Candleville. Torches mark the road through moonlit trees and drifting fog. The three shops and mayor’s house have interiors. Two private homes remain closed.
 - Five Tar spear guards patrol randomized routes in designated outlying areas. Nearby players draw pursuit. Guards use local eight-way pathfinding around obstacles and return toward patrol after losing interest. Tar has four health. A spear can hit during its forward thrust.
-- Six deer wander and flee. Each has two health and drops one raw deer meat on death. Defeated creatures stay gone until sleep. Flat World starts without creatures.
+- Six deer wander at 20 px/s and flee at 56 px/s, with a 0.28 s burst at 88 px/s every 3.5 to 5 seconds while fleeing. Each has two health and drops one raw deer meat on death. Defeated creatures stay gone until sleep. Flat World starts without creatures.
 
 ![A deer beside the rough trail](Deer.png)
 ![Candleville crossroads and shops](Candleville.png)
 
 ### Live lab
 
-Press Q. Drag a slider or scroll over its row. Click **Items** to cycle shelves, drag an icon into the world and release on valid ground. Right-click cancels placement. Refill restores stamina and clears exhaustion and dash cooldown. Defaults resets tuning. Neither repairs a helmet.
+Press Q. Drag a slider or scroll over its row. Click **Items** to cycle shelves, drag an icon into the world and release on valid ground. Right-click cancels placement. Refill restores stamina and clears exhaustion and dash cooldown. Defaults resets tuning. The capacity slider shows base stamina, and the meter includes bed upgrades. Older saves adopt new defaults only for settings matching the previous defaults. Neither repairs a helmet.
 
 | Tab | Adjustable settings and starting values |
 | --- | --- |
-| Move | Walk 84, sprint 150, tired 48 and dash 300 px/s. Dash lasts 0.16 s with 0.48 s cooldown. |
-| Energy | Capacity 100, sprint drain 24/s, dash cost 25, recovery 32/s, delay 0.55 s, exhaustion clears at 40%. |
+| Move | Walk 67, sprint 110, tired 25 and dash 200 px/s. Dash lasts 0.25 s with 0.35 s cooldown. |
+| Energy | Base capacity 75, sprint drain 25/s, dash cost 25, recovery 15/s, delay 1 s, exhaustion clears at 40%. |
 | World | Pickup radius 29 px, projectile speed 235 px/s, sword time 0.32 s, follow speed 9, camera dead zone 27 x 17 px. |
-| View | Zoom 0.1x to 2x in 0.05 steps, default 1x. Detach camera to pan with WASD while Nordimer stays put. Follow Nordimer or close the lab to return. |
+| View | Zoom 0.1x to 2x in 0.05 steps, default 1.15x. Detach camera to pan with WASD while Nordimer stays put. Follow Nordimer or close the lab to return. |
 
 While detached, drag loose loot or grab scenery at its base to relocate it. Creatures can be placed. They cannot be dragged after spawning. The free camera is an editing view and does not provide remote combat or pickup. Some simulation pauses while detached.
 
@@ -193,11 +193,11 @@ The campaign autosaves about every two seconds, on focus loss, on return to the 
 
 ## Test and inspect a build
 
-From the repository root in PowerShell, run the eleven suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
+From the repository root in PowerShell, run the twelve suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
 
 ```powershell
 $godot = '.\Tools\Godot_v4.8-stable_win64_console.exe'
-$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test'
+$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test'
 $originalAppData = $env:APPDATA
 try {
     $env:APPDATA = Join-Path $PWD 'Tools'
@@ -213,6 +213,7 @@ Look for a pass message from **each** suite. Godot can print a script error or f
 
 | Script | Main coverage |
 | --- | --- |
+| balance_test.gd | Deer bursts, stamina costs, armor drops, screen limits, bed tiers and older tuning |
 | crypt_test.gd | Inventory names, legacy terrain, both routes, Watchman combat, altar, sleep, death and saves |
 | house_test.gd | Older save defaults, stations, storage, sleep, purchases and village room reloads |
 | test.gd | Movement and all 64 aim/travel combinations |
