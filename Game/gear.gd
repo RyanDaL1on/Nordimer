@@ -1,7 +1,7 @@
 extends Node2D
 
 const SWORD = "Iron sword"
-const WEAPONS = [SWORD,"Axe","Saber","Frostbrand","Rapier"]
+const WEAPONS = [SWORD,"Axe","Saber","Frostbrand","Rapier","Foil"]
 const TREASURES = {
 	"Ruby":["..#####..",".#wgrrr#.","#wgrrrrd#","#grrrrdd#",".#rrrdd#.","..#rdd#..","...#d#...","....#...."],
 	"Key":[".###.","#gyg#","#g.g#","#ygy#",".#g#.",".#y#.",".#g#.",".#ygg",".#g#.",".#ygg",".###."],
@@ -78,7 +78,7 @@ var spread := 0.0
 var weapon := ""
 var resolved := false
 
-const COST = {"":2,SWORD:6,"Saber":5,"Rapier":5,"Frostbrand":8,"Axe":10}
+const COST = {"":2,SWORD:6,"Saber":5,"Rapier":5,"Foil":5,"Frostbrand":8,"Axe":10}
 var puffs := []
 var active_hand := 4
 
@@ -109,7 +109,7 @@ func attack(hand := -1):
 		"Saber":
 			spread = deg_to_rad(57)
 			duration *= 0.84
-		"Rapier":
+		"Rapier","Foil":
 			reach = 52
 			spread = deg_to_rad(22)
 		"Frostbrand":
@@ -137,7 +137,7 @@ func draw_attack():
 	if not armed:
 		return
 	var progress := 1.0-swing/duration
-	if weapon=="Rapier":
+	if weapon in ["Rapier","Foil"]:
 		var thrust := smoothstep(0.1,0.35,progress)*(1-smoothstep(0.38,0.75,progress))
 		var tip: Vector2 = hero.position+heading*(16+thrust*36)
 		draw_line(tip-heading*22,tip,Color(0.82,0.97,1,thrust),2)
@@ -364,6 +364,8 @@ func icon(canvas,item,p,angle=0.0,outline=false,held=false):
 	var rows = BLADE if item in WEAPONS else PAPER
 	if item in TREASURES:
 		rows = TREASURES[item]
+	if item=="Foil":
+		rows = SHAPES.Rapier.slice(0,10)+["....W....","..ggWgg..","...ggg..."]+BLADE.slice(13)
 	if item in SHAPES:
 		rows = SHAPES[item]+BLADE.slice(13)
 	if item in [MEAT,COOKED]:
@@ -475,7 +477,7 @@ func draw_held(canvas,face,behind):
 			var rest := angle
 			var cut := heading.angle()+PI/2+lerpf(-spread,spread,1-phase if weapon=="Saber" else phase)
 			angle = lerp_angle(cut,rest,smoothstep(0.7,1,progress))
-			if weapon=="Rapier":
+			if weapon in ["Rapier","Foil"]:
 				angle = lerp_angle(heading.angle()+PI/2,rest,smoothstep(0.75,1,progress))
 				var old := grip
 				grip += heading*12*smoothstep(0.1,0.35,progress)*(1-smoothstep(0.38,0.75,progress))

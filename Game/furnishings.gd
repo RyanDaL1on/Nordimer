@@ -13,6 +13,8 @@ var world
 var t := 0.0
 
 func blocked(p):
+	if world.room_id==world.fen.ID:
+		return world.fen.WITCH.grow(3).has_point(p) or (absf(p.x)>62 and p.y< -17)
 	match world.room_id:
 		0:
 			for r in HOME.values():
@@ -34,6 +36,8 @@ func target():
 	var feet = world.hero.position+world.FEET
 	var nearest := 47.0
 	var result := ""
+	if world.room_id==world.fen.ID:
+		return "Morwen" if world.fen.WITCH.has_point(world.hero.aim_point()) else ""
 	var options = HOME if world.room_id==0 else {}
 	if world.room_id==1:
 		options = {"Furnisher":DESK}
@@ -238,6 +242,9 @@ func resident(id):
 func _draw():
 	var id = world.room_id
 	var near = target()
+	if id==world.fen.ID:
+		witch(near!="")
+		return
 	if near!="":
 		var r = DESK if id==1 else HOME[near]
 		for i in 2:
@@ -289,3 +296,46 @@ func _draw():
 			table(32,"d49b42")
 			world.gear.icon(self,"Ruby" if side==1 else "Key",Vector2(side*88,-46))
 			draw_set_transform(Vector2.ZERO)
+
+func witch(focus):
+	block(-37,-46,74,84,"29182d")
+	block(-35,-44,70,80,"82577c")
+	block(-33,-42,66,76,"382441")
+	for side in [-1,1]:
+		draw_set_transform(Vector2(side*86-20,-44))
+		table(40,"986146")
+		for i in 4:
+			var x = 4+i*9
+			var h = 6+i*2
+			block(x,-h,7,h+3,"201d32")
+			block(x+2,-h-4,3,5,"ce965f")
+			block(x+1,-h+3,5,h-1,["8fd4b7","d07793","9082ce","d39a4b"][i])
+			block(x+1,-h+2,2,3,"fff6e5")
+	draw_set_transform(Vector2.ZERO)
+	if focus:
+		draw_circle(Vector2(0,-22),24,Color("b6ffd21e"))
+	var bob = roundi(sin(t*2))
+	draw_set_transform(Vector2(-11,-46+bob))
+	var colors = {"k":"171222","v":"493357","l":"82669d","s":"d69c6c","w":"e6dfcf","d":"887b84","g":"ebc25e","e":"83f8cb"}
+	var rows = [
+		"...........kkkkkk","..........kllvkk",".........kllvkk","........kllvvk",
+		".......kllvvvvk","......kllvvvvvvk",".....kllvvvvvvvk",".....kgggggggggk",
+		"...kkvvvvvvvvvvvkk","kklvvvvvvvvvvvvvvvkkk","kkkkkkkkkkkkkkkkkkkkk",
+		"....kdwwsssssswwdk","....kdwsksssskswdk","....kdwsssssssswdk",
+		"....kwdssssskswdwk","...kdwwkssssskwwdk","...kdwwvkkkkkvwwdk",
+		"..klvdwvvvgvvvwdvvk","..klvvwvvgegvvwvvvk","..klvvvvvvgvvvvvvvk",
+		".klvvkvvvvvvvvvkvvvk",".klvvkvvvvvvvvvkvvvk",".ksskvvvvvvvvvvvkssk",
+		"..kkvvvvvvvvvvvvvkk","...klvvvvvvvvvvvvk","..kllvvvvvvvvvvvvvk"]
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x]!=".":
+				block(x,y,1,1,colors[rows[y][x]])
+	draw_set_transform(Vector2.ZERO)
+	block(-10,-19,20,16,"151522")
+	block(-13,-17,26,10,"161624")
+	block(-10,-14,3,6,"4f5462")
+	block(-14,-21,28,5,"242338")
+	block(-11,-20,22,3,"77e4b4")
+	for j in 6:
+		var age = fmod(t*12+j*3,18)
+		block(roundi(8*sin(j*3+age*0.2)),-21-age,2,2,Color(0.6,1,0.74,1-age/18))

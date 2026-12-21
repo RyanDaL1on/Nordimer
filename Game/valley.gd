@@ -49,10 +49,12 @@ func ground(feet: Vector2) -> bool:
 
 func blocked(feet: Vector2) -> bool:
 	for door in buildings:
-		var p: Vector2 = feet-door
-		if absf(p.y)<38 and p.x>=-128 and p.x<=44 and p.x+p.y/0.86<6 and p.x+p.y/0.86> -91:
+		if footprint(feet-door):
 			return true
-	return false
+	return footprint((feet-preload("res://fen.gd").DOOR)/0.76)
+
+func footprint(p:Vector2) -> bool:
+	return absf(p.y)<38 and p.x>=-128 and p.x<=44 and p.x+p.y/0.86<6 and p.x+p.y/0.86> -91
 
 func _ready():
 	add_child(flow)

@@ -126,7 +126,6 @@ func _draw():
 			draw_rect(Rect2(foot-Vector2(2,0),Vector2(4,1.5)),Color("9daeb9" if equipment.slots[3]==equipment.STEEL[0] else "53606b"))
 	draw_set_transform(Vector2.ZERO,0,Vector2(mirror,1))
 	ART.layer(self,"body",Vector2(0,bob))
-	ART.layer(self,"Gothic-Nordimer",Vector2(0,bob))
 	if rear:
 		ART.layer(self,"cloak",Vector2(pose.y*0.35,bob))
 	if not rear and equipment and equipment.slots[1] in equipment.BRONZE:

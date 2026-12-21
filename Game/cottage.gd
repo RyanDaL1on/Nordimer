@@ -207,7 +207,16 @@ func exterior():
 	for x in [-123,-39]:
 		rect(x,25,6,9,"383647")
 		rect(x+1,26,4,3,"7b7167")
-	if shop in [1,2]:
+	if shop==5:
+		# Moon sigil and long curtains of bog moss.
+		draw_circle(Vector2(-80,-28),11,Color("14202a"))
+		draw_circle(Vector2(-80,-28),8,Color("94fadb"))
+		draw_circle(Vector2(-77,-31),7,Color("14202a"))
+		for i in 28:
+			var x = i*3
+			rect(-40+x,-14-int(x*0.86),3,5+int(7*(1+sin(i*1.7))),"465935")
+			rect(-40+x,-14-int(x*0.86),1,5+i%7,"8a9855")
+	elif shop in [1,2]:
 		for i in 12:
 			var c := "ffe1ac" if i%2 else ("b44740" if shop==1 else "337b6e")
 			rect(-128+i*8,-10,8,14,c)

@@ -118,6 +118,9 @@ func _draw():
 	pass
 
 var village := []
+const FEN = preload("res://fen.gd")
+var fen := FEN.new()
+var hut := preload("res://cottage.gd").new()
 
 func can_place_projectile(p: Vector2) -> bool:
 	return valid(p)
@@ -129,6 +132,13 @@ func grove():
 
 	gear.loot.clear()
 	add_child(terrain)
+	fen.world = self
+	add_child(fen)
+	hut.position = FEN.DOOR
+	hut.scale = Vector2.ONE*0.76
+	hut.style = 2
+	hut.shop = 5
+	add_child(hut)
 	add_child(projectiles)
 	projectiles.z_index = 3800
 	projectiles.draw.connect(draw_arrows)
@@ -191,6 +201,7 @@ func grove():
 	panel.hide()
 	night.world = self
 	add_child(night)
+	night.lamp(FEN.DOOR+Vector2(-52,5),86).color = Color("8affba")
 	for room in [crypt,vault]:
 		var stone = preload("res://stonework.gd").new()
 		room.add_child(stone)
@@ -204,7 +215,7 @@ func new_site(p):
 	return sites.clear_site(p) or Rect2(-117,-148,234,210).has_point(p-VAULT.GATE)
 
 func clearing(p):
-	return new_site(p) or crypt_site(p)
+	return new_site(p) or crypt_site(p) or fen.clearing(p)
 
 func crypt_site(p):
 	return Rect2(-115,-505,230,226).has_point(p) or Rect2(-30,-300,60,231).has_point(p)
@@ -255,7 +266,7 @@ func vault_guards():
 	return result
 
 func aimed_door(house):
-	var p = hero.aim_point()-house.position
+	var p = (hero.aim_point()-house.position)/house.scale
 	return not inside and absf(p.x)<=14 and p.y+0.86*p.x>=-36 and p.y+0.86*p.x<=3 and (hero.position+FEET).distance_to(house.position)<39
 
 func _process(dt):
@@ -266,7 +277,7 @@ func _process(dt):
 	if home.glow!=near:
 		home.glow = near
 		home.queue_redraw()
-	for house in village+[home]:
+	for house in village+[home,hut]:
 		if house!=home:
 			var highlight: bool = not house.opened and aimed_door(house)
 			if house.glow!=highlight:
@@ -299,13 +310,16 @@ func _input(event):
 			if target!="":
 				panel.start(target)
 		elif not inside:
+			if fen.collect():
+				get_viewport().set_input_as_handled()
+				return
 			var target = sites.target(hero.aim_point())
 			if target=="Bridge":
 				sites.bubble = 2.4
 			elif target=="Ruins":
 				panel.start(target)
 			else:
-				for house in village+[home]:
+				for house in village+[home,hut]:
 					if not house.opened and aimed_door(house):
 						house.opened = true
 						house.glow = false
@@ -373,6 +387,10 @@ func advance(dt: float,direction: Vector2,sprint: bool,roll: bool):
 		if direction.y>0 and absf(feet.x)<12 and feet.y>=73:
 			change_room(false)
 	elif direction.x<0:
+		var delta = (feet-FEN.DOOR)/hut.scale
+		if hut.opened and absf(delta.y)<13 and delta.x+delta.y/0.86<11 and delta.x> -20:
+			change_room(true,FEN.ID)
+			return
 		for i in village.size():
 			var offset: Vector2 = feet-village[i].position
 			if village[i].opened and absf(offset.y)<13 and offset.x+offset.y/0.86<11 and offset.x> -20:
@@ -434,6 +452,10 @@ func load_room(state: Dictionary):
 	hero.dash = 0
 	crypt.visible = room_id==CRYPT.ID
 	vault.visible = room_id==VAULT.ID
+	fen.fade = 0
+	fen.feedback.queue_redraw()
+	fen.visible = not inside
+	hut.visible = not inside
 	sites.visible = not inside
 	second_gate.visible = not inside
 	gate.visible = not inside
@@ -441,7 +463,9 @@ func load_room(state: Dictionary):
 	decor.visible = inside and not crypt.visible and not vault.visible
 	night.visible = not inside
 	night.tint.color = Color.WHITE if inside else night.MOON
-	if inside and room_id>0 and not crypt.visible and not vault.visible:
+	if room_id==FEN.ID:
+		hut.opened = true
+	elif inside and room_id>0 and not crypt.visible and not vault.visible:
 		village[room_id-1].opened = true
 	home.room = room_id
 	terrain.visible = not inside
@@ -478,7 +502,7 @@ func change_room(enter: bool,id := 0,exit_offset := 0):
 		if room_id in [CRYPT.ID,VAULT.ID]:
 			hero.position = (VAULT.GATE if room_id==VAULT.ID else CRYPT.GATE)+Vector2(exit_offset,13)
 		else:
-			hero.position = terrain.buildings[room_id]+Vector2(22,-13)
+			hero.position = (FEN.DOOR if room_id==FEN.ID else terrain.buildings[room_id])+Vector2(22,-13)
 		if room_id!=0:
 			rooms[room_id] = previous
 			previous = rooms[0]
@@ -505,7 +529,7 @@ func sleep_home():
 func snapshot() -> Dictionary:
 	var data := room_state()
 	data.merge({
-		"ruin_chest":ruin_chest.duplicate(),"runes":vault.runes.duplicate(),"lamps":vault.lamps.duplicate(),"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
+		"fen":[fen.stage,fen.found.duplicate(),hut.opened],"ruin_chest":ruin_chest.duplicate(),"runes":vault.runes.duplicate(),"lamps":vault.lamps.duplicate(),"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
 		"health":health,"version":1,"region":5,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
 		"position":hero.position,"aim":hero.aim,"tired":hero.tired,
 		"stamina":stamina,"recovery":recovery,"cooldown":cooldown,
@@ -609,6 +633,14 @@ func resume_game(data: Dictionary):
 			data.position = safe_site_position(data.position)
 		if data.get("region",0)>=5:
 			outside.dogs.append_array(patrols())
+	if data.has("fen"):
+		fen.stage = data.fen[0]
+		fen.found = data.fen[1].duplicate()
+		hut.opened = data.fen[2]
+	else:
+		fen.migrate(other_room if inside else data,generated_pines)
+		if not inside and fen.clearing(data.position) and not valid(data.position):
+			data.position = FEN.DOOR+Vector2(24,-13)
 	if not inside and clearing(data.position) and not valid(data.position):
 		data.position = CRYPT.GATE+Vector2(0,13)
 	hero.position = data.position if valid(data.position) else Vector2.ZERO

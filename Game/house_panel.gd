@@ -147,7 +147,10 @@ func handle_input(event):
 	if not event is InputEventMouseButton or event.button_index!=MOUSE_BUTTON_LEFT:
 		return
 	if event.pressed:
-		if mode=="House book":
+		if mode=="Morwen" and world.fen.BUTTON.has_point(cursor):
+			world.fen.talk()
+			hide()
+		elif mode=="House book":
 			read_book()
 		elif mode=="Bed" and REST.has_point(cursor):
 			hide()
@@ -167,6 +170,9 @@ func _draw():
 	draw_rect(Rect2(0,0,480,270),Color("050913bc"))
 	frame(Rect2(39,16,402,238))
 	draw_rect(Rect2(43,20,394,230),GOLD,false)
+	if mode=="Morwen":
+		world.fen.dialogue(self)
+		return
 	if mode=="House book":
 		draw_book()
 		return

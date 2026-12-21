@@ -78,9 +78,20 @@ Aim the red dot at a furnishing and press E. Mouse buttons only operate the pane
 - The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Point the red dot at the shopkeeper or counter and press E. Each purchase costs one pocketed coin. The [mending bench](Images/Interface/MenderRanks.png) starts at level 1 and takes five seconds per repair at every level. Buy levels 2 and 3 separately. The bronze chest plate requires level 2. All other current equipment is level 1. A previously upgraded bench starts at level 2. The kitchenette upgrade shortens cooking to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
 - The sword and flask shops each have a wandering resident. The northeast house with a crown belongs to the mayor. These residents have no dialogue or trade. Walk south through the floor opening to leave any interior.
 
+### Morwen and the southern fen
+
+Walk south from the cottage and follow the boardwalk to the [crescent-marked hut](Images/World/Fen.png). Aim at the east door, press E and walk left. Inside, aim at [Morwen](Images/Homes/Morwen.png) or her cauldron and press E. Click to accept a quest or claim a reward. Escape leaves the conversation.
+
+1. **[Pale as the moon](Images/Interface/Lilies.png)** gives a Foil. Collect one white moon lily from each of the pools west, east and south of the hut.
+2. **Ashes of the hunt** gives an Axe. Speak to Morwen again after collecting the Foil. Gather ash at the Tar campfires southeast of home, northwest of the crypt and southeast of Candleville.
+
+Put the red dot on each flower or fire and press E. Three dots briefly show progress. Return to Morwen for directions to remaining sites. Each reward needs one free pocket. The optional fen save field tracks the quest stage, collected sites and hut door. Older campaigns get the boardwalk and hut automatically. Custom scenery in the new clearing moves to its edges.
+
+[Watchman, Nordimer and Tar in game](Images/Characters/FenParty.png) use simpler silhouettes and larger color blocks within the existing sprite cells.
+
 ### Weapons and spells
 
-The following are default balance values. Reach is in world pixels. Melee resolves once at 35% of the animation against targets within range and angle. The lab's sword time changes armed attack timing. Punches cost 2 stamina, saber and rapier 5, iron sword 6, Frostbrand 8 and axe 10. Attacks require enough stamina and pause regeneration.
+The following are default balance values. Reach is in world pixels. Melee resolves once at 35% of the animation against targets within range and angle. The lab's sword time changes armed attack timing. Punches cost 2 stamina, saber, rapier and foil 5, iron sword 6, Frostbrand 8 and axe 10. Attacks require enough stamina and pause regeneration.
 
 | Attack | Damage | Reach | Animation or behavior |
 | --- | ---: | ---: | --- |
@@ -89,7 +100,7 @@ The following are default balance values. Reach is in world pixels. Melee resolv
 | Axe | 3 | 34 | Heavy wind-up and chop, blade oriented down |
 | Saber | 2 | 42 | Faster, wider reverse cut |
 | Frostbrand | 2 | 46 | Longer sweep with ice crystals. The crystals are visual. |
-| Rapier | 2 | 52 | Narrow forward thrust |
+| Rapier or Foil | 2 | 52 | Narrow forward thrust |
 | Fireball | 2 | Projectile | Dissipates in sparks at the camera edge |
 | Ice | 1 | Projectile | Freezes a surviving target for two seconds |
 
@@ -212,11 +223,11 @@ The campaign autosaves about every two seconds, on focus loss, on return to the 
 
 ## Test and inspect a build
 
-From the repository root in PowerShell, run the fourteen suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
+From the repository root in PowerShell, run the fifteen suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
 
 ```powershell
 $godot = '.\Tools\Godot_v4.8-stable_win64_console.exe'
-$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test','gothic_test'
+$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test','gothic_test','fen_test'
 $originalAppData = $env:APPDATA
 try {
     $env:APPDATA = Join-Path $PWD 'Tools'
@@ -233,6 +244,7 @@ Look for a pass message from **each** suite. Godot can print a script error or f
 | Script | Main coverage |
 | --- | --- |
 | expansion_test.gd | Aimed input, village and wilderness interactions, archers, traps, puzzle traversal, rewards and saves |
+| fen_test.gd | Fen approach, hut entry, quests, reloads, full pockets and weapon rewards |
 | gothic_test.gd | Full pockets, tome learning and memory, mending tiers and old saves |
 | balance_test.gd | Deer bursts, stamina costs, armor drops, screen limits, bed tiers and older tuning |
 | crypt_test.gd | Inventory names, legacy terrain, both routes, Watchman combat, altar, sleep, death and saves |
@@ -305,5 +317,5 @@ These are directions and known gaps, not a task queue for the next chat. Confirm
 
 - **Survival loop.** More armor types, recipes and a renewable coin supply remain open. Death retains items.
 - **World atmosphere.** Spell lighting and audio remain open. Audio was explicitly deferred.
-- **Settlement and progression.** Two private homes, dialogue, wider trade, quests, village defense, the rulers, dungeons and story sequences remain open.
+- **Settlement and progression.** Two private homes, more dialogue, wider trade, further quests, village defense, the rulers, dungeons and story sequences remain open.
 - **Balance and production.** Playtest patrol placement, combat feedback, resource scarcity and performance on larger maps. No release build is included in Git.
