@@ -5,6 +5,8 @@ func _initialize():
 
 func run():
 	root.transparent_bg = true
+	root.content_scale_size = Vector2i(480,270)
+	root.size = Vector2i(960,540)
 	var hero = preload("res://hero.gd")
 	for row in 8:
 		for frame in 10:
@@ -21,16 +23,16 @@ func run():
 			root.add_child(actor)
 	await process_frame
 	await RenderingServer.frame_post_draw
-	var sheet := root.get_texture().get_image().get_region(Rect2i(0,0,256,256))
+	var sheet := root.get_texture().get_image().get_region(Rect2i(0,0,512,512))
 	sheet.save_png(preload("res://preview_path.gd").path("Walk"))
 	save_poses(256,"Idle")
 	save_poses(288,"Helmet")
 	quit()
 
 func save_poses(x: int, title: String):
-	var idle := root.get_texture().get_image().get_region(Rect2i(x,0,32,256))
-	var poses := Image.create_empty(256,32,false,idle.get_format())
+	var idle := root.get_texture().get_image().get_region(Rect2i(x*2,0,64,512))
+	var poses := Image.create_empty(512,64,false,idle.get_format())
 	for i in 8:
-		poses.blit_rect(idle,Rect2i(0,32*i,32,32),Vector2i(32*i,0))
+		poses.blit_rect(idle,Rect2i(0,64*i,64,64),Vector2i(64*i,0))
 	poses.resize(1024,128,Image.INTERPOLATE_NEAREST)
 	poses.save_png(preload("res://preview_path.gd").path(title))

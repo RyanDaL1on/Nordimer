@@ -26,3 +26,7 @@ func _draw():
 			var color := Color(0.57,0.92,1.0,sin(age*PI)*0.55)
 			draw_line(p.round(),(p-(streak[1]-streak[0])*0.15).round(),color)
 			draw_rect(Rect2(p.round()+Vector2(2,3),Vector2(4,1)),color)
+			if streak[3]<0.25:
+				for j in 3:
+					var ripple = p+Vector2(sin(age*TAU+j)*3,2*j)
+					draw_line(ripple,ripple+Vector2(5-j,0),Color(0.56,0.77,0.86,0.35*sin(PI*age)),0.5)

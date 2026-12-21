@@ -1,10 +1,6 @@
 extends "res://tar.gd"
 
-var art := preload("res://skeleton_art.gd").new()
-
-func _ready():
-	art.position.y = 13
-	add_child(art)
+const ART = preload("res://gothic.gd")
 
 func impact():
 	var offset: Vector2 = world.hero.position-origin
@@ -13,9 +9,19 @@ func impact():
 
 func _draw():
 	var flip = -1 if facing.x>0 else 1
-	art.scale.x = flip
-	art.step = roundi(sin(phase)*3) if stepping else 0
-	art.modulate = Color("ff5948") if flash>0 else Color.WHITE
-	art.direction = facing*Vector2(flip,1)
-	art.swing = smoothstep(0.51,0.85,clock) if attacking and clock<0.95 else -1.0
-	art.queue_redraw()
+	var step = sin(phase)*2 if stepping else 0
+	var bob = absf(step)*0.4 if stepping else sin(breath)*0.4
+	var tint = Color("ff5948") if flash>0 else Color.WHITE
+	draw_rect(Rect2(-10,12,20,3),Color("09091599"))
+	draw_set_transform(Vector2.ZERO,0,Vector2(flip,1))
+	ART.stride(self,"Gothic-Watchman",step,bob,tint)
+	if not attacking:
+		ART.layer(self,"blade",Vector2(0,bob),tint)
+	else:
+		var dir = facing*Vector2(flip,1)
+		var ray = dir.rotated(lerpf(-1.25,1.25,smoothstep(0.5,0.86,clock)))
+		var palm = Vector2(-5,-2)+ray*7
+		draw_line(Vector2(-5,-6),palm,Color("d6bd99"),2)
+		draw_line(palm,palm+ray*23,Color("596374"),3)
+		draw_line(palm,palm+ray*23,Color("e0ebe7"))
+		draw_line(palm-ray.orthogonal()*4,palm+ray.orthogonal()*4,Color("be9357"),2)

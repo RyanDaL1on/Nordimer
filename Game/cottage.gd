@@ -34,6 +34,14 @@ func beam(x,y,h):
 		rect(x-2,j,2,2,"b38456")
 
 func window(x,y):
+	for row in 14:
+		var width = 2+row
+		rect(x-width,y-26+row,width*2,1,"291c2b")
+		if row>2:
+			rect(x-width+2,y-26+row,width*2-4,1,"85523b")
+		if row>5:
+			rect(x-width+5,y-26+row,width*2-10,1,"ffb34f")
+		rect(x-1,y-26+row,2,1,"432837")
 	for r in [24,17]:
 		draw_circle(Vector2(x,y),r,Color("fba74616"))
 	rect(x-13,y-13,26,27,"362332")
@@ -44,6 +52,10 @@ func window(x,y):
 			rect(x+i,y+j,8,9,"ffb151")
 			rect(x+i+1,y+j+3,6,6,"ffdb82")
 			rect(x+i+2,y+j+6,4,3,"fff2ad")
+	for side in [-1,1]:
+		for j in range(-8,10,6):
+			draw_line(Vector2(x+side*9,y+j),Vector2(x+side,y+j+6),Color("743a2c"),0.65)
+			draw_line(Vector2(x+side,y+j),Vector2(x+side*9,y+j+6),Color("743a2c"),0.65)
 	rect(x-15,y+12,30,4,"372331")
 	rect(x-15,y+11,30,2,"ba7d4d")
 
@@ -142,6 +154,13 @@ func exterior():
 	for j in 39:
 		var w := j+5
 		rect(-80-w,-51+j,2*w,2,"794634" if j%6 else "452931")
+	for side in [-1,1]:
+		for j in 40:
+			var x = -80+side*(j+3)
+			rect(x,-53+j,side*3,6,"241c29")
+			rect(x,-52+j,side*2,2,"be855c")
+			if j%7==0:
+				rect(x,-46+j,2,3,"563238")
 	rect(-125,-13,90,5,"442836")
 	draw_circle(Vector2(-80,-28),7,Color("38242c"))
 	draw_circle(Vector2(-80,-28),5,Color("ffcd72"))
@@ -158,6 +177,11 @@ func exterior():
 				var x := k*8+1+(j%2)*3
 				var c := Color(colors[0 if side==1 else 1]).lightened(rng.randf_range(-0.09,0.1))
 				rect(x,j*6,7,5,c)
+				rect(x+1,j*6+1,3,0.5,c.lightened(0.12))
+				rect(x+5,j*6+2,1,2,c.darkened(0.25))
+				if (j*9+k+style)%11==0:
+					rect(x,j*6+4,4,1,"535942")
+					rect(x+1,j*6+3,2,1,"758152")
 				rect(x,j*6+4,7,1,colors[2] if side==1 else colors[0])
 		rect(0,41,84,3,"2d2335")
 		rect(0,0,3,44,"c18a58")
@@ -173,6 +197,16 @@ func exterior():
 	rect(-60,-74,19,2,"ad7564")
 	rect(-61,-118,21,5,"422d38")
 	rect(-61,-118,21,2,"bd9284")
+	for x in [-118,-42]:
+		for j in 21:
+			var u = x+roundi(sin(j*0.6)*2)
+			rect(u,-9+j,1,2,"27332c")
+			if j%2==0:
+				rect(u+1-j%4,-9+j,3,2,"465737")
+				rect(u+1-j%4,-9+j,2,1,"75804b")
+	for x in [-123,-39]:
+		rect(x,25,6,9,"383647")
+		rect(x+1,26,4,3,"7b7167")
 	if shop in [1,2]:
 		for i in 12:
 			var c := "ffe1ac" if i%2 else ("b44740" if shop==1 else "337b6e")

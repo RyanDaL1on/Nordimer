@@ -156,6 +156,8 @@ func grove():
 		house.shop = [3,1,2,0,0,4][i]
 		village.append(house)
 		add_child(house)
+	gear.loot["Fireball scroll|trail"] = Vector2(104,14)
+	gear.loot["Ice scroll|trail"] = Vector2(250,32)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 748
 	for row in 50:
@@ -189,6 +191,10 @@ func grove():
 	panel.hide()
 	night.world = self
 	add_child(night)
+	for room in [crypt,vault]:
+		var stone = preload("res://stonework.gd").new()
+		room.add_child(stone)
+		stone.setup(self,room)
 	for camp in sites.CAMPS:
 		night.lamp(camp,84)
 	initial_trees = trees.size()
@@ -503,7 +509,7 @@ func snapshot() -> Dictionary:
 		"health":health,"version":1,"region":5,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
 		"position":hero.position,"aim":hero.aim,"tired":hero.tired,
 		"stamina":stamina,"recovery":recovery,"cooldown":cooldown,
-		"slots":gear.slots.duplicate(),"memory":gear.memory.duplicate(),
+		"tome":gear.tome.duplicate(),"gate_revision":2,"slots":gear.slots.duplicate(),"memory":gear.memory.duplicate(),
 		"serial":lab.serial,"tuning":tuning.duplicate()
 	})
 	return data
@@ -539,6 +545,9 @@ func resume_game(data: Dictionary):
 	ruin_chest = data.get("ruin_chest",ruin_chest)
 	vault.runes = data.get("runes",vault.runes)
 	vault.lamps = data.get("lamps",vault.lamps)
+	if data.get("gate_revision",1)<2:
+		vault.runes = vault.TARGET.duplicate() if vault.runes==[1,3,2] else [1,1,1]
+		vault.lamps = [true,true,true,true,true,true] if not vault.lamps.has(false) else vault.START.duplicate()
 	bed_level = data.get("bed_level",0)
 	if room_id==CRYPT.ID:
 		add_crypt_coins(data)
@@ -623,6 +632,18 @@ func resume_game(data: Dictionary):
 	lab.serial = data.serial
 	gear.slots = data.slots
 	gear.memory = data.memory
+	if not data.has("tome"):
+		var drops = other_room.loot if inside else data.loot
+		for kind in gear.SCROLLS:
+			var spell = gear.SCROLLS[kind]
+			if not gear.memory.has(spell) and not gear.slots.has(kind) and not chest.has(kind):
+				drops[kind+"|trail"] = Vector2(104,14) if spell=="Fireball" else Vector2(250,32)
+	gear.tome = data.get("tome",{})
+	for spell in gear.memory:
+		if spell!="":
+			gear.tome[spell] = 1
+	for items in [gear.slots,chest,ruin_chest]:
+		gear.migrate_scrolls(items)
 	gear.sync_helmet()
 	load_room(data)
 	hero.position = travel(hero.position,Vector2.ZERO)

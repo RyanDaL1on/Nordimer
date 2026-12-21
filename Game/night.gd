@@ -10,6 +10,7 @@ var t := 0.0
 
 func lamp(p,radius):
 	var light := PointLight2D.new()
+	light.range_z_max = 4096
 	light.texture = glow
 	light.texture_scale = radius/64.0
 	light.color = Color("ffb464")

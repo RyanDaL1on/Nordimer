@@ -205,15 +205,11 @@ func _draw():
 	var tint := Color("ff4531") if red else Color.WHITE
 	draw_rect(Rect2(-10,12,20,3),Color("101323aa"))
 	draw_set_transform(Vector2.ZERO,0,Vector2(flip,1))
-	var wag := sin(breath*1.5)*2
-	draw_polyline(PackedVector2Array([Vector2(5,3),Vector2(12,8+bob),Vector2(17,6+wag),Vector2(16,3+wag)]),Color("261c29"),2)
-	pixels(self,FOOT,Vector2(-7+step,7+mini(0,-step)),red)
-	pixels(self,FOOT,Vector2(1-step,7+mini(0,step)),red)
-	var hip := Vector2(1,5)+offset*0.4
-	draw_line(Vector2(-4+step,9),hip,Color("30212e"),4)
-	draw_line(Vector2(4-step,9),hip,Color("30212e"),4)
-	pixels(self,BODY,Vector2(-6,-5)+(offset*0.55).round(),red)
-	pixels(self,HEAD,Vector2(-12,-15)+offset,red)
+	var art = preload("res://gothic.gd")
+	art.stride(self,"hound",step*0.75,bob*0.5,tint)
+	if not carries_bow() and not attacking:
+		art.layer(self,"spear",Vector2(0,bob*0.5),tint)
+		return
 	draw_set_transform(Vector2.ZERO)
 	var palm := Vector2(-flip*5,3+bob)+lean+facing*(thrust*8-pull*3)
 	var elbow := Vector2(-flip*9,2)+lean*0.5

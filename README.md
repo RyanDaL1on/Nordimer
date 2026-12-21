@@ -15,7 +15,7 @@ Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design
 3. Choose **Flat World** for experiments that can be discarded. Choose **Continue** to resume the campaign, or **New Game** to create one. Replacing a save requires confirmation with No selected by default.
 4. Use the mouse or arrow keys and Enter in the menu. Escape closes the active overlay or returns to the menu. Running [meadow.tscn](Game/meadow.tscn) directly bypasses the menu.
 
-**First five minutes.** In Flat World, walk left to the sword, right to the scroll and north to the helmet. Put the red dot on each item and press E when it glows. Open I, move the sword to a hand, equip the helmet and try that hand's mouse button. Press Q and drag a Tar onto the grass. Close Q, aim, press F and type Fireball. Press R to reset the experiment.
+**First five minutes.** In Flat World, walk left to the sword, right to the scroll and north to the helmet. Put the red dot on each item and press E when it glows. Open I, move the sword to a hand, equip the helmet and try that hand's mouse button. Use E at the tome south of spawn, learn Fireball and select a memory slot. Press Q and drag a Tar onto the grass. Close Q, aim, press F and type Fireball. Press R to reset the experiment.
 
 In the campaign, approach the door on the right side of the cottage. Aim the red dot at the door and press E when it glows, then walk left through the opening. Pick up the bread near the bed. Walk south through the gap to leave. Follow the dirt trail east and then north to reach Candleville. The lab can supply test equipment here too. **Campaign lab edits are saved.**
 
@@ -32,7 +32,7 @@ Nordimer inherits his late father's property in Tillia. Three Rulers of the Nigh
 - **Keep the screen quiet.** Highlight the aimed interaction with a subtle glow, aim with the red dot, fatigue through breathing, wounds on the sprite and armor damage on the armor. Avoid enemy health bars, repeated instructions, pickup banners and success or failure messages.
 - **Show attacks through movement.** Use a moving weapon, brief blade trails, impact flashes and spear smoke. Keep the actual hit cone and collision shapes invisible. Empty hands animate from the shoulder.
 - **Separate aim from travel.** The head and torso select eight 45-degree sectors around the mouse. Feet follow WASD independently. Exact aim drives the dot and attacks. Keep sleeves attached, boots under the hips and grips tied to animated hands. Draw far-side props before the actor so blades do not cross his back.
-- **Maintain the pixel scale.** The project renders at 480 x 270, defaults to a 1440 x 810 window and uses integer viewport scaling, nearest filtering and the compatibility renderer. Check art at normal zoom and in motion. The walk sheet uses 32 x 32 cells.
+- **Maintain the pixel scale.** Use a 480 x 270 logical canvas with integer scaling, nearest filtering and the compatibility renderer. The default window is 1440 x 810. The 64 x 64 sprite cells occupy 32 world units. Check the [face](Images/Characters/Idle.png), [helmet](Images/Characters/Helmet.png) and [walk cycle](Images/Characters/Walk.png) at normal zoom and enlarged.
 - **Make the terrain readable.** Keep the forest dense around a clear route. Use trampled dirt, joined crossroads, brown muddy banks, moving water and silhouettes that separate the player from scenery. Block trunks at foot level, allow passage behind the crown and fade obstructions. Keep Nordimer visible along the front and east walls of buildings.
 - **Keep experiments separate.** Shared systems belong in both modes when appropriate. Flat World is disposable and grants infinite health. Story mode has consequences. Preserve older saves and keep unrelated player changes intact.
 
@@ -63,19 +63,19 @@ A fresh iron helmet absorbs two hits. It dents after one and fractures after two
 ![Injured Nordimer with a fractured helmet](Images/Characters/Injured.png)
 
 
-The inventory has helmet, chest, legs, boots, two hands, three pockets and three spell-memory slots. The iron helmet, [bronze faceplate](Images/Characters/Armor.png) and steel-toed boots absorb two hits each in that order. Worn and broken pieces keep their condition through storage, drops and saves. Drag any damaged piece to the mending bench to repair it. Leg armor is still pending. Ruby, key, elixir and fang are collectible test items without active effects. Raw deer meat can be cooked at home.
+The inventory has helmet, chest, legs, boots, two hands, three pockets and three spell-memory slots. The iron helmet, [bronze faceplate](Images/Characters/Armor.png) and steel-toed boots absorb two hits each in that order. Worn and broken pieces keep their condition through storage, drops and saves. Hover over gear to check its tier. Only armor wears down. Leg armor is still pending. Ruby, key, elixir and fang are collectible test items without active effects. Raw deer meat can be cooked at home.
 
 ### Home and Candleville
 
 ![Furnished cottage](Images/Homes/Home.png)
 ![Furniture store](Images/Homes/Furnisher.png)
 
-Aim the red dot at a furnishing and press E. Mouse buttons only operate the panel once it opens. Escape closes the panel. The book on the right gives a short guide.
+Aim the red dot at a furnishing and press E. Mouse buttons only operate the panel once it opens. Escape closes the panel. The book on the right opens the [spell tome](Images/Interface/Tome.png).
 
 - Drag damaged armor from the bottom row onto the mending bench, or raw deer meat onto the kitchenette. The five-second bar completes automatically and returns the result to the same slot. Closing early or reloading leaves the original item intact. Hover over pocketed roast venison and press E to heal one wound.
 - Drag items between the ten chest slots and your gear or pockets. Transfers are immediate. Three starter coins are in the chest, including when loading a pre-furniture save.
 - Choose Sleep at the bed to heal and refill stamina. This replaces all outdoor creatures, including lab additions, with eight spear Tar, three archers and six deer. Loot, equipment and scenery remain. Death and sleep both restore both dungeon garrisons. Death leaves outdoor spawns alone.
-- The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Point the red dot at the shopkeeper or counter and press E. Each purchase costs one pocketed coin. The bench and kitchenette upgrades shorten their timers to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
+- The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Point the red dot at the shopkeeper or counter and press E. Each purchase costs one pocketed coin. The [mending bench](Images/Interface/MenderRanks.png) starts at level 1 and takes five seconds per repair at every level. Buy levels 2 and 3 separately. The bronze chest plate requires level 2. All other current equipment is level 1. A previously upgraded bench starts at level 2. The kitchenette upgrade shortens cooking to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
 - The sword and flask shops each have a wandering resident. The northeast house with a crown belongs to the mayor. These residents have no dialogue or trade. Walk south through the floor opening to leave any interior.
 
 ### Weapons and spells
@@ -93,7 +93,7 @@ The following are default balance values. Reach is in world pixels. Melee resolv
 | Fireball | 2 | Projectile | Dissipates in sparks at the camera edge |
 | Ice | 1 | Projectile | Freezes a surviving target for two seconds |
 
-Picking up a scroll puts it in a pocket and memorizes its spell. Spell input is case-insensitive. Press F again after a failed cast. The smoke lasts 1.45 seconds without locking movement.
+Collect Fireball and Ice along the trail east of home. A [notice](Images/Interface/Discovery.png) confirms discovery even with full pockets. Scrolls go straight to the tome at level 0. At home open the book, click Learn to reach level 1 for free, then choose one of three memory slots. Only learned, slotted spells can be cast. Return to the book to change slots. Duplicate scrolls grant no extra levels. Older saves keep memorized spells and transfer stored scrolls to the tome. Spell input is case-insensitive. Press F again after a failed cast.
 
 ### Skull crypt
 
@@ -114,9 +114,9 @@ Six Watchmen guard the crypt. Each has four health and winds up before a sword s
 
 Head east from the cottage, then slightly north to the copper skull at (775, −150). Walk up through the mouth. The first passage leads west. The second bends east. Twelve defenders include Watchmen, spear Tar and bow Tar. Red slots warn of rising spikes. Wait for them to retract or dodge through.
 
-Use E with the red dot on each puzzle stone. [Match the marks](Images/Dungeons/Vault.png) at the first gate and light the linked stones at the second. Each solved gate stays open through saves, sleep and death. Take the [bronze chest plate](Images/Dungeons/VaultAltar.png) from the altar and leave by the northeast stairs. Sleep and death restore enemies without duplicating loot.
+Use E with the red dot on each puzzle stone. At the [first gate](Images/Dungeons/Runes.png), match the gold marks. Each turn advances the next rune twice, wrapping around. At the [second gate](Images/Dungeons/Lamps.png), light all six stones. Each press flips nearby lights too. Previously solved gates stay open and unfinished legacy puzzles restart. Each solved gate stays open through saves, sleep and death. Take the [bronze chest plate](Images/Dungeons/VaultAltar.png) from the altar and leave by the northeast stairs. Sleep and death restore enemies without duplicating loot.
 
-- Three [Tar camps](Images/World/Camp.png) lie southeast of the cottage, northwest of the first crypt and southeast of Candleville. A spearman and an archer patrol each fire. Archers need a clear shot within 202 pixels and must be at least 22 screen pixels inside the viewport to fire.
+- Three [Tar camps](Images/World/Watchfire.png) lie southeast of the cottage, northwest of the first crypt and southeast of Candleville. A spearman and an archer patrol each fire. Archers need a clear shot within 202 pixels and must be at least 22 screen pixels inside the viewport to fire.
 - Continue east past the vault to the [ruined castle](Images/World/Ruins.png) at (1260, −73). Its east-side [chest](Images/Interface/Cache.png) has steel-toed boots, two coins and a bone. Drag items to take or return them. The bone is a collectible.
 - Follow the eastern river north to the [broken bridge](Images/World/Bridge.png) near y = −616. Inspect the near end with E. Repairs are not available yet.
 
@@ -187,6 +187,7 @@ The **Nordimer folder is the repository root**. The **Game folder is the Godot p
 | [cottage.gd](Game/cottage.gd), [pine.gd](Game/pine.gd) | Projected buildings, doors, room and bed. Pine also draws other scenery, culls distant props and handles fading. |
 | [hero.gd](Game/hero.gd), [sheet.gd](Game/sheet.gd) | Pixel rows, stride poses, arm anchors, injury, helmet variants and sprite-sheet generation. |
 | [gear.gd](Game/gear.gd), [inventory.gd](Game/inventory.gd) | Pickup IDs, slot compatibility, transfers, consumables, helmet wear, hand-specific attacks, spells, effects and inventory input. |
+| [gothic.gd](Game/gothic.gd), [stonework.gd](Game/stonework.gd) | Layered character sprites and torchlit [dungeon](Images/Dungeons/Undercroft.png) stonework |
 | [tar.gd](Game/tar.gd), [deer.gd](Game/deer.gd) | Tar patrol, line checks, detours, spear timing and animation. Deer extends Tar with fleeing, different art and a meat drop. The shared dogs array includes both species. |
 | [lab.gd](Game/lab.gd) | Panel, tuning defaults, camera mode, placement, item shelves and drag operations. |
 
@@ -211,11 +212,11 @@ The campaign autosaves about every two seconds, on focus loss, on return to the 
 
 ## Test and inspect a build
 
-From the repository root in PowerShell, run the thirteen suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
+From the repository root in PowerShell, run the fourteen suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
 
 ```powershell
 $godot = '.\Tools\Godot_v4.8-stable_win64_console.exe'
-$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test'
+$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test','gothic_test'
 $originalAppData = $env:APPDATA
 try {
     $env:APPDATA = Join-Path $PWD 'Tools'
@@ -232,6 +233,7 @@ Look for a pass message from **each** suite. Godot can print a script error or f
 | Script | Main coverage |
 | --- | --- |
 | expansion_test.gd | Aimed input, village and wilderness interactions, archers, traps, puzzle traversal, rewards and saves |
+| gothic_test.gd | Full pockets, tome learning and memory, mending tiers and old saves |
 | balance_test.gd | Deer bursts, stamina costs, armor drops, screen limits, bed tiers and older tuning |
 | crypt_test.gd | Inventory names, legacy terrain, both routes, Watchman combat, altar, sleep, death and saves |
 | house_test.gd | Older save defaults, stations, storage, sleep, purchases and village room reloads |

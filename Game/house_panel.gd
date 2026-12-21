@@ -4,6 +4,7 @@ const GOODS = ["Mending bench","Kitchenette","Chest"]
 const WORK = Rect2(213,73,54,48)
 const REST = Rect2(173,142,134,28)
 var world
+var spell := ""
 var storage := []
 var mode := ""
 var source := -1
@@ -12,11 +13,14 @@ var duration := 5.0
 
 func start(kind):
 	reset()
+	gear.notice_time = 0
 	mode = kind
-	storage = world.ruin_chest if kind=="Ruins" else world.chest
+	spell = ""
+	if kind!="House book":
+		storage = world.ruin_chest if kind=="Ruins" else world.chest
 	source = -1
 	elapsed = 0
-	duration = 3.0 if mode in world.upgrades else 5.0
+	duration = 3.0 if mode=="Kitchenette" and mode in world.upgrades else 5.0
 	show()
 	queue_redraw()
 
@@ -45,7 +49,7 @@ func drop(a,b):
 		put(a,item(b))
 		put(b,old)
 		gear.sync_helmet()
-	elif b==-2 and ((mode==GOODS[0] and gear.repaired(item(a))!=item(a)) or (mode==GOODS[1] and item(a)==gear.MEAT)):
+	elif b==-2 and ((mode==GOODS[0] and gear.repaired(item(a))!=item(a) and gear.tier(item(a))<=bench_level()) or (mode==GOODS[1] and item(a)==gear.MEAT)):
 		source = a
 
 func tick(dt):
@@ -62,6 +66,9 @@ func tick(dt):
 func offer(i):
 	return Rect2(102,54+i*38,276,32)
 
+func bench_level():
+	return 1+world.upgrades.count(GOODS[0])
+
 func buy(i):
 	var coin = gear.slots.find("Coin",6)
 	if coin<0:
@@ -71,12 +78,60 @@ func buy(i):
 			gear.slots[coin] = ""
 			world.bed_level += 1
 		return
-	if GOODS[i] in world.upgrades:
+	if (i==0 and bench_level()>=3) or (i!=0 and GOODS[i] in world.upgrades):
 		return
 	gear.slots[coin] = ""
 	world.upgrades.append(GOODS[i])
 	if i==2:
 		storage.append_array(["","","","",""])
+
+func page_row(i,right=false):
+	return Rect2(252 if right else 83,95+i*34,145,28)
+
+func read_book():
+	for i in gear.tome.size():
+		if page_row(i).has_point(cursor):
+			spell = gear.tome.keys()[i]
+			if gear.tome[spell]==0:
+				gear.tome[spell] = 1
+			return
+	for i in 3:
+		if page_row(i,true).has_point(cursor):
+			if spell!="":
+				var old = gear.memory.find(spell)
+				if old>=0:
+					gear.memory[old] = gear.memory[i]
+			gear.memory[i] = spell
+			spell = ""
+
+func draw_book():
+	label("SPELL TOME",240,42,15,GOLD)
+	for side in [0,1]:
+		var page = Rect2(70+170*side,57,169,164)
+		draw_rect(page,Color("a08057"))
+		draw_rect(page.grow(-3),Color("e0c495"))
+		draw_rect(page.grow(-7),Color("83603e"),false)
+		for y in range(67,211,4):
+			draw_line(Vector2(page.position.x+10,y),Vector2(page.end.x-10,y),Color("8b4f2511"))
+		for x in [page.position.x+12,page.end.x-12]:
+			for y in [70,208]:
+				draw_circle(Vector2(x,y),2,Color("733421"))
+		label(["SPELLS","MEMORY"][side],page.get_center().x,83,12,INK)
+	if gear.tome.is_empty():
+		label("Find a scroll",155,125,11,INK)
+	for i in gear.tome.size():
+		var name = gear.tome.keys()[i]
+		var r = page_row(i)
+		box(r,GOLD if spell==name or r.has_point(cursor) else INK)
+		gear.icon(self,name+" scroll",r.position+Vector2(13,15))
+		label(name,r.position.x+56,r.position.y+18,11)
+		label("Learn" if gear.tome[name]==0 else "Lv. 1",r.position.x+116,r.position.y+18,10,GOLD)
+	for i in 3:
+		var r = page_row(i,true)
+		box(r,GOLD if r.has_point(cursor) else INK)
+		label(str(i+1),r.position.x+14,r.position.y+18,11,GOLD)
+		label(gear.memory[i] if gear.memory[i] else "Empty",r.position.x+78,r.position.y+18,11)
+	label("Choose a slot for "+spell if spell else "Select a spell to learn or equip. Click a filled slot to clear it.",240,237,10)
 
 func handle_input(event):
 	if event is InputEventKey and event.pressed and (event.keycode==KEY_ESCAPE or event.physical_keycode==KEY_ESCAPE):
@@ -92,7 +147,9 @@ func handle_input(event):
 	if not event is InputEventMouseButton or event.button_index!=MOUSE_BUTTON_LEFT:
 		return
 	if event.pressed:
-		if mode=="Bed" and REST.has_point(cursor):
+		if mode=="House book":
+			read_book()
+		elif mode=="Bed" and REST.has_point(cursor):
 			hide()
 			world.sleep_home()
 		elif mode=="Furnisher":
@@ -108,9 +165,12 @@ func handle_input(event):
 
 func _draw():
 	draw_rect(Rect2(0,0,480,270),Color("050913bc"))
-	draw_rect(Rect2(39,16,402,238),Color("201d2b"))
+	frame(Rect2(39,16,402,238))
 	draw_rect(Rect2(43,20,394,230),GOLD,false)
-	label(mode.to_upper(),240,42,15,GOLD)
+	if mode=="House book":
+		draw_book()
+		return
+	label(mode.to_upper()+("   Lv. "+str(bench_level()) if mode==GOODS[0] else ""),240,42,15,GOLD)
 	if mode=="Bed":
 		label("Sleep restores health and stamina.",240,93,12)
 		label("All guards and deer return.",240,113)
@@ -118,20 +178,13 @@ func _draw():
 		box(REST,GOLD)
 		label("Sleep",240,160,12)
 		return
-	if mode=="House book":
-		for side in [0,1]:
-			draw_rect(Rect2(69+side*172,61,169,163),Color("f1d7a2"))
-		var lines = ["After the hunt","Drag raw venison to the","kitchenette. Hover over","the roast and press E.","","Mend a damaged helmet","before setting out again.","Candleville","Follow the torchlit trail.","Look for the table sign","on the first western house.","","Bring coins in your pockets","for household upgrades."]
-		for i in lines.size():
-			label(lines[i],154+int(i/7)*172,85+(i%7)*19,11,Color("543329"))
-		return
 	if mode=="Furnisher":
 		for i in 4:
 			var r = offer(i)
 			box(r,GOLD if r.has_point(cursor) else Color("866144"))
 			label(("Bed "+str(world.bed_level)+"/3") if i==3 else GOODS[i],161,r.position.y+21)
-			label(["3 s repairs","3 s cooking","15 slots","+15 stamina"][i],269,r.position.y+21)
-			var owned = world.bed_level==3 if i==3 else GOODS[i] in world.upgrades
+			label(["Lv. "+str(mini(3,bench_level()+1)),"3 s cooking","15 slots","+15 stamina"][i],269,r.position.y+21)
+			var owned = world.bed_level==3 if i==3 else (bench_level()>=3 if i==0 else GOODS[i] in world.upgrades)
 			label("Owned" if owned else "1 coin",346,r.position.y+21,10,GOLD)
 		label("Pocket coins   "+str(gear.slots.count("Coin")),240,221,12)
 		return
@@ -155,4 +208,4 @@ func _draw():
 	if selected>=0:
 		gear.icon(self,item(selected),cursor)
 	elif hover>=0:
-		label(item(hover),240,177,10,GOLD)
+		label(item(hover)+("   Lv. "+str(gear.tier(item(hover))) if mode==GOODS[0] and item(hover)!="" else ""),240,177,10,GOLD)

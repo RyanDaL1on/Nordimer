@@ -1,5 +1,7 @@
 extends Node2D
 
+const EXTRA = [Vector2(-245,-210),Vector2(245,-210),Vector2(-18,-547),Vector2(-72,-26),Vector2(72,-26)]
+const STONE = preload("res://stonework.gd")
 const GATE = Vector2(0,-342)
 const ID = 7
 const STAIRS = Rect2(48,-768,56,16)
@@ -67,6 +69,7 @@ func _draw():
 				rect(a+1,b,part[1]-3,1,"505970")
 				for k in 4:
 					rect(a+rng.randi_range(1,part[1]-4),b+rng.randi_range(2,13),2,1,"2c3348")
+		STONE.age(self,Vector2(x+6,y+8),rng)
 		if rng.randf()<0.25:
 			var a = x+rng.randi_range(3,17)
 			for j in 5:
@@ -87,6 +90,7 @@ func _draw():
 					rect(px,py,15,7,["505975","424960","373b54","292e47"][row])
 					rect(px+1,py,13,1,"72819a")
 			rect(x,y-35,32,4,"24283a")
+			STONE.age(self,Vector2(x+4,y-30),rng,true)
 			rect(x,y,32,9,"10122566")
 			if posmod(tile.x,4)==0:
 				rect(x+4,y-31,24,2,"b18b56")

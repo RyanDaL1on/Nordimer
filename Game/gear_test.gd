@@ -42,7 +42,13 @@ func run():
 	assert(gear.slots[6]==gear.SWORD)
 	field.hero.position = gear.loot[gear.SCROLL]+Vector2(21,0)
 	press(KEY_E)
-	assert(gear.slots[7]==gear.SCROLL and gear.memory[0]=="Fireball")
+	assert(gear.slots[7]=="" and gear.tome.Fireball==0 and gear.memory[0]=="")
+	field.practice_book.start("House book")
+	for r in [field.practice_book.page_row(0),field.practice_book.page_row(0,true)]:
+		field.practice_book.cursor = r.get_center()
+		field.practice_book.read_book()
+	field.practice_book.hide()
+	assert(gear.memory[0]=="Fireball")
 	press(KEY_I)
 	assert(gear.opened)
 	click_slot(6,true)
@@ -54,7 +60,7 @@ func run():
 	click_slot(5,false)
 	assert(gear.slots[5]==gear.SWORD)
 	assert(not gear.transfer(5,0))
-	assert(not gear.transfer(7,4))
+	assert(gear.slots[7]=="")
 	for i in 4:
 		gear.slots[8] = gear.EQUIPMENT[i]
 		assert(gear.transfer(8,i))
@@ -114,7 +120,9 @@ func run():
 	gear.slots[6] = ""
 	gear.loot["Ice scroll"] = field.hero.aim_point()
 	gear.pickup()
-	assert(gear.memory.has("Ice"))
+	assert(gear.tome.Ice==0)
+	gear.memory[1] = "Ice"
+	gear.tome.Ice = 1
 	press(KEY_F)
 	for letter in "ICE":
 		press(letter.unicode_at(0))

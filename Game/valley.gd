@@ -121,7 +121,19 @@ func _draw():
 	rng.seed = 803
 	rect(-5000,-4000,10000,8000,"0e1729")
 	var grass := Image.create(512,512,false,Image.FORMAT_RGB8)
-	grass.fill(Color("215650"))
+	grass.fill(Color("234c49"))
+	var patina := RandomNumberGenerator.new()
+	patina.seed = 481
+	for i in 2100:
+		var p = Vector2i(patina.randi_range(0,510),patina.randi_range(0,510))
+		var c = Color(["203f40","294e45","1e4344","2b5349"][i%4])
+		for j in 5:
+			grass.fill_rect(Rect2i(p+Vector2i(patina.randi_range(-6,6),j*2),Vector2i(patina.randi_range(7,29),2)),c)
+		if i%10==0:
+			for j in 5:
+				var q = p+Vector2i(patina.randi_range(-9,9),patina.randi_range(-6,6))
+				grass.fill_rect(Rect2i(q,Vector2i(4,2)),Color("142f36"))
+				grass.fill_rect(Rect2i(q,Vector2i(2,1)),Color("99613e" if j%2 else "66754b"))
 	for i in 1350:
 		var x := rng.randi_range(0,505)
 		var y := rng.randi_range(4,510)

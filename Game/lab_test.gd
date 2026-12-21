@@ -61,7 +61,7 @@ func run():
 		field.hero.position = p-Vector2(21,0)
 		field.hero.aim = Vector2.RIGHT
 		field.gear.pickup()
-		assert(field.gear.slots[6+i]==lab.catalog[i])
+		assert(field.gear.tome.has("Fireball") if i==1 else field.gear.slots[6+int(i==2)]==lab.catalog[i])
 	assert(field.gear.loot.size()==3)
 	toggle()
 	assert(not lab.visible)

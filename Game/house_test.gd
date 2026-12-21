@@ -116,7 +116,6 @@ func run():
 			assert(panel.mode=="Furnisher")
 			for i in 3:
 				mouse(panel.offer(i).get_center(),true)
-				mouse(panel.offer(i).get_center(),true)
 			assert(field.chest.size()==15 and g.slots.count("Coin")==0)
 			panel.hide()
 		else:

@@ -41,7 +41,7 @@ func run():
 	g.memory[1] = "Ice"
 	g.slots[0] = g.DENTED
 	g.slots[6] = "Coin"
-	for pair in [[Vector2(240,61),g.DENTED],[Vector2(403,88),"Coin"],[Vector2(77,135),"Ice"],[Vector2(77,96),""]]:
+	for pair in [[Vector2(240,61),g.DENTED+"   Lv. 1"],[Vector2(403,88),"Coin"],[Vector2(77,135),"Ice"],[Vector2(77,96),""]]:
 		cursor.position = pair[0]
 		g.hud.pointer(cursor)
 		assert(g.hud.hover_name()==pair[1])

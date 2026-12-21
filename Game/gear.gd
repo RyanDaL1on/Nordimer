@@ -42,6 +42,27 @@ const BRONZE = ["Bronze chest plate","Dented bronze plate","Broken bronze plate"
 const STEEL = ["Steel-toed boots","Dented steel boots","Broken steel boots"]
 const ARMOR = {0:[HELMET,DENTED,BROKEN],1:BRONZE,3:STEEL}
 const EQUIPMENT = [HELMET,BRONZE[0],"Leggings",STEEL[0]]
+const SCROLLS = {SCROLL:"Fireball","Ice scroll":"Ice"}
+var tome := {}
+var notice := ""
+var notice_time := 0.0
+
+func tier(item):
+	return 2 if item in BRONZE else 1
+
+func record_scroll(item):
+	var spell = SCROLLS[item]
+	if not tome.has(spell):
+		tome[spell] = 0
+		notice = spell
+		notice_time = 3.0
+
+func migrate_scrolls(items):
+	for i in items.size():
+		if SCROLLS.has(items[i]):
+			record_scroll(items[i])
+			items[i] = ""
+
 var memory := ["","",""]
 var opened := false
 var casting := false
@@ -164,15 +185,17 @@ func pickup():
 	closest()
 	if near == "":
 		return
+	var found = near.get_slice("|",0)
+	if SCROLLS.has(found):
+		record_scroll(found)
+		loot.erase(near)
+		closest()
+		return
 	var pocket := slots.find("",6)
 	if pocket < 0:
 		return
 	slots[pocket] = near.get_slice("|",0)
 	loot.erase(near)
-	if slots[pocket] == SCROLL:
-		memory[0] = "Fireball"
-	if slots[pocket]=="Ice scroll":
-		memory[1] = "Ice"
 	closest()
 
 func drop_item(index):
@@ -259,7 +282,7 @@ func handle(event):
 				typed = typed.left(-1)
 			elif key >= KEY_A and key <= KEY_Z:
 				typed += String.chr(key).to_lower()
-				if memory.has(typed.capitalize()):
+				if memory.has(typed.capitalize()) and tome.get(typed.capitalize(),0)>0:
 					shots.append([hero.position+hero.aim*14,hero.aim,typed])
 					casting = false
 				elif not memory.any(func(word): return word.to_lower().begins_with(typed)):
@@ -282,7 +305,7 @@ func handle(event):
 			if key == KEY_E:
 				pickup()
 			if key == KEY_F:
-				if memory.has("Fireball") or memory.has("Ice"):
+				if memory.any(func(spell): return tome.get(spell,0)>0):
 					typed = ""
 					casting = true
 					hero.moving = false
@@ -291,6 +314,7 @@ func handle(event):
 	return opened or casting
 
 func _process(dt):
+	notice_time = maxf(0,notice_time-dt)
 	if not opened:
 		smoke = maxf(0,smoke-dt)
 		if swing>0 and not resolved and swing-dt<=duration*0.65:
@@ -364,6 +388,11 @@ func icon(canvas,item,p,angle=0.0,outline=false,held=false):
 			rows[4] = "#d##..#d##.."
 	elif item=="Bone":
 		rows = [".......##..","......#ww#.","......#ww##",".....#wwww#","....#ww###.","...#ww#....",".##ww#.....","#www#......","#www#......",".###......."]
+	if item==SWORD and not outline:
+		canvas.draw_set_transform(p.round()+Vector2(0,6).rotated(angle),angle+0.29)
+		preload("res://gothic.gd").layer(canvas,"blade",Vector2(7,0))
+		canvas.draw_set_transform(Vector2.ZERO)
+		return
 	canvas.draw_set_transform(p.round(),angle)
 	for y in rows.size():
 		for x in rows[y].length():
@@ -457,5 +486,6 @@ func draw_held(canvas,face,behind):
 					var ray := Vector2.UP.rotated(angle-i*0.055*(-1 if weapon=="Saber" else 1))
 					var tint := Color("8adfff") if weapon=="Frostbrand" else Color("fff3db")
 					canvas.draw_line(grip+ray*13,grip+ray*16,Color(tint,(0.8-i*0.06)*(1-smoothstep(0.6,0.95,progress))),2.5 if weapon=="Axe" else 1.5)
-		icon(canvas,slots[slot],grip-Vector2(0.5,7.5).rotated(angle),angle,false,true)
-		canvas.draw_rect(Rect2(grip.round()-Vector2.ONE,Vector2(2,2)),Color("ffbd89"))
+		var handle = 6.0 if slots[slot]==SWORD else 7.5
+		icon(canvas,slots[slot],grip-Vector2(0.5,handle).rotated(angle),angle,false,true)
+		canvas.draw_rect(Rect2(grip.round()-Vector2.ONE,Vector2(2,2)),Color("855b42"))

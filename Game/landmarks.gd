@@ -74,6 +74,8 @@ func _draw():
 		rect(x,y,5,30 if x<24 else 14,"b27949")
 		rect(x+1,y+2,2,2,"392431")
 		rect(x+1,y+7,1,9,"805031")
+		rect(x+4,y+6,1,6,"d09862")
+		rect(x+2,y+14,2,1,"4d2f2a")
 	for x in [-44,13]:
 		for y in [-16,16]:
 			rect(x,y-14,6,18,"412332")
@@ -99,6 +101,12 @@ func _draw():
 					rect(x,a,16,8,"1d2132")
 					rect(x+1,a,14,6,"545568" if (h+k)%2 else "676878")
 					rect(x+1,a,14,1,"9e9e9b")
+					var chip = posmod(x+j+7*h,9)
+					rect(x+3+chip,a+2,3,1,"434554")
+					rect(x+5+chip,a+3,1,2,"363a48")
+					if chip<3:
+						rect(x+2,a+5,5,2,"485334")
+						rect(x+3,a+6,2,4,"53633f")
 					if h==layers-1:
 						rect(x,a-1,9,3,"687544")
 	for x in [-60,52]:

@@ -46,7 +46,7 @@ func run():
 	assert(game.field==null)
 	click(Vector2(240,130))
 	var field = game.field
-	assert(field.get_script()==game.CAMPAIGN and field.gear.loot.is_empty())
+	assert(field.get_script()==game.CAMPAIGN and field.gear.loot.has_all(["Fireball scroll|trail","Ice scroll|trail"]))
 	assert(FileAccess.file_exists(path))
 	field.hero.position = Vector2(32,59)
 	field.gear.slots[0] = field.gear.HELMET
@@ -65,7 +65,7 @@ func run():
 	click(Vector2(240,165))
 	field = game.field
 	assert(field.hero.position==Vector2(32,59) and field.hero.helmet)
-	assert(field.gear.memory[0]=="Fireball" and field.gear.loot.size()==1)
+	assert(field.gear.memory[0]=="Fireball" and field.gear.loot.size()==3)
 	assert(field.trees.size()==field.initial_trees+1 and field.dogs[-1].hp==2 and field.dogs[-1].patrol.is_empty())
 	assert(field.tuning["Walk speed"]==110 and field.lab.serial==1)
 	var key := InputEventKey.new()
@@ -90,7 +90,7 @@ func run():
 	assert(game.field==null and FileAccess.get_sha256(path)==before)
 	click(Vector2(240,130))
 	click(Vector2(176,195))
-	assert(game.field.hero.position==Vector2.ZERO and game.read_save().loot.is_empty())
+	assert(game.field.hero.position==Vector2.ZERO and game.read_save().loot.size()==2)
 	assert(FileAccess.get_sha256(path+".bak")==before)
 	game.free()
 	for suffix in ["",".bak"]:

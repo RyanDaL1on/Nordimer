@@ -55,7 +55,7 @@ func box(rect,border):
 	draw_rect(rect,border,false,1)
 
 func figure():
-	var grey := Color("656975")
+	var grey := Color("444351")
 	draw_arc(Vector2(240,136),91,0,TAU,96,Color("494852"))
 	draw_rect(Rect2(156,52,168,168),Color("393b48"),false)
 	for side in [-1,1]:
@@ -67,20 +67,38 @@ func figure():
 
 func hover_name() -> String:
 	if hover>=0:
-		return gear.slots[hover]
+		var item = gear.slots[hover]
+		if item in gear.WEAPONS or item in gear.BRONZE or item in gear.STEEL or item in gear.ARMOR[0]:
+			return item+"   Lv. "+str(gear.tier(item))
+		return item
 	for i in 3:
 		if Rect2(28,81+i*39,98,29).has_point(cursor):
 			return gear.memory[i]
 	return ""
 
+func frame(r):
+	draw_rect(r,Color("15141e"))
+	draw_rect(r,Color("6d543c"),false)
+	draw_rect(r.grow(-4),Color("4b3840"),false)
+	for p in [r.position,r.end,Vector2(r.position.x,r.end.y),Vector2(r.end.x,r.position.y)]:
+		var dir = (r.get_center()-p).sign()
+		for i in 4:
+			draw_line(p+Vector2(dir.x*i*3,0),p+Vector2(0,dir.y*(9-i*3)),Color("bc9357"),1)
+		draw_circle(p+dir*5,2,Color("842e33"))
+
 func _draw():
 	if not gear.opened:
+		if gear.notice_time>0:
+			frame(Rect2(296,7,177,39))
+			gear.icon(self,gear.notice+" scroll",Vector2(313,27))
+			label(gear.notice,393,23,11,GOLD)
+			label("Added to your tome",393,36,10)
 		if gear.casting:
 			box(Rect2(192,234,96,22),GOLD)
 			label(gear.typed+"|",240,249,12)
 		return
 	draw_rect(Rect2(0,0,480,270),Color("050912dc"))
-	draw_rect(Rect2(12,8,456,254),Color("191d2a"))
+	frame(Rect2(12,8,456,254))
 	draw_rect(Rect2(15,11,450,248),Color("89734f"),false)
 	label("INVENTORY",240,32,16,GOLD)
 	label("Right-click   Drop     /     E   Eat",240,246,10,GOLD)

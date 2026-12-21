@@ -126,6 +126,10 @@ func run():
 	walk(Vector2(0,-409))
 	f.hero.aim = Vector2.UP
 	await snap("Vault",Vector2(0,-435))
+	walk(Vector2(-70,-409))
+	for i in 3:
+		key(KEY_E)
+	walk(Vector2(0,-409))
 	key(KEY_E)
 	key(KEY_E)
 	walk(Vector2(70,-409))
@@ -133,9 +137,9 @@ func run():
 	assert(v.open(0))
 	for p in [Vector2(0,-409),Vector2(0,-690),Vector2(297,-690),Vector2(297,-930),Vector2(-70,-930),Vector2(-70,-972)]:
 		walk(p)
-	key(KEY_E)
-	walk(Vector2(70,-972))
-	key(KEY_E)
+	for i in [0,1,3,4,5]:
+		walk(v.switch_pos(3+i)+Vector2(0,21))
+		key(KEY_E)
 	assert(v.open(1))
 	walk(Vector2(0,-972))
 	walk(Vector2(0,-1229))
@@ -163,6 +167,11 @@ func run():
 	assert(not f.inside)
 	f.change_room(true)
 	f.panel.start("Mending bench")
+	f.panel.drop(1,-2)
+	f.panel.tick(5)
+	assert(f.gear.slots[1]==f.gear.BRONZE[2])
+	f.gear.slots[6] = "Coin"
+	f.panel.buy(0)
 	f.panel.drop(1,-2)
 	f.panel.tick(5)
 	assert(f.gear.slots[1]==f.gear.BRONZE[0])

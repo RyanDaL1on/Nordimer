@@ -176,6 +176,7 @@ func resident(id):
 	var step = roundi(sin(t*10)*2) if walking else 0
 	draw_set_transform(Vector2(x,y))
 	block(-9,-2,19,4,"21162788")
+	draw_set_transform(Vector2(x,y),0,Vector2(0.88,1.12))
 	for side in [-1,1]:
 		block(side*4-2,-6,5,7+step*side,"312331")
 	var coat = ["","46887d","b94d40","486da0","788354","966096","623d78"][id]
@@ -218,6 +219,11 @@ func resident(id):
 		block(side*6-2,arm,5,5,"291f2a")
 		block(side*6-1,arm,3,2,coat)
 		block(side*6-1,arm+2,3,2,"edaa79")
+	for side in [-1,1]:
+		block(side*4,-15+lift,1,7,"352435")
+		block(side*3,-12+lift,1,4,"bf8b56")
+		block(side*2-1,-21+lift,3,0.5,"4f322d")
+		block(side*2,-20+lift,0.5,0.5,"efc282")
 	if id==6:
 		block(-5,-29+lift,11,5,"392543")
 		block(-7,-25+lift,15,2,"ffcc69")
@@ -257,6 +263,9 @@ func _draw():
 		block(75,45,21,10,"34202b")
 		block(76,46,19,6,"b57343")
 		block(77,47,17,1,"e8a761")
+		for i in range(0,60,3):
+			block(i-28,7,1,2,"d4915d")
+			block(i-28,50,1,2,"d4915d")
 		for key in HOME:
 			if key!="Bed":
 				furniture(key,HOME[key])

@@ -84,6 +84,20 @@ func landscape():
 		var x := rng.randi_range(0,480)
 		var glint := absf(x-378)<rng.randf_range(4,28)
 		draw_rect(Rect2(x,y,rng.randi_range(2,14),1),Color("72a4aa") if glint else Color("234659"))
+	# Abbey spires framed against the lake.
+	for x in [62,103,341,369,407,429]:
+		var peak = 78+posmod(x*13,63)
+		draw_rect(Rect2(x-8,peak+27,17,85),Color("101728"))
+		for j in 30:
+			var w = 1+int(j*j/95)
+			draw_rect(Rect2(x-w,peak+j,w*2+1,1),Color("0b1021"))
+			draw_rect(Rect2(x-w,peak+j,1,1),Color("637284"))
+		draw_rect(Rect2(x,peak-7,1,10),Color("0b1021"))
+		draw_rect(Rect2(x-2,peak-5,5,1),Color("0b1021"))
+		for y in range(peak+35,183,16):
+			for a in [-4,0,4]:
+				draw_rect(Rect2(x+a,y,2,7),Color("d69856" if (y+a)%3==0 else "364258"))
+				draw_rect(Rect2(x+a,y-1,1,2),Color("927149"))
 	for k in 2:
 		var ink := Color(["112335","090f21"][k])
 		for side in [-1,1]:
@@ -125,7 +139,7 @@ func _draw():
 		var rect: Rect2 = list[i]
 		var active := selected==i
 		var disabled := not confirming and i==1 and not available
-		draw_rect(rect,Color("26384b") if active else Color("0c1426"))
+		draw_rect(rect,Color("49212a") if active else Color("10121c"))
 		draw_rect(rect,GOLD if active else Color("47566a"),false)
 		label(names[i],int(rect.get_center().x),int(rect.position.y)+20,14,Color("788398") if disabled else (GOLD if active else LIGHT))
 		if active:

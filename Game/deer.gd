@@ -82,6 +82,15 @@ static func head(canvas,p,sgn):
 	canvas.draw_rect(Rect2(-2,-4,6,1),Color("d78b4e"))
 	canvas.draw_rect(Rect2(-1,0,2,2),Color("efb676"))
 	canvas.draw_rect(Rect2(1,-1,2,2),Color("181420"))
+	canvas.draw_rect(Rect2(1,-1,0.65,0.65),Color("ffe8be"))
+	for side in [-1,1]:
+		var antler = Vector2(side*2,-4)
+		for j in 4:
+			var next = antler+Vector2(-1,-2)
+			canvas.draw_line(antler,next,Color("c9ab88"),0.75)
+			if j%2:
+				canvas.draw_line(antler,antler+Vector2(1,-2),Color("ead2a4"),0.65)
+			antler = next
 	canvas.draw_set_transform(Vector2.ZERO)
 
 func _draw():
@@ -103,6 +112,9 @@ func _draw():
 	draw_rect(Rect2(-6,-7-bob,6,1),Color("e39a5c"))
 	draw_rect(Rect2(-9,-2-bob,4,6),Color("8a442a"))
 	draw_rect(Rect2(-6,1-bob,12,2),Color("f2c48d"))
+	for j in 24:
+		var p = Vector2(-8+(j*13)%16,-5+(j*3)%7-bob)
+		draw_line(p,p+Vector2(-1,0.5),Color("efb468" if j%2==0 else "874124"),0.5)
 	for x in [-7,-4,0,4]:
 		draw_rect(Rect2(x,-4+x%2-bob,2,1),Color("ffd68d"))
 	draw_line(Vector2(6,-bob),Vector2(10,-9-bob),Color("a95c33"),6)

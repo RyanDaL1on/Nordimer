@@ -40,6 +40,9 @@ func _draw():
 				block(x-w+1,j-h,w,1,"8898a2" if j<3 else "51617a")
 				block(x,j-h,w-1,1,"364558")
 			block(x-4,-h,6,2,"8ca267")
+			for j in range(2,h,3):
+				block(x-3+j%4,j-h,2,1,"323b50")
+				block(x+2,j-h,3,1,"526072")
 		return
 	if kind in ["Log","Stump"]:
 		var w := 39 if kind=="Log" else 14
@@ -66,6 +69,11 @@ func _draw():
 				draw_circle(p-Vector2(1,3),7,Color("265842"))
 				block(p.x-5,p.y-9,7,3,"44805b")
 				block(p.x-3,p.y-10,3,2,"8ca65c")
+				for k in 6:
+					var u = p.x+rng.randi_range(-7,6)
+					var v = p.y+rng.randi_range(-8,3)
+					block(u,v,3,2,"173a35")
+					block(u-1,v-1,2,1,"649453" if k%2 else "3f7351")
 		return
 	for s in [-1,1]:
 		for i in 6:

@@ -57,6 +57,14 @@ func _draw():
 			if c=="." and (i<6 or i>16):
 				continue
 			draw_rect(Rect2(i*4-46,j*4-80,4,4),Color(palette[c]))
+	for side in [-1,1]:
+		for j in 28:
+			var x = side*(42+j%6*3)
+			var y = -46+j
+			draw_rect(Rect2(x,y,3,1),Color("232c4080"))
+		for j in 6:
+			draw_rect(Rect2(side*(27+j%2),-71+j*2,2,3),Color("524555"))
+			draw_rect(Rect2(side*(31+j),-34+j,2,3),Color("4c5038"))
 	for i in 4:
 		draw_rect(Rect2(-14-i*3,i*4,28+i*6,3),Color("727e96"))
 	for side in [-1,1]:

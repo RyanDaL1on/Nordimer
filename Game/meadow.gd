@@ -19,6 +19,7 @@ var cooldown := 0.0
 var dodge := Vector2.ZERO
 var requested := false
 var cursor_active := false
+var practice_book
 var gear := preload("res://gear.gd").new()
 
 var lab := preload("res://lab.gd").new()
@@ -78,6 +79,11 @@ func plant(p,kind="Pine"):
 	add_child(tree)
 
 func grove():
+	practice_book = preload("res://house_panel.gd").new()
+	practice_book.world = self
+	practice_book.gear = gear
+	lab.get_parent().add_child(practice_book)
+	practice_book.hide()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 523
 	for row in 5:
@@ -160,6 +166,15 @@ func _process(_dt):
 	sort_actors()
 
 func _input(event):
+	if practice_book:
+		if practice_book.visible:
+			practice_book.handle_input(event)
+			get_viewport().set_input_as_handled()
+			return
+		if not gear.opened and not gear.casting and not lab.visible and event is InputEventKey and event.pressed and event.physical_keycode==KEY_E and hero.aim_point().distance_to(Vector2(0,45))<13:
+			practice_book.start("House book")
+			get_viewport().set_input_as_handled()
+			return
 	if lab.handle(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -185,7 +200,7 @@ func _physics_process(dt):
 		var pan := Vector2(axis(KEY_D,KEY_A),axis(KEY_S,KEY_W)).normalized()
 		camera.position = (camera.position+pan*dt*190/camera.zoom.x).clamp(-bounds,bounds)
 		return
-	if gear.opened:
+	if gear.opened or (practice_book and practice_book.visible):
 		return
 	tick_dogs(dt)
 	if health<=0:
@@ -281,3 +296,8 @@ func _draw():
 		for radius in [14,8,4]:
 			draw_circle(p,radius,Color("bdff9410"))
 		draw_rect(Rect2(p,Vector2(2,2)),Color("e9ffac"))
+	draw_rect(Rect2(-12,38,24,16),Color("492731"))
+	for x in [-10,1]:
+		draw_rect(Rect2(x,38,9,13),Color("dabb86"))
+		for y in [41,44,47]:
+			draw_rect(Rect2(x+1,y,6,1),Color("744533"))
