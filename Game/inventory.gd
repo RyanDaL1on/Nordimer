@@ -16,12 +16,15 @@ func reset():
 	hover = -1
 	held = false
 
-func pointer(event):
-	cursor = event.position
+func point_at(p):
+	cursor = p
 	hover = -1
 	for i in POINTS.size():
 		if Rect2(POINTS[i]-Vector2(17,17),Vector2(34,34)).has_point(cursor):
 			hover = i
+
+func pointer(event):
+	point_at(event.position)
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			if event.pressed:
@@ -62,6 +65,14 @@ func figure():
 		draw_colored_polygon(half,grey)
 	draw_circle(Vector2(240,65),15,grey)
 
+func hover_name() -> String:
+	if hover>=0:
+		return gear.slots[hover]
+	for i in 3:
+		if Rect2(28,81+i*39,98,29).has_point(cursor):
+			return gear.memory[i]
+	return ""
+
 func _draw():
 	if not gear.opened:
 		if gear.casting:
@@ -101,3 +112,10 @@ func _draw():
 			label(NAMES[i] if i<6 else str(i-5),p.x,p.y+3,9,Color("b6b6c3"))
 	if selected>=0 and held:
 		gear.icon(self,gear.slots[selected],cursor)
+	elif hover_name()!="":
+		var title = hover_name()
+		var w = ceili(ThemeDB.fallback_font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,11).x)+16
+		var x = clampi(roundi(cursor.x)+10,4,476-w)
+		var y = clampi(roundi(cursor.y)-26,4,244)
+		box(Rect2(x,y,w,20),GOLD)
+		label(title,x+w/2,y+14,11)

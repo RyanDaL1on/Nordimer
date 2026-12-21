@@ -2,7 +2,7 @@
 
 **Playable Windows prototype | Godot 4.8 Standard | GDScript | 18 December 2026**
 
-Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design goals. The current build lets you explore the homestead and Candleville, fight patrolling Tar, hunt deer, test equipment and spells, and save a campaign. The story, economy, dungeons and endgame are still in design.
+Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design goals. The current build lets you explore the homestead and Candleville, fight patrolling Tar, hunt deer, test equipment and spells, and save a campaign. Explore the skull crypt north of home to claim Frostbrand. The story, wider economy and endgame are still in design.
 
 [Quick handoff for another chat](HANDOFF.md) | [Playable branch](https://github.com/RyanDaL1on/Nordimer/tree/nordimer-prototype) | [Master document](https://docs.google.com/document/d/1NXr9b1nVzY0Jk_psBLPXyt1VmnCaoPXWalsMmv-pTkQ/edit) | [Earlier playtest notes](Playtest.md)
 
@@ -42,7 +42,7 @@ Nordimer inherits his late father's property in Tillia. Three Rulers of the Nigh
 | Space | Dodge along movement, or toward aim when stationary. |
 | Left / right mouse | Use the matching inventory hand. An empty hand punches. The two hands share attack recovery. |
 | E | Pick up eligible nearby loot or open a door or use nearby furniture or the furnisher. Opening and walking through are separate actions. |
-| I | Open or close inventory. Drag items or select an item and then a compatible slot. Right-click a pocketed bread slice or roast to eat it. |
+| I | Open or close inventory. Hover over gear, pockets or spell memory to read the name. Drag items or select an item and then a compatible slot. Right-click a pocketed bread slice or roast to eat it. |
 | F | Begin a memorized spell. Type the name without pressing Enter. Backspace edits, Escape cancels. A wrong prefix fizzles and releases movement immediately. |
 | Q | Toggle the live lab. Attached movement continues while it is open. |
 | R | Reset Flat World, including its lab changes. |
@@ -91,9 +91,22 @@ The following are default balance values. Reach is in world pixels. Melee resolv
 
 Picking up a scroll puts it in a pocket and memorizes its spell. Spell input is case-insensitive. Press F again after a failed cast. The smoke lasts 1.45 seconds without locking movement.
 
+### Skull crypt
+
+![The skull gate](SkullGate.png)
+
+From the starting position outside the cottage, walk north through the pines and into the skull’s open mouth. The entrance hall forks west and east. Both paths cross a guard chamber and lead to a pillared hall. Take the north passage to the altar. With a free pocket, press E beside the sword to claim Frostbrand. Return to the south stairs to leave.
+
+![Watchman in the entrance hall](CryptHall.png)
+![Frostbrand on its altar](FrostAltar.png)
+
+Six Watchmen guard the crypt. Each has four health and winds up before a sword sweep. The shield is visual. Defeated guards stay down until you sleep at home. Sleep never replaces a claimed sword. Death returns you to the cottage. The campaign saves your location inside the crypt.
+
+[Approved Watchman A and alternate sprites](Skeletons.png) · [Inventory hover example](InventoryNames.png)
+
 ### Region and wildlife
 
-- The starting valley has a cottage clearing, over a thousand pines, oaks, logs, stumps, crags and smaller stones. Mountains bound the north and west. A river flows south along the east and bends west across the bottom. Some stretches hide the far bank.
+- Fallen logs and stone clusters break up the forest away from the trail. The starting valley has a cottage clearing, over a thousand pines, oaks, logs, stumps, crags and smaller stones. Mountains bound the north and west. A river flows south along the east and bends west across the bottom. Some stretches hide the far bank.
 - A roughly 2,051-pixel trail connects the house to Candleville. Torches mark the road through moonlit trees and drifting fog. The three shops and mayor’s house have interiors. Two private homes remain closed.
 - Five Tar spear guards patrol randomized routes in designated outlying areas. Nearby players draw pursuit. Guards use local eight-way pathfinding around obstacles and return toward patrol after losing interest. Tar has four health. A spear can hit during its forward thrust.
 - Six deer wander and flee. Each has two health and drops one raw deer meat on death. Defeated creatures stay gone until sleep. Flat World starts without creatures.
@@ -149,6 +162,8 @@ The **Nordimer folder is the repository root**. The **Game folder is the Godot p
 | [meadow.tscn](Game/meadow.tscn), [meadow.gd](Game/meadow.gd) | Flat World and shared systems. Owns hero, gear, camera, lab, stamina, combatants, damage, spatial index, movement and draw order. |
 | [campaign.gd](Game/campaign.gd) | Extends meadow.gd. Builds the region, places patrols and wildlife, checks doors and collision, switches rooms, respawns Nordimer and serializes state. |
 | [furnishings.gd](Game/furnishings.gd), [house_panel.gd](Game/house_panel.gd) | Indoor props, NPC animation, interaction distances, storage, timers and purchases. |
+| [crypt.gd](Game/crypt.gd), [skull_gate.gd](Game/skull_gate.gd) | Room 7 floor, pillars, altar, soldier posts and mountain entrance. |
+| [watchman.gd](Game/watchman.gd), [skeleton_art.gd](Game/skeleton_art.gd) | Watchman combat and sprite. Run skeleton_preview.gd with rendering enabled to regenerate the comparison sheet. |
 | [night.gd](Game/night.gd) | Campaign lighting, torch shadows, window spill and drifting fog. |
 | [valley.gd](Game/valley.gd), [current.gd](Game/current.gd) | Region geometry, river banks, road curves, terrain textures, mountains and moving water streaks. |
 | [cottage.gd](Game/cottage.gd), [pine.gd](Game/pine.gd) | Projected buildings, doors, room and bed. Pine also draws other scenery, culls distant props and handles fading. |
@@ -174,15 +189,15 @@ The campaign autosaves about every two seconds, on focus loss, on return to the 
 - **Restore progress** by closing the game, copying the current save somewhere safe, then copying the desired backup into the same folder as `campaign.save`. Preserve the backup itself.
 - **Restore code** using Git history. Changing commits does not rewind player data. Test historical builds with separate save data to prevent an older build from overwriting progress.
 - **Current schema** uses save version 1 and campaign region revision 5. main.gd checks the outer format. campaign.gd handles older region data in resume_game. Review both before changing keys.
-- **Persistent data** includes the active room, door state, position, aim, health, stamina, equipment and wear, pockets, spell memory, lab tuning, loot IDs, scenery, surviving creatures, patrol routes and waypoints. Indoor and outdoor contents are stored separately. Optional room_id, rooms, chest and upgrades fields preserve village visits and furniture progress. Temporary attacks, projectile flight, pursuit timers and detached camera state reset.
+- **Persistent data** includes the active room, door state, position, aim, health, stamina, equipment and wear, pockets, spell memory, lab tuning, loot IDs, scenery, surviving creatures, patrol routes and waypoints. Indoor and outdoor contents are stored separately. The optional crypt_valley flag records the one-time forest update. Optional room_id, rooms, chest and upgrades fields preserve village visits and furniture progress. Temporary attacks, projectile flight, pursuit timers and detached camera state reset.
 
 ## Test and inspect a build
 
-From the repository root in PowerShell, run the ten suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
+From the repository root in PowerShell, run the eleven suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
 
 ```powershell
 $godot = '.\Tools\Godot_v4.8-stable_win64_console.exe'
-$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test'
+$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test'
 $originalAppData = $env:APPDATA
 try {
     $env:APPDATA = Join-Path $PWD 'Tools'
@@ -198,6 +213,7 @@ Look for a pass message from **each** suite. Godot can print a script error or f
 
 | Script | Main coverage |
 | --- | --- |
+| crypt_test.gd | Inventory names, legacy terrain, both routes, Watchman combat, altar, sleep, death and saves |
 | house_test.gd | Older save defaults, stations, storage, sleep, purchases and village room reloads |
 | test.gd | Movement and all 64 aim/travel combinations |
 | gear_test.gd | Pickup, slot rules, helmet, casting, weapon behavior and axe orientation |
@@ -220,7 +236,7 @@ Walk.png contains eight stride frames per row, starting east and proceeding cloc
 
 ## GitHub and project history
 
-**Remote** [RyanDaL1on/Nordimer](https://github.com/RyanDaL1on/Nordimer) named `origin`. **Working branch** [nordimer-prototype](https://github.com/RyanDaL1on/Nordimer/tree/nordimer-prototype), tracking `origin/nordimer-prototype`. Open that branch directly on GitHub. The work in this guide is based on gameplay commit [7991625](https://github.com/RyanDaL1on/Nordimer/commit/7991625).
+**Remote** [RyanDaL1on/Nordimer](https://github.com/RyanDaL1on/Nordimer) named `origin`. **Working branch** [nordimer-prototype](https://github.com/RyanDaL1on/Nordimer/tree/nordimer-prototype), tracking `origin/nordimer-prototype`. Open that branch directly on GitHub. The original survival milestone was [7991625](https://github.com/RyanDaL1on/Nordimer/commit/7991625).
 
 Before editing, inspect the checkout and any existing work.
 

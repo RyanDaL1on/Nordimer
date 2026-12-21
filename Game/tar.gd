@@ -121,6 +121,12 @@ func detour(target:Vector2):
 
 var frozen := 0.0
 
+func impact():
+	var tip := origin+facing*REACH
+	var closest := Geometry2D.get_closest_point_to_segment(world.hero.position,origin,tip)
+	if closest.distance_to(world.hero.position)<=WIDTH and clear_line(origin,world.hero.position):
+		world.spear_hit(facing)
+
 func tick(dt):
 	if frozen>0 and hp>0:
 		frozen = maxf(0,frozen-dt)
@@ -138,10 +144,7 @@ func tick(dt):
 	clock += dt
 	if attacking:
 		if previous<IMPACT and clock>=IMPACT:
-			var tip := origin+facing*REACH
-			var closest := Geometry2D.get_closest_point_to_segment(world.hero.position,origin,tip)
-			if closest.distance_to(world.hero.position)<=WIDTH and clear_line(origin,world.hero.position):
-				world.spear_hit(facing)
+			impact()
 		if clock>=1.08:
 			clock = -0.55
 			attacking = false

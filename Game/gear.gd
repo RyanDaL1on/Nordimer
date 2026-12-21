@@ -87,6 +87,8 @@ func strike():
 	for dog in get_parent().dogs:
 		var offset: Vector2 = dog.position-hero.position
 		if offset.length()<=reach and (offset.is_zero_approx() or absf(heading.angle_to(offset))<=spread):
+			if dog.get_script()==preload("res://watchman.gd") and not dog.clear_line(hero.position,dog.position):
+				continue
 			dog.hit(damage)
 
 func sweep_phase(progress:float) -> float:
@@ -216,6 +218,8 @@ func handle(event):
 		if key == KEY_I or (opened and key == KEY_ESCAPE):
 			opened = not opened
 			hud.reset()
+			if opened:
+				hud.point_at(get_viewport().get_mouse_position())
 			return true
 		if not opened:
 			if key == KEY_E:
@@ -302,6 +306,8 @@ func _draw():
 		var item: String = id.get_slice("|",0)
 		var p: Vector2 = loot[id]
 		var angle := 0.72 if item in WEAPONS else -0.2
+		if id=="Frostbrand|altar":
+			angle = PI/2
 		draw_rect(Rect2(p+Vector2(-8,7),Vector2(16,3)),Color("10132988"))
 		p.y += round(sin(hero.time*3))
 		if near == id:

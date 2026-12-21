@@ -1,0 +1,51 @@
+extends Node2D
+
+func _draw():
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 654
+	for peak in [Vector2(-54,80),Vector2(49,94),Vector2(1,131)]:
+		for j in range(0,int(peak.y),2):
+			var x = int(peak.x)
+			var y = j-peak.y
+			var w = int(j*0.65)+rng.randi_range(1,5)
+			var ridge = int(j*0.13+sin(j*0.15)*3)
+			draw_rect(Rect2(x-w,y,2*w,3),Color("14192c"))
+			draw_rect(Rect2(x-w+2,y,w+ridge,2),Color("414e64"))
+			draw_rect(Rect2(x-w+2,y,w*0.43,2),Color("8d9cab" if j<25 else "627289"))
+			draw_rect(Rect2(x+ridge,y,w*0.4,2),Color("28354a"))
+	var rows = [
+		".......#########.......",
+		".....##bbbbbbbaa##.....",
+		"....#bbwwwwbbabaad#....",
+		"...#bwwwbbbbabbbaad#...",
+		"..#bwwbbbbbbbaaabaad#..",
+		"..#bwbbbbbbbbbaaaaad#..",
+		"..#baaabbbbbbbbaaaad#..",
+		"..#b####aabbbaa####d#..",
+		"..#b#...##aba##...#d#..",
+		"..#b#.e..#aba#..e.#d#..",
+		"..#ba#...#aba#...#ad#..",
+		"...#ba###ab#ba###ad#...",
+		"...#bbbbaa###aaaabd#...",
+		"....##abbbaaaaabd##....",
+		".....#b#b#b#b#b#d#.....",
+		".....#b#d#.#.#d#d#.....",
+		".....#a#.......#a#.....",
+		".....#a#.......#a#.....",
+		".....#d#.......#d#.....",
+		".....#d#.......#d#....."]
+	var palette = {"#":"1c2031","w":"f6e8c8","b":"d8d2bb","a":"a4a59d","d":"61647a",".":"080a16","e":"7dfbff"}
+	for j in rows.size():
+		for i in rows[j].length():
+			var c = rows[j][i]
+			if c=="." and (i<6 or i>16):
+				continue
+			draw_rect(Rect2(i*4-46,j*4-80,4,4),Color(palette[c]))
+	for i in 4:
+		draw_rect(Rect2(-14-i*3,i*4,28+i*6,3),Color("727e96"))
+	for side in [-1,1]:
+		for j in 13:
+			var x = side*rng.randi_range(30,87)
+			var y = rng.randi_range(-6,6)
+			draw_rect(Rect2(x-7,y-6,14,7),Color("253248"))
+			draw_rect(Rect2(x-5,y-8,10,4),Color("647589"))
