@@ -36,9 +36,11 @@ func run():
 	g.slots[7] = "Coin"
 	g.slots[8] = "Coin"
 	for scroll in g.SCROLLS:
-		f.hero.position = g.loot[scroll+"|trail"]+Vector2(0,21)
-		f.hero.aim = Vector2.UP
-		g.pickup()
+		var id = 7 if scroll=="Ice scroll" else 8
+		f.change_room(true,id)
+		f.hero.position = f.relics.SPOTS[id][f.relics.selected[id]]
+		assert(f.relics.interact(f))
+		f.change_room(false)
 		assert(g.tome[g.SCROLLS[scroll]]==0 and g.memory==["","",""])
 	assert(g.slots.count("Coin")==3)
 	await snap("Interface/Discovery")

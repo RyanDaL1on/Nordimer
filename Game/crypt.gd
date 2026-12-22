@@ -12,7 +12,8 @@ const ROOMS = [
 	Rect2i(-8,-2,16,2),Rect2i(-8,-12,2,11),Rect2i(6,-12,2,11),
 	Rect2i(-10,-9,6,5),Rect2i(4,-9,6,5),
 	Rect2i(-8,-13,16,2),Rect2i(-5,-16,10,6),
-	Rect2i(-1,-20,2,5),Rect2i(-4,-24,8,6)]
+	Rect2i(-1,-20,2,5),Rect2i(-4,-24,8,6),
+	Rect2i(-15,-8,5,2),Rect2i(-20,-11,6,6)]
 var floor_tiles := {}
 var pillars := []
 var rng := RandomNumberGenerator.new()
@@ -101,7 +102,7 @@ func _draw():
 				rect(x+15,y-24,2,14,"ebc077")
 				rect(x+11,y-21,10,2,"ebc077")
 				rect(x+13,y-16,6,2,"ebc077")
-			if posmod(tile.x,4)==1 and tile!=Vector2i(1,-24):
+			if tile.x>=-10 and posmod(tile.x,4)==1 and tile!=Vector2i(1,-24):
 				for i in range(6,0,-1):
 					draw_circle(Vector2(x+14,y-9),i*9,Color("ff9b4010"))
 				rect(x+11,y-13,6,10,"251c30")

@@ -111,7 +111,7 @@ func run():
 	f.hero.position = f.VAULT.GATE+Vector2(0,25)
 	await snap("VaultGate",f.VAULT.GATE-Vector2(0,40))
 	f.advance(0.55,Vector2.UP,false,false)
-	assert(f.room_id==8 and f.dogs.size()==12)
+	assert(f.room_id==8 and f.dogs.size()==14)
 	for dog in f.dogs:
 		assert(f.valid(dog.position))
 	var v = f.vault
