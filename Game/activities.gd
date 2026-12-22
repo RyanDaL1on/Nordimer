@@ -107,8 +107,6 @@ func prompt():
 		var p = world.hero.position+world.FEET
 		if herb(p)>=0:
 			return "E   Harvest"
-		if water(p):
-			return "B   Cast line" if rod else "A reed rod hangs in Morwen’s hut"
 	return ""
 
 func use():

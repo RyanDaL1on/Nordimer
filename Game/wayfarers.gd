@@ -56,7 +56,15 @@ func blocked(p):
 			return true
 	return false
 
+var pulse := 0.0
+
 func tick(dt):
+	var frame = int(pulse*6)
+	pulse += dt
+	if frame!=int(pulse*6):
+		for i in [0,6,11]:
+			if models[i].visible:
+				models[i].queue_redraw()
 	if timer>0:
 		timer = maxf(0,timer-dt)
 		if timer==0:
@@ -162,13 +170,7 @@ func paint(m,i):
 			for k in range(16):
 				box(m,-int(k/2),-20+k,k+1,1,"15161a")
 			if i!=11 or lit:
-				box(m,-5,-19,10,15,"784538" if not b else "416563")
-				box(m,-4,-26,8,8,dark)
-				box(m,-3,-24,6,5,"b17d5e")
-				box(m,-4,-26,8,3,iron)
-				beam(m,7,-22,9,0,pale)
-				box(m,-4,-5,3,6,dark)
-				box(m,2,-5,3,6,dark)
+				seated(m,i)
 		1,5,10:
 			for x in [-20,13]:
 				for k in range(8 if i!=10 else 5):
@@ -237,3 +239,61 @@ func paint(m,i):
 	box(m,-24,-13,3,12,oak)
 	box(m,-25,-17,5,6,dark)
 	box(m,-24,-16,3,4,glow)
+
+func seated(m,i):
+	var cloak = ["973f37","41676a","735239"][0 if i==0 else (1 if i==6 else 2)]
+	var colors = {"#":"171622","b":"4d3027","B":"955232","g":"d79d52","h":"d5ba96" if i==0 else "794330","c":cloak,"C":Color(cloak).lightened(0.19),"d":Color(cloak).darkened(0.38),"s":"b76a46","S":"e7a66b","p":"413647","w":"dbc597"}
+	var rows = [
+		".....######.....",
+		"....#hhhhhB#....",
+		"...#hhhhhhhB#...",
+		"...#hhSSSSsh#...",
+		"...#hs#SS#sb#...",
+		"...#hsSSSssb#...",
+		"...#hhsbbshb#...",
+		"..#Cchhhhhdc#...",
+		".#CCccggccCcd#..",
+		".#Ccccdgccdcdd#.",
+		".#Cc#cdgcd#ccd#.",
+		".#Cc#ccgcd#ccd#.",
+		".#dcCbbgbbCcd#..",
+		"..#dcSSssscd#...",
+		"..###bbbgb###...",
+		".#ppp####ppp#...",
+		".#pbb#..#pbb#...",
+		".#bBb#..#bBb#...",
+		".#bbb#..#bbb#...",
+		"#BBbb#..#bbBB#..",
+		"######..######.."]
+	if i==0:
+		rows[6] = "...#hhsssbhh#..."
+		rows[7] = "..#Cchwwwbhc#..."
+	elif i==6:
+		rows[1] = "....#ggBBBB#...."
+		rows[2] = "..#BBBBBBBBB#..."
+	box(m,-10,-7,19,8,"291922")
+	box(m,-9,-7,17,2,"ae7042")
+	var lift = int(sin(pulse*2+i)>0.5)
+	for y in rows.size():
+		for x in rows[y].length():
+			var k = rows[y][x]
+			if k!=".":
+				box(m,x-8,y-19-(lift if y<13 else 0),1,1,colors[k])
+	for j in 9:
+		var a = Vector2.RIGHT.rotated(j*TAU/9)
+		box(m,21+roundi(a.x*8),5+roundi(a.y*4),4,3,"605456")
+	beam(m,17,4,29,8,"41242b",3)
+	beam(m,17,8,29,4,"754133",3)
+	for j in 5:
+		var h = roundi(6+3*sin(pulse*9+j*2))
+		box(m,18+j*2,5-h,2,h,"ef742e")
+		box(m,18+j*2,6-h/2,2,h/2,"ffdc81")
+	if i==6:
+		beam(m,13,-22,10,1,"c39867")
+		beam(m,13,-22,18,-10,"926339")
+		beam(m,18,-10,10,1,"926339")
+	else:
+		box(m,-18,-7,10,8,"43232a")
+		box(m,-17,-6,8,5,"a44639")
+		box(m,-14,-6,2,5,"e6b964")
+		box(m,-16,-5,6,1,"e6b964")

@@ -1,9 +1,11 @@
 extends Node2D
 
-const MOON = Color(0.69,0.74,0.89)
+const MOON = Color(0.51,0.58,0.76)
+var projectiles := []
 var world
 var tint := CanvasModulate.new()
 var glow := GradientTexture2D.new()
+var candles := []
 var torches := []
 var mist := []
 var t := 0.0
@@ -21,7 +23,8 @@ func lamp(p,radius):
 
 func _ready():
 	tint.color = MOON
-	add_child(tint)
+
+
 	glow.width = 128
 	glow.height = 128
 	glow.fill = GradientTexture2D.FILL_RADIAL
@@ -30,6 +33,12 @@ func _ready():
 	glow.gradient = Gradient.new()
 	glow.gradient.offsets = PackedFloat32Array([0,0.44,1])
 	glow.gradient.colors = PackedColorArray([Color.WHITE,Color(1,1,1,0.41),Color(1,1,1,0)])
+	for pair in preload("res://pilgrim.gd").markers():
+		var candle = lamp(pair[0]+Vector2(0,-21),78)
+		candle.color = Color("ffac4f" if pair[1] else "74d9ff")
+		candles.append(candle)
+	for i in [0,6]:
+		candles.append(lamp(world.trails.POINTS[i]+Vector2(23,3),66))
 	var road = world.terrain.road
 	for i in range(86,int(road.get_baked_length()),135):
 		var pose = road.sample_baked_with_rotation(i)
@@ -73,7 +82,33 @@ func _ready():
 			add_child(cloud)
 			mist.append([cloud,cloud.position])
 
+func indoors(room):
+	visible = not room
+	tint.visible = true
+	tint.color = MOON
+	if room:
+		tint.color = Color("dec1ad")
+		if world.room_id==world.CRYPT.ID:
+			tint.color = Color("90a6d3")
+		elif world.room_id==world.VAULT.ID:
+			tint.color = Color("c6988e")
+		elif world.room_id==world.brood.ID:
+			tint.color = Color("8d86ae")
+		elif world.room_id==world.fen.ID:
+			tint.color = Color("a3c7bc")
+
 func _process(dt):
+	var shots = world.gear.shots
+	while projectiles.size()<mini(shots.size(),6):
+		var beam = lamp(Vector2.ZERO,68)
+		beam.reparent(world,false)
+		projectiles.append(beam)
+	for i in projectiles.size():
+		var beam = projectiles[i]
+		beam.visible = i<shots.size() and world.active_at(shots[i][0])
+		if beam.visible:
+			beam.position = shots[i][0]
+			beam.color = Color("86d9ff" if shots[i][2]=="ice" else "ff8b41")
 	if not visible:
 		return
 	t += dt
@@ -87,7 +122,10 @@ func _process(dt):
 	for light in torches:
 		if not light.visible:
 			continue
-		light.energy = 1.12+0.09*sin(t*13+light.position.x)+0.05*sin(t*21)
+		light.energy = 0.90+0.09*sin(t*13+light.position.x)+0.05*sin(t*21)
+	for candle in candles:
+		if candle.visible:
+			candle.energy = 1.24+0.085*sin(t*11+candle.position.x)+0.044*sin(t*23+candle.position.y)
 	queue_redraw()
 
 func shadow(p,light,width,length):
