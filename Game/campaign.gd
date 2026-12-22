@@ -243,7 +243,7 @@ func grove():
 	for row in 116:
 		for col in 113:
 			var p := Vector2(-3200+col*64,-5190+row*64)+Vector2(rng.randi_range(-10,10),rng.randi_range(-9,9))
-			if not terrain.ground(p) or Rect2(-224,-115,312,242).has_point(p):
+			if terrain.cliff_canopy(p) or not terrain.ground(p) or Rect2(-224,-115,312,242).has_point(p):
 				continue
 			if Rect2(1080,-2530,1780,1770).has_point(p) or p.distance_to(VALLEY.CAVE)<280:
 				continue
@@ -281,11 +281,13 @@ func grove():
 		var stone = preload("res://stonework.gd").new()
 		room.add_child(stone)
 		stone.setup(self,room)
-	for camp in sites.CAMPS:
+	for camp in sites.CAMPS+sites.posts.BASES+sites.posts.FIRES:
 		night.lamp(camp,84)
 	initial_trees = trees.size()
 	gear.stacks.normalize(chest,1)
 	gear.stacks.normalize(ruin_chest,2)
+	for i in 2:
+		gear.stacks.normalize(sites.posts.caches[i],3+i)
 	populate()
 
 func new_site(p):
@@ -333,6 +335,8 @@ func populate():
 	for entry in patrols():
 		load_enemy(entry)
 	add_beasts()
+	for entry in sites.posts.guards():
+		load_enemy(entry)
 
 func patrols():
 	var result = []
@@ -438,6 +442,11 @@ func _input(event):
 			if wilds.use(self) or trails.interact() or fen.collect() or activities.harvest():
 				get_viewport().set_input_as_handled()
 				return
+			var post = sites.posts.target(self)
+			if post>=0:
+				panel.start(sites.posts.NAMES[post])
+				get_viewport().set_input_as_handled()
+				return
 			var target = sites.target(hero.aim_point())
 			if target=="Bridge":
 				if brood.slain and not terrain.restored:
@@ -481,7 +490,7 @@ func can_place(p,item):
 		return valid(p) and item not in lab.SCENERY
 	if room_id==CRYPT.ID:
 		return valid(p) and item not in lab.SCENERY and p.distance_to(CRYPT.ALTAR)>42 and p.y<35
-	if not inside and (clearing(p) or p.distance_to(VALLEY.CAVE)<260):
+	if not inside and (terrain.cliff_canopy(p) or clearing(p) or p.distance_to(VALLEY.CAVE)<260):
 		return false
 	if not valid(p) or (inside and item in lab.SCENERY):
 		return false
@@ -706,6 +715,7 @@ func snapshot() -> Dictionary:
 	data["foraging"] = [activities.rod,activities.picked.duplicate()]
 	data.reliquaries = relics.selected.duplicate()
 	data.ambush = ambush.sprung
+	data.tar_caches = sites.posts.caches.duplicate(true)
 	data.stacks = gear.stacks.extra.duplicate(true)
 	data.beasts = true
 	data.silk_reward = true
@@ -884,6 +894,11 @@ func resume_game(data: Dictionary):
 			wild.loot[key] = safe_site_position(wild.loot[key])
 		if not inside and not valid(data.position):
 			data.position = Vector2.ZERO
+	if not inside:
+		if terrain.on_rock(data.position+FEET,6):
+			data.position = terrain.foothold(data.position+FEET)-FEET
+		while sites.posts.blocked(data.position+FEET):
+			data.position.y += 8
 	if not inside and clearing(data.position) and not valid(data.position):
 		data.position = CRYPT.GATE+Vector2(0,13)
 	hero.position = data.position if valid(data.position) else Vector2.ZERO
@@ -908,6 +923,16 @@ func resume_game(data: Dictionary):
 	ambush.sprung = data.get("ambush",false)
 	gear.slots = data.slots
 	gear.stacks.extra = data.get("stacks",[{},{},{}]).duplicate(true)
+	if data.has("tar_caches"):
+		sites.posts.caches = data.tar_caches.duplicate(true)
+	else:
+		# Resource defaults contain the original unmerged quantities.
+		sites.posts.caches = preload("res://tar_posts.gd").new().caches
+		gear.stacks.extra.resize(3)
+	while gear.stacks.extra.size()<5:
+		gear.stacks.extra.append({})
+	for i in 2:
+		gear.stacks.normalize(sites.posts.caches[i],3+i)
 	gear.stacks.normalize(gear.slots,0)
 	gear.stacks.normalize(chest,1)
 	gear.stacks.normalize(ruin_chest,2)
@@ -931,6 +956,8 @@ func resume_game(data: Dictionary):
 	var kept = []
 	for entry in woodland_state.get("trees",[]):
 		var place = entry[0] if entry is Array else entry
+		if terrain.cliff_canopy(place) or sites.posts.clear_site(place) and generated_pines.has(place):
+			continue
 		if generated_pines.has(place) and (trails.clear_site(place) or wilds.clear_site(place)):
 			continue
 		kept.append(entry)
@@ -941,6 +968,14 @@ func resume_game(data: Dictionary):
 		for kind in 2:
 			for p in (BEAST.PACK if kind==0 else BEAST.BOG):
 				woodland_state.dogs.append([p,3-kind,Vector2.LEFT,false,PackedVector2Array(),0,false,false,kind,p])
+	if not data.has("tar_caches") and not woodland_state.dogs.any(func(e): return e.size()>4 and e[4].size()>0 and e[4][0]==sites.posts.TRAILS[0][0]):
+		woodland_state.dogs.append_array(sites.posts.guards())
+	for entry in woodland_state.dogs:
+		if terrain.on_rock(entry[0]+FEET,6):
+			entry[0] = terrain.foothold(entry[0]+FEET)-FEET
+	for key in woodland_state.loot:
+		if terrain.on_rock(woodland_state.loot[key]+FEET,6):
+			woodland_state.loot[key] = terrain.foothold(woodland_state.loot[key]+FEET)-FEET
 	load_room(data)
 	hero.position = travel(hero.position,Vector2.ZERO)
 	if health<=0:

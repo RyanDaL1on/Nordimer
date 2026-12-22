@@ -23,6 +23,10 @@ Matching coins, gems, food, medicine, fish, herbs, fangs and bones stack automat
 
 On the blue road, two Tar spear fighters and one archer rush out of cover once per campaign. The [sealed funeral cart](Images/Interface/BellSeal.png) is part of Enid’s bell quest.
 
+Drag ready-to-eat food, a salve, tonic or elixir into either hand. Close inventory and click the corresponding mouse button to use one serving. A full hunter keeps the serving if it would have no effect. Raw venison and ingredients still need preparation. Matching pickups refill the equipped stack.
+
+Three roaming Tar bands patrol the western woods, northern forest and southeast. West watch and North watch each have four spear guards, two archers and a chest. Press E beside the chest to transfer loot. Sleep brings the guards back. Each chest retains the items you left in it.
+
 ### Field notes
 
 The northwest monastery grants Ward and 10 additional stamina capacity when its braziers are lit in order. The drowned shrine teaches Lantern. Learn each at the home tome and choose three spells to remember. Type Ward after F to spend 20 stamina for six seconds of protection against one damage point. Lantern lights the way for 45 seconds. Watch for grey wolves flanking in the woods and bog leeches lunging at close range.
@@ -264,11 +268,11 @@ The campaign autosaves about every two seconds, on focus loss, on return to the 
 
 ## Test and inspect a build
 
-From the repository root in PowerShell, run the twenty-six suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
+From the repository root in PowerShell, run the twenty-seven suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
 
 ```powershell
 $godot = '.\Tools\Godot_v4.8-stable_win64_console.exe'
-$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test','gothic_test','fen_test','activities_test','brood_test','crossing_test','parish_test','wayfarers_test','beast_test','charms_test','reliquaries_test','night_test','wilds_test','polish_test'
+$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test','gothic_test','fen_test','activities_test','brood_test','crossing_test','parish_test','wayfarers_test','beast_test','charms_test','reliquaries_test','night_test','wilds_test','polish_test','frontier_test'
 $originalAppData = $env:APPDATA
 try {
     $env:APPDATA = Join-Path $PWD 'Tools'

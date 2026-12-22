@@ -83,6 +83,9 @@ func _draw():
 					halo(q+offset-Vector2(0,9))
 		elif feet.distance_to(q)<=34:
 			halo(q-Vector2(0,10),30,26)
+	var post = f.sites.posts.target(f)
+	if post>=0:
+		halo(f.sites.posts.BASES[post]+f.sites.posts.CACHE,26,19)
 	var site = f.sites.target(f.hero.aim_point())
 	if site=="Ruins":
 		halo(f.sites.BOX,26,19)

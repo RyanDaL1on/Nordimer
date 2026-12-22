@@ -6,6 +6,7 @@ const REST = Rect2(173,142,134,28)
 var world
 var spell := ""
 var storage := []
+var storage_id := 1
 var mode := ""
 var source := -1
 var elapsed := 0.0
@@ -17,7 +18,13 @@ func start(kind):
 	mode = kind
 	spell = ""
 	if kind!="House book":
+		storage_id = 2 if kind=="Ruins" else 1
 		storage = world.ruin_chest if kind=="Ruins" else world.chest
+		if kind in world.sites.posts.NAMES:
+			var post = world.sites.posts.NAMES.find(kind)
+			storage_id = 3+post
+			storage = world.sites.posts.caches[post]
+			mode = "Chest"
 	source = -1
 	elapsed = 0
 	duration = 3.0 if mode=="Kitchenette" and mode in world.upgrades else 5.0
@@ -45,7 +52,7 @@ func drop(a,b):
 	if mode in ["Chest","Ruins"] and b>=0:
 		if (a<9 and not gear.fits(item(b),a)) or (b<9 and not gear.fits(item(a),b)):
 			return
-		var bag = 2 if mode=="Ruins" else 1
+		var bag = storage_id
 		gear.stacks.move(gear.slots if a<9 else storage,a if a<9 else a-9,0 if a<9 else bag,
 			gear.slots if b<9 else storage,b if b<9 else b-9,0 if b<9 else bag)
 		gear.sync_helmet()
@@ -182,7 +189,7 @@ func _draw():
 	if mode=="House book":
 		draw_book()
 		return
-	label(mode.to_upper()+("   Lv. "+str(bench_level()) if mode==GOODS[0] else ""),240,42,15,GOLD)
+	label((world.sites.posts.NAMES[storage_id-3] if mode=="Chest" and storage_id>=3 else mode).to_upper()+("   Lv. "+str(bench_level()) if mode==GOODS[0] else ""),240,42,15,GOLD)
 	if mode=="Bed":
 		label("Sleep restores health and stamina.",240,93,12)
 		label("All guards and deer return.",240,113)
@@ -215,7 +222,7 @@ func _draw():
 		box(r,GOLD if i==hover else Color("817484"))
 		if item(i)!="" and i!=source and i!=selected:
 			gear.icon(self,item(i),r.get_center())
-			badge(r.get_center(),gear.stacks.count(gear.slots,i) if i<9 else gear.stacks.count(storage,i-9,2 if mode=="Ruins" else 1))
+			badge(r.get_center(),gear.stacks.count(gear.slots,i) if i<9 else gear.stacks.count(storage,i-9,storage_id))
 		if i<9:
 			label(["Helm","Chest","Legs","Boots","Left","Right","Bag 1","Bag 2","Bag 3"][i],r.get_center().x,234,9)
 	if selected>=0:

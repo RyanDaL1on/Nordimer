@@ -99,7 +99,7 @@ func run():
 	use()
 	assert(panel.mode=="Bed")
 	mouse(panel.REST.get_center(),true)
-	assert(field.health==2 and field.other_room.dogs.size()==23)
+	assert(field.health==2 and field.other_room.dogs.size()==44)
 	field.change_room(false)
 	for id in range(1,7):
 		var door = field.terrain.buildings[id]

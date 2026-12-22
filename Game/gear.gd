@@ -88,10 +88,18 @@ const COST = {"":2,SWORD:15,"Saber":15,"Rapier":15,"Foil":15,"Frostbrand":15,"Ax
 var puffs := []
 var active_hand := 4
 
+func consumable(item):
+	return item in [BREAD,COOKED] or item in preload("res://activities.gd").EFFECTS
+
 func attack(hand := -1):
+	if hand in [4,5] and consumable(slots[hand]):
+		eat(hand)
+		return
 	if swing>0:
 		return
 	var chosen = hand if hand>=0 else (4 if slots[4] in WEAPONS else 5)
+	if consumable(slots[chosen]):
+		return
 	var cost = COST[slots[chosen]]
 	var world = get_parent()
 	if world.stamina<cost or hero.tired:
@@ -234,7 +242,7 @@ func drop_item(index):
 	queue_redraw()
 
 func eat(index):
-	if index>=6 and slots[index] in preload("res://activities.gd").EFFECTS:
+	if index>=4 and slots[index] in preload("res://activities.gd").EFFECTS:
 		var effect = preload("res://activities.gd").EFFECTS[slots[index]]
 		var field = get_parent()
 		if (effect[0] and field.health==1) or (effect[1] and field.stamina<field.capacity()):
@@ -244,7 +252,7 @@ func eat(index):
 			hero.queue_redraw()
 			stacks.take(slots,index)
 		return
-	if index<6 or slots[index] not in [BREAD,COOKED] or get_parent().health!=1:
+	if index<4 or slots[index] not in [BREAD,COOKED] or get_parent().health!=1:
 		return
 	stacks.take(slots,index)
 	get_parent().health = 2
@@ -284,7 +292,7 @@ func fits(item, index):
 		return true
 	if item == "" or index >= 6:
 		return true
-	return item in WEAPONS if index >= 4 else item == EQUIPMENT[index]
+	return (item in WEAPONS or consumable(item)) if index >= 4 else item == EQUIPMENT[index]
 
 func transfer(a,b):
 	if not fits(slots[a],b) or not fits(slots[b],a):
@@ -535,7 +543,12 @@ func _draw():
 func draw_held(canvas,face,behind):
 	for slot in [4,5]:
 		var hidden: bool = face in [5,6,7] or (face in [0,4] and slot==5)
-		if hidden!=behind or slots[slot] not in WEAPONS:
+		if hidden!=behind:
+			continue
+		if consumable(slots[slot]):
+			icon(canvas,slots[slot],hero.hand_position(slot).round())
+			continue
+		if slots[slot] not in WEAPONS:
 			continue
 		var pose := held_pose(slot)
 		var grip: Vector2 = pose.origin-hero.position

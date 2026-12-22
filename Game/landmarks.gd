@@ -4,6 +4,7 @@ const CAMPS = [Vector2(331,225),Vector2(2360,-1260),Vector2(-1030,-3140)]
 const FORT = Vector2(1260,-73)
 const BOX = FORT+Vector2(102,5)
 const WALLS = [Rect2(-80,-68,160,15),Rect2(-80,-66,18,85),Rect2(60,-66,20,85),Rect2(-80,8,52,15),Rect2(30,8,50,15)]
+var posts := preload("res://tar_posts.gd").new()
 var bridge := Vector2.ZERO
 var t := 0.0
 var reforming := 0.0
@@ -16,12 +17,16 @@ func setup(field):
 	bridge = field.terrain.bridge
 
 func clear_site(p):
+	if posts.clear_site(p):
+		return true
 	for camp in CAMPS:
 		if p.distance_to(camp)<115:
 			return true
 	return Rect2(-116,-122,264,203).has_point(p-FORT) or Rect2(-110,-75,195,185).has_point(p-bridge)
 
 func blocked(p):
+	if posts.blocked(p):
+		return true
 	for r in WALLS:
 		if r.has_point(p-FORT):
 			return true
@@ -47,7 +52,8 @@ func rect(x,y,w,h,c):
 	draw_rect(Rect2(x,y,w,h),Color(c))
 
 func _draw():
-	for camp in CAMPS:
+	posts.draw(self)
+	for camp in CAMPS+posts.BASES+posts.FIRES:
 		if not world.active_at(camp):
 			continue
 		draw_set_transform(camp)

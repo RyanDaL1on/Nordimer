@@ -34,7 +34,50 @@ func west(y):
 func east(y):
 	return 3520+138*sin(y*0.004)-510*exp(-pow((y+1900)/460.0,2))+305*exp(-pow((y-390)/510.0,2))
 
+# Index the actual painted rock silhouette once, including the toes of
+# overlapping peaks. Separate axes avoid filling the whole valley corner.
+var north_edge := PackedInt32Array()
+var west_edge := PackedInt32Array()
+const OFFSET = 6400
+
+func mark_edge(edge,start,stop,limit):
+	for i in range(start+OFFSET,stop+OFFSET):
+		edge[i] = maxi(edge[i],limit)
+
+func on_rock(p:Vector2,pad:int=0) -> bool:
+	if p.x< -3700 or p.y< -5500 or p.x>5000 or p.y>3000:
+		return true
+	return p.x<west_edge[floori(p.y)+OFFSET]+pad or p.y<north_edge[floori(p.x)+OFFSET]+pad
+
+func cliff_canopy(p:Vector2) -> bool:
+	if p.x> -1500 and p.y> -4100:
+		return false
+	if on_rock(p,46):
+		return true
+	for j in range(0,101):
+		if west_edge[floori(p.y)+OFFSET-j]+38>p.x:
+			return true
+	for j in range(-36,37):
+		if north_edge[floori(p.x)+OFFSET+j]+101>p.y:
+			return true
+	return false
+
+func foothold(p:Vector2) -> Vector2:
+	for i in 160:
+		if not on_rock(p,16):
+			return p
+		p = p.move_toward(Vector2.ZERO,12)
+	return Vector2.ZERO
+
 func _init():
+	for edge in [north_edge,west_edge]:
+		edge.resize(12000)
+		edge.fill(-6400)
+	for horizontal in [true,false]:
+		var stride = 36 if horizontal else 25
+		var end = 4050 if horizontal else 2360
+		for start in range(-3650 if horizontal else -5440,end,stride*8):
+			draw_strip(null,horizontal,start,mini(end,start+stride*8),stride)
 	for y in range(-5860,861,16):
 		section(Vector2(east(y),y),Vector2.RIGHT,244+100*cos(y*0.006))
 	bridge = Vector2(east(BRIDGE_Y),BRIDGE_Y)
@@ -73,7 +116,7 @@ func ground(feet: Vector2) -> bool:
 	var deck = feet-bridge
 	if absf(deck.y)<27 and deck.x>=-42 and deck.x<(span+27 if restored else span*0.5-25):
 		return true
-	if feet.x<west(feet.y) or feet.y<north(feet.x):
+	if on_rock(feet,6) or feet.x<west(feet.y) or feet.y<north(feet.x):
 		return false
 	if feet.y<=860:
 		return feet.x<east(feet.y)
@@ -163,25 +206,38 @@ func draw_strip(strip,north_side,start,end,step):
 	for i in range(start,end,step):
 		if north_side:
 			var y = roundi(north(i))
-			strip.draw_rect(Rect2(i,-5900,37,5900+y),Color("0e1729"))
-			peak(strip,noise,i,y-54,noise.randi_range(155,288))
-			peak(strip,noise,i,y,noise.randi_range(68,130))
+			if not strip:
+				mark_edge(north_edge,i,i+37,y)
+			else:
+				strip.draw_rect(Rect2(i,-5900,37,5900+y),Color("0e1729"))
+			peak(strip,noise,true,i,y-54,noise.randi_range(155,288))
+			peak(strip,noise,true,i,y,noise.randi_range(68,130))
 		else:
 			var x = roundi(west(i))
-			strip.draw_rect(Rect2(-3800,i,x+3800,26),Color("0e1729"))
-			peak(strip,noise,x-118,i,noise.randi_range(148,221))
-			peak(strip,noise,x-52,i,noise.randi_range(60,94))
+			if not strip:
+				mark_edge(west_edge,i,i+26,x)
+			else:
+				strip.draw_rect(Rect2(-3800,i,x+3800,26),Color("0e1729"))
+			peak(strip,noise,false,x-118,i,noise.randi_range(148,221))
+			peak(strip,noise,false,x-52,i,noise.randi_range(60,94))
 
 func face(strip,x,y,w,h,c):
 	strip.draw_rect(Rect2(x,y,w,h),Color(c))
 
-func peak(strip,noise: RandomNumberGenerator,x:int,y:int,h:int):
+func peak(strip,noise: RandomNumberGenerator,horizontal:bool,x:int,y:int,h:int):
 	var w := roundi(h*0.78)
 	for j in range(0,h,2):
 		var span := roundi(w*float(j)/h)+noise.randi_range(0,4)
 		var ridge := roundi(j*0.18+sin(j*0.14)*3)
 		x += roundi(sin(j*0.09+h)*0.65)
 		var top := y-h+j
+		if not strip:
+			if horizontal:
+				if j>=h-3:
+					mark_edge(north_edge,x-w-16,x+w+16,y+9)
+			else:
+				mark_edge(west_edge,top,top+3,x+span+3)
+			continue
 		face(strip,x-span,top,span*2,3,"121c32")
 		face(strip,x-span+2,top,span+ridge,2,"32435c")
 		face(strip,x-span+3,top,maxi(1,span/3),2,"52627c")
@@ -194,6 +250,10 @@ func peak(strip,noise: RandomNumberGenerator,x:int,y:int,h:int):
 	for j in 19:
 		var a := x+noise.randi_range(-w,w)
 		var b := y+noise.randi_range(-5,3)
+		if not strip:
+			if not horizontal:
+				mark_edge(west_edge,b,b+5,a+9)
+			continue
 		face(strip,a,b,9,5,"141e32")
 		face(strip,a+1,b-1,6,2,"37465a")
 

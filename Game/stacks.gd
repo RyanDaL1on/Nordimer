@@ -3,15 +3,15 @@ extends RefCounted
 # Keep item names in the existing save arrays. Each container tracks only
 # additional copies beyond the single item represented by its occupied slot.
 const GOODS = ["Coin","Ruby","Fang","Bone","Elixir","Bread slice","Raw deer meat","Roast venison"]
-var extra = [{},{},{}]
+var extra = [{},{},{},{},{}]
 
 func stackable(item):
 	return item in GOODS or preload("res://activities.gd").GOODS.has(item)
 
 func normalize(items,bag):
-	for i in range(6 if bag==0 else 0,items.size()):
+	for i in range(4 if bag==0 else 0,items.size()):
 		var name = items[i]
-		if stackable(name) and items.find(name,6 if bag==0 else 0)<i:
+		if stackable(name) and items.find(name,4 if bag==0 else 0)<i:
 			extra[bag][name] = extra[bag].get(name,0)+1
 			items[i] = ""
 
@@ -26,12 +26,12 @@ func take(items,index):
 		items[index] = ""
 
 func accepts(items,name):
-	return items.find("",6)>=0 or (stackable(name) and items.find(name,6)>=0)
+	return items.find("",6)>=0 or (stackable(name) and items.find(name,4)>=0)
 
 func add(items,name):
 	if not accepts(items,name):
 		return false
-	if stackable(name) and items.find(name,6)>=0:
+	if stackable(name) and items.find(name,4)>=0:
 		extra[0][name] = extra[0].get(name,0)+1
 	else:
 		items[items.find("",6)] = name

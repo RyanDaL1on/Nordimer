@@ -110,7 +110,7 @@ func understory(m,f):
 	for i in 24:
 		var p = Vector2(r.randi_range(0,255),r.randi_range(0,255))
 		var q = p+m.position
-		if not f.terrain.ground(q) or f.terrain.blocked(q) or clear_site(q) or q.distance_to(Vector2.ZERO)<200 or q.distance_to(f.fen.DOOR)<143:
+		if f.sites.posts.clear_site(q) or f.terrain.cliff_canopy(q) or not f.terrain.ground(q) or f.terrain.blocked(q) or clear_site(q) or q.distance_to(Vector2.ZERO)<200 or q.distance_to(f.fen.DOOR)<143:
 			continue
 		if f.terrain.road.get_closest_point(q).distance_squared_to(q)<2200 or q.distance_to(f.terrain.TOWN)<710:
 			continue
