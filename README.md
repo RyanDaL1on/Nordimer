@@ -10,12 +10,18 @@ Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design
 
 ## Valley chapter playtest
 
-[Route map](Images/World/ValleyRoads.svg) · [Balance and acquisition table](ValleyBalance.csv) · [QA and remaining work](DEVELOPMENT.md)
+[Full valley map with spoilers](Images/World/Tillia.png) · [Scalable map](Images/World/Tillia.svg) · [Balance and acquisition table](ValleyBalance.csv) · [QA and remaining work](DEVELOPMENT.md)
 
 - **E** speaks to Enid east of the cottage or Venn on the north village road. Follow each six-stop trail and rotate its vane with E. **J** opens the journal. Bread and coins land at the sites even with full pockets.
 - In Candleville press **E** inside the forge or apothecary, then **1** or **2** within five seconds to spend a pocket coin. Oren sells an iron sword and leggings. Iva sells salve and bog iris. **B** sells the first eligible item. Talk to the mayor in the crowned hall.
-- **E** gathers yarrow and iris. **B** in Morwen’s hut grants the rod. At pools or the river press B to cast and again near center. At the kitchenette B makes the first available recipe. Morwen can mix medicines. Use food from inventory with E.
+- **E** gathers yarrow and iris. **B** in Morwen’s hut grants the rod. At pools or the river press B to cast and again near center. At the kitchenette B prepares a recipe. When multiple recipes or sale items are available, choose by number or cancel with Escape. Morwen can mix medicines. Use food from inventory with E.
 - Blue skull stones lead to [Frost Crypt](Images/World/FrostRoad.png), amber to [Horned Vault](Images/World/AmberRoad.png). North of town enter the hollow from the south. Strike the silk or burn it. Dodge Veyra’s rush and leave venom pools quickly. Ice interrupts attacks. Victory grants 15 stamina capacity and the flute. Press E at the [bridge](Images/World/Span.png) to reach the checkpoint.
+
+### Field notes
+
+The northwest monastery grants Ward and 10 additional stamina capacity when its braziers are lit in order. The drowned shrine teaches Lantern. Learn each at the home tome and choose three spells to remember. Type Ward after F to spend 20 stamina for six seconds of protection against one damage point. Lantern lights the way for 45 seconds. Watch for grey wolves flanking in the woods and bog leeches lunging at close range.
+
+[Village](Images/World/SurveyVillage.png) · [Marsh](Images/World/SurveyMarsh.png) · [Monastery](Images/World/Vigil.png) · [Ice gallery](Images/Dungeons/Reliquary7.png) · [Fireball passage](Images/Dungeons/Reliquary8.png)
 
 ## Start here
 
@@ -104,7 +110,7 @@ Stand near a furnishing and press E. Mouse buttons only operate the panel once i
 - Drag damaged armor from the bottom row onto the mending bench, or raw deer meat onto the kitchenette. The five-second bar completes automatically and returns the result to the same slot. Closing early or reloading leaves the original item intact. Hover over pocketed roast venison and press E to heal one wound.
 - Drag items between the ten chest slots and your gear or pockets. Transfers are immediate. Three starter coins are in the chest, including when loading a pre-furniture save.
 - Choose Sleep at the bed to heal and refill stamina. This replaces all outdoor creatures, including lab additions, with eight spear Tar, three archers and six deer. Loot, equipment and scenery remain. Death and sleep both restore both dungeon garrisons. Death leaves outdoor spawns alone.
-- The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Press E near the shopkeeper or counter. Each purchase costs one pocketed coin. The [mending bench](Images/Interface/MenderRanks.png) starts at level 1 and takes five seconds per repair at every level. Buy levels 2 and 3 separately. The bronze chest plate requires level 2. All other current equipment is level 1. A previously upgraded bench starts at level 2. The kitchenette upgrade shortens cooking to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
+- The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Press E near the shopkeeper or counter. Each purchase costs one pocketed coin. The [mending bench](Images/Interface/MenderRanks.png) starts at level 1 and takes five seconds per repair at every level. Buy levels 2 and 3 separately. The bronze chest plate requires level 2. Widow mail dropped by Veyra requires level 3 and absorbs four points. Other current equipment is level 1. A previously upgraded bench starts at level 2. The kitchenette upgrade shortens cooking to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
 - The forge faces west. Enter the apothecary, timber cottage, mossy stone house and twin-towered hall from the south. Each curved branch ends at a door. The sword and flask shops each have a wandering resident. The northeast house with a crown belongs to the mayor. Press E inside to speak. Walk south through the floor opening to leave any interior.
 
 ### Morwen and the southern fen
@@ -133,7 +139,7 @@ The following are default balance values. Reach is in world pixels. Melee resolv
 | Fireball | 2 | Projectile | Dissipates in sparks at the camera edge |
 | Ice | 1 | Projectile | Freezes a surviving target for two seconds |
 
-Collect Fireball and Ice along the trail east of home. A [notice](Images/Interface/Discovery.png) confirms discovery even with full pockets. Scrolls go straight to the tome at level 0. At home open the book, click Learn to reach level 1 for free, which fills the first vacant memory slot. Select a slot to move the spell. Only learned, slotted spells can be cast. Return to the book to change slots. Duplicate scrolls grant no extra levels. Older saves keep memorized spells and transfer stored scrolls to the tome. Spell input is case-insensitive. Press F again after a failed cast.
+Press E at the guarded chest in the Frost Crypt west gallery for Ice. Take the west passage off the Horned Vault trap corridor for Fireball. Each chest stays at one of three locations for the campaign. A [notice](Images/Interface/Discovery.png) confirms discovery even with full pockets. Scrolls go straight to the tome at level 0. At home open the book, click Learn to reach level 1 for free, which fills the first vacant memory slot. Select a slot to move the spell. Only learned, slotted spells can be cast. Return to the book to change slots. Duplicate scrolls grant no extra levels. Older saves keep memorized spells and transfer stored scrolls to the tome. Spell input is case-insensitive. Press F again after a failed cast.
 
 ### Skull crypt
 
@@ -144,7 +150,7 @@ From the starting position outside the cottage, walk north-northwest toward (−
 ![Watchman in the entrance hall](Images/Dungeons/CryptHall.png)
 ![Frostbrand on its altar](Images/Dungeons/FrostAltar.png)
 
-Six Watchmen guard the crypt. Each has four health and winds up before a sword sweep. The shield blocks frontal melee within 60 degrees of the facing direction. Strike from the side or behind, cast through the shield, or attack between 0.50 and 0.86 seconds into the swing. Watchmen deal two points of damage and each Tar deals one. Each point consumes one armor hit before reaching health. Death or sleep restores guards and leaves claimed items collected. Death returns you to the cottage. The campaign saves your location inside the crypt.
+Eight Watchmen guard the crypt including two in the west gallery. Each has four health and winds up before a sword sweep. The shield blocks frontal melee within 60 degrees of the facing direction. Strike from the side or behind, cast through the shield, or attack between 0.50 and 0.86 seconds into the swing. Watchmen deal two points of damage and each Tar deals one. Each point consumes one armor hit before reaching health. Death or sleep restores guards and leaves claimed items collected. Death returns you to the cottage. The campaign saves your location inside the crypt.
 
 [Approved Watchman A and alternate sprites](Images/Concepts/Skeletons.png) · [Inventory hover example](Images/Interface/InventoryNames.png)
 
@@ -252,11 +258,11 @@ The campaign autosaves about every two seconds, on focus loss, on return to the 
 
 ## Test and inspect a build
 
-From the repository root in PowerShell, run the twenty suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
+From the repository root in PowerShell, run the twenty-five suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
 
 ```powershell
 $godot = '.\Tools\Godot_v4.8-stable_win64_console.exe'
-$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test','gothic_test','fen_test','activities_test','brood_test','crossing_test','parish_test','wayfarers_test'
+$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test','gothic_test','fen_test','activities_test','brood_test','crossing_test','parish_test','wayfarers_test','beast_test','charms_test','reliquaries_test','night_test','wilds_test'
 $originalAppData = $env:APPDATA
 try {
     $env:APPDATA = Join-Path $PWD 'Tools'

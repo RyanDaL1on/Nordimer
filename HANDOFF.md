@@ -10,3 +10,8 @@ Run the README checks, review the diff, commit and push relevant files to the pr
 
 ## Valley integration
 See [development checklist](DEVELOPMENT.md), [route map](Images/World/ValleyRoads.svg) and [balance table](ValleyBalance.csv). Optional save fields include foraging, wayfarers, mayor, brood and restored. Room 10 is the web hollow. The flute is implicit in brood.slain. Test fixtures use a separate campaign instance. Run survey.gd with rendering and --disable-vsync for 120 frames at spawn, or append -- --preview for staged route, bridge and forge captures. Use the README APPDATA redirection for testing.
+
+## Night and wilderness update
+Use the [world atlas](Images/World/Tillia.svg) for the complete valley layout. From repository root run Godot with --headless --path Game --script res://atlas.gd then node Cartography/atlas.cjs with the existing local Sharp installation. Game geometry supplies the roads, river, boundary samples and wayfarer stops. Check hand-placed labels when moving landmarks. Run field_survey.gd with --disable-vsync to regenerate stationary captures.
+
+Campaign keys now include wilds, beasts, silk_reward and reliquaries. Beast records append species and home position to the original eight fields. Spell chests use the tome as their claim record. Avoid assuming the outdoor enemy count is 17. There are now 23 before kills. Preserve the restored checkpoint boundary.

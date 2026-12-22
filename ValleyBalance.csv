@@ -33,3 +33,14 @@ Furniture,Mending bench,,,,,,1,,Per upgrade • level 1 to 3 matches armor tier
 Furniture,Bed,,,,,,1,,Per upgrade • +15 capacity
 Furniture,Kitchenette,,,,,,1,,3 s venison cook • B for field recipes
 Furniture,Chest,,,,,,1,,15 slots
+Enemy,Grey wolf,3,1,,0.52,0.94,,,Forest • flanks and lunges • Fang
+Enemy,Bog leech,2,1,,0.78,1.3,,,Fen • short ambush • Fang
+Armor,Widow mail,,,,,,,,Veyra arena • 4 hits • tier 3 bench
+Spell,Ward,,,20,,,,,Monastery vigil • blocks 1 damage point within 6 s
+Spell,Lantern,,,,,,,,Drowned shrine • 45 s • 138 px light
+Scroll,Ice,,,,,,,,Frost Crypt west gallery • two Watchmen
+Scroll,Fireball,,,,,,,,Horned Vault west passage • two Watchmen
+Discovery,Forgotten monastery,,,,,,,,East then west then north • +10 stamina capacity
+Discovery,Hunter’s vigil,,,,,,,1,Fang • sale value of reward
+Discovery,Drowned shrine,,,,,,,3,Ruby • sale value of reward
+Discovery,Witch’s garden,,,,,,,2,Night tonic • sale value of reward
