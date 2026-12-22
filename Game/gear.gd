@@ -41,15 +41,18 @@ var slots := ["","","","","","","","",""]
 const BRONZE = ["Bronze chest plate","Dented bronze plate","Broken bronze plate"]
 const STEEL = ["Steel-toed boots","Dented steel boots","Broken steel boots"]
 const LEGS = ["Leather leggings","Worn leggings","Torn leggings"]
+const SILK = ["Widow mail","Frayed mail","Split mail","Ragged mail","Ruined mail"]
+var ward := 0.0
+var lantern := 0.0
 const ARMOR = {0:[HELMET,DENTED,BROKEN],1:BRONZE,2:LEGS,3:STEEL}
 const EQUIPMENT = [HELMET,BRONZE[0],"Leggings",STEEL[0]]
-const SCROLLS = {SCROLL:"Fireball","Ice scroll":"Ice"}
+const SCROLLS = {SCROLL:"Fireball","Ice scroll":"Ice","Ward scroll":"Ward","Lantern scroll":"Lantern"}
 var tome := {}
 var notice := ""
 var notice_time := 0.0
 
 func tier(item):
-	return 2 if item in BRONZE else 1
+	return 3 if item in SILK else (2 if item in BRONZE else 1)
 
 func record_scroll(item):
 	var spell = SCROLLS[item]
@@ -255,21 +258,29 @@ func sync_helmet():
 	hero.queue_redraw()
 
 func repaired(item):
+	if item in SILK:
+		return SILK[0]
 	for stages in ARMOR.values():
 		if item in stages:
 			return stages[0]
 	return item
 
 func absorb():
+	if ward>0:
+		ward = 0
+		return true
 	for i in ARMOR:
-		var wear = ARMOR[i].find(slots[i])
-		if wear in [0,1]:
-			slots[i] = ARMOR[i][wear+1]
+		var stages = SILK if i==1 and slots[i] in SILK else ARMOR[i]
+		var wear = stages.find(slots[i])
+		if wear>=0 and wear<stages.size()-1:
+			slots[i] = stages[wear+1]
 			sync_helmet()
 			return true
 	return false
 
 func fits(item, index):
+	if index==1 and item in SILK:
+		return true
 	if ARMOR.has(index) and item in ARMOR[index]:
 		return true
 	if item == "" or index >= 6:
@@ -302,7 +313,18 @@ func handle(event):
 			elif key >= KEY_A and key <= KEY_Z:
 				typed += String.chr(key).to_lower()
 				if memory.has(typed.capitalize()) and tome.get(typed.capitalize(),0)>0:
-					shots.append([hero.position+hero.aim*14,hero.aim,typed])
+					if typed=="ward":
+						var field = get_parent()
+						if field.stamina>=20 and ward<=0:
+							field.stamina -= 20
+							ward = 6.0
+						else:
+							smoke_origin = hero.position
+							smoke = FIZZLE_DURATION
+					elif typed=="lantern":
+						lantern = 45.0
+					else:
+						shots.append([hero.position+hero.aim*14,hero.aim,typed])
 					casting = false
 				elif not memory.any(func(word): return word.to_lower().begins_with(typed)):
 					casting = false
@@ -337,6 +359,8 @@ func handle(event):
 	return opened or casting
 
 func _process(dt):
+	ward = maxf(0,ward-dt)
+	lantern = maxf(0,lantern-dt)
 	cast_help = maxf(0,cast_help-dt)
 	notice_time = maxf(0,notice_time-dt)
 	if not opened:
@@ -411,6 +435,10 @@ func icon(canvas,item,p,angle=0.0,outline=false,held=false):
 			rows[2] = "#y#BBBLy#"
 		if item==BRONZE[2]:
 			rows[4] = "#LLB##LL#"
+	elif item in SILK:
+		rows = ["..##...##..","##Js###sJ##","#bJMsWsMJb#","#DJ#www#JD#",".#Jw#W#wJ#.",".#DJwwwJD#.",".#JsDWDsJ#.",".#sDJWJDs#.",".#JDJsJDJ#.","..#######.."]
+		for j in SILK.find(item):
+			rows[8-j] = ".#D#J#J#D#."
 	elif item in LEGS:
 		rows = ["#########","#dyygyyd#","#ddpppdd#","#pd###pd#","#yd#.#yd#","#dd#.#dd#","#pd#.#pd#","#dd#.#dd#","####.####"]
 		if item!=LEGS[0]:
@@ -443,13 +471,20 @@ func icon(canvas,item,p,angle=0.0,outline=false,held=false):
 				if outline:
 					canvas.draw_rect(Rect2(pixel-Vector2.ONE,Vector2(3,3)),Color(0.83,0.92,1,0.19))
 				else:
-					canvas.draw_rect(Rect2(pixel,Vector2.ONE),Color("47bcff" if item=="Ice scroll" and c in ["r","g"] else HERO.COLORS[c] if item in BRONZE else COLORS[c]))
+					canvas.draw_rect(Rect2(pixel,Vector2.ONE),Color({"Ice scroll":"47bcff","Ward scroll":"8875ce","Lantern scroll":"59ad79"}.get(item,COLORS[c]) if c in ["r","g"] and item in SCROLLS else HERO.COLORS[c] if item in BRONZE else COLORS[c]))
 	canvas.draw_set_transform(Vector2.ZERO)
 
 func held_pose(slot: int) -> Transform2D:
 	return Transform2D(hero.aim.angle()+PI/2,hero.position+hero.hand_position(slot))
 
 func _draw():
+	if ward>0:
+		draw_arc(hero.position,17,0,TAU,24,Color("c8aeff"),1)
+		for i in 4:
+			var p = hero.position+Vector2.RIGHT.rotated(ward+i*PI/2)*17
+			draw_rect(Rect2(p.round()-Vector2.ONE,Vector2(3,3)),Color("e4d6ff"))
+	if lantern>0:
+		draw_circle(hero.position+Vector2(10,-18),3,Color("fff1ac"))
 	for id in loot:
 		if not get_parent().active_at(loot[id]):
 			continue

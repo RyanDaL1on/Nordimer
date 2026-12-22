@@ -50,6 +50,8 @@ func use(f):
 			for j in LAMPS.size():
 				if d.distance_to(LAMPS[j])<33:
 					state[0] = state[0]+1 if state[0]==j else 0
+					if state[0]==3:
+						f.gear.record_scroll("Ward scroll")
 					shrines[0].queue_redraw()
 					f.parish.say(f,[ "Ash falls. Begin again in the east.", "Now the dying sun.", "Last, the northern star.", WORDS[0]][state[0]])
 					return true
@@ -59,6 +61,8 @@ func use(f):
 			continue
 		if not state[i]:
 			state[i] = 1
+			if i==2:
+				f.gear.record_scroll("Lantern scroll")
 			f.gear.loot[REWARDS[i]+"|wild"+str(i)] = feet+Vector2(0,6)
 			f.gear.queue_redraw()
 			shrines[i].queue_redraw()

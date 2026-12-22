@@ -35,7 +35,7 @@ func run():
 	g.slots[6] = "Coin"
 	g.slots[7] = "Coin"
 	g.slots[8] = "Coin"
-	for scroll in g.SCROLLS:
+	for scroll in ["Fireball scroll","Ice scroll"]:
 		var id = 7 if scroll=="Ice scroll" else 8
 		f.change_room(true,id)
 		f.hero.position = f.relics.SPOTS[id][f.relics.selected[id]]

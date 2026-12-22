@@ -86,7 +86,7 @@ func buy(i):
 		storage.append_array(["","","","",""])
 
 func page_row(i,right=false):
-	return Rect2(252 if right else 83,95+i*34,145,28)
+	return Rect2(252 if right else 83,90+i*32,145,28)
 
 func read_book():
 	for i in gear.tome.size():

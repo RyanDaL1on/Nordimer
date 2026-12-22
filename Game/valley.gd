@@ -101,6 +101,26 @@ func _ready():
 		spur.add_point(door,Vector2.ZERO,OUT[i]*88)
 		spur.add_point(dest,Vector2(signf(door.x-dest.x)*58,0))
 		paths.append(spur.get_baked_points())
+	# Small independent canvas bounds keep distant motes and roads out of the draw list.
+	var motes = {}
+	rng.seed = 803
+	for i in 4500:
+		var p = Vector2(rng.randi_range(-3050,3500),rng.randi_range(-5000,2100))
+		if ground(p):
+			var cell = (p/450).floor()
+			if not motes.has(cell):
+				motes[cell] = []
+			motes[cell].append(p)
+	for group in motes.values():
+		var cloud = Node2D.new()
+		cloud.draw.connect(draw_motes.bind(cloud,group))
+		add_child(cloud)
+	for pair in [[33,"80573d"],[30,"a57651"],[22,"b88960"]]:
+		for line in paths:
+			for start in range(0,line.size()-1,60):
+				var strip = Node2D.new()
+				strip.draw.connect(draw_path.bind(strip,line.slice(start,start+61),pair))
+				add_child(strip)
 	for line in paths:
 		for start in range(0,line.size()-1,60):
 			var tile = Node2D.new()
@@ -261,15 +281,14 @@ func _draw():
 	grass_tile = ImageTexture.create_from_image(grass)
 	texture_repeat = TEXTURE_REPEAT_ENABLED
 	draw_texture_rect(grass_tile,Rect2(-3700,-5800,8400,8550),true)
-	for pair in [[33,"80573d"],[30,"a57651"],[22,"b88960"]]:
-		for line in paths:
-			draw_polyline(line,Color(pair[1]),pair[0])
-			for point in line:
-				draw_circle(point,pair[0]*0.5,Color(pair[1]))
-	# Close the far edges behind the mountain range.
 	rect(-4900,-6100,600,9100,"0e1729")
-	for i in 4500:
-		var p = Vector2(rng.randi_range(-3050,3500),rng.randi_range(-5000,2100))
-		if ground(p):
-			draw_circle(p,7,Color("dbff8015"))
-			rect(p.x,p.y,2,2,"e3fa99")
+
+func draw_motes(cloud,points):
+	for point in points:
+		cloud.draw_circle(point,7,Color("dbff8015"))
+		cloud.draw_rect(Rect2(point,Vector2(2,2)),Color("e3fa99"))
+
+func draw_path(strip,line,pair):
+	strip.draw_polyline(line,Color(pair[1]),pair[0])
+	for end in [line[0],line[-1]]:
+		strip.draw_circle(end,pair[0]*0.5,Color(pair[1]))

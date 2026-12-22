@@ -6,6 +6,7 @@ const BOX = FORT+Vector2(102,5)
 const WALLS = [Rect2(-80,-68,160,15),Rect2(-80,-66,18,85),Rect2(60,-66,20,85),Rect2(-80,8,52,15),Rect2(30,8,50,15)]
 var bridge := Vector2.ZERO
 var t := 0.0
+var reforming := 0.0
 var bubble := 0.0
 var focus := ""
 var world
@@ -37,6 +38,7 @@ func _process(dt):
 	if not visible:
 		return
 	t += dt
+	reforming = maxf(0,reforming-dt)
 	bubble = maxf(0,bubble-dt)
 	focus = target(world.hero.aim_point())
 	queue_redraw()
@@ -102,6 +104,11 @@ func draw_bridge():
 	if world.terrain.restored:
 		for j in range(-35,36,7):
 			var plank = span/2+j
+			if reforming>0:
+				var pulse = clampf(1.0-absf((2.4-reforming)*60-(j+35))/32.0,0,1)
+				draw_circle(Vector2(plank,0),29,Color(0.52,0.96,0.91,pulse*0.3))
+				for k in 5:
+					draw_rect(Rect2(plank+k-2,-fmod(k*11+60*t,61)+23,2,3),Color(0.8,1,0.9,pulse))
 			rect(plank,-28,7,56,"263849")
 			rect(plank,-27,6,54,"507581")
 			rect(plank,-26,1,53,"acc9b9")
@@ -117,7 +124,7 @@ func draw_bridge():
 			rect(span+26,y-16,7,4,"efaa59")
 	elif focus=="Bridge":
 		rect(span/2-35,-24,9,48,"fff6c538")
-	if bubble>0:
+	if bubble>0 and reforming<=0:
 		draw_set_transform(bridge+Vector2(clampf(world.hero.position.x-bridge.x,0,span/2-25),-16))
 		rect(-80,-57,119,23,"fff1cd")
 		rect(-79,-56,117,21,"201929")

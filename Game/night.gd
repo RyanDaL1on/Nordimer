@@ -39,6 +39,7 @@ func _ready():
 		candles.append(candle)
 	for i in [0,6]:
 		candles.append(lamp(world.trails.POINTS[i]+Vector2(23,3),66))
+	candles.append(lamp(world.terrain.TOWN+Vector2(-67,-6),80))
 	var road = world.terrain.road
 	for i in range(86,int(road.get_baked_length()),135):
 		var pose = road.sample_baked_with_rotation(i)
@@ -97,7 +98,15 @@ func indoors(room):
 		elif world.room_id==world.fen.ID:
 			tint.color = Color("a3c7bc")
 
+var travelling_light
 func _process(dt):
+	if world.gear.lantern>0 and not travelling_light:
+		travelling_light = lamp(Vector2.ZERO,138)
+		travelling_light.reparent(world,false)
+		travelling_light.color = Color("ffe29b")
+	if travelling_light:
+		travelling_light.visible = world.gear.lantern>0
+		travelling_light.position = world.hero.position+Vector2(10,-18)
 	var shots = world.gear.shots
 	while projectiles.size()<mini(shots.size(),6):
 		var beam = lamp(Vector2.ZERO,68)

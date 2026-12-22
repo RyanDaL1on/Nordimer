@@ -37,11 +37,12 @@ func run():
 	var g = f.gear
 	var legacy = f.snapshot()
 	legacy.erase("ruin_chest")
+	legacy.erase("beasts")
 	legacy.dogs = legacy.dogs.slice(0,11)
 	legacy.trees.append([f.VAULT.GATE,"Log"])
 	legacy.loot["Ruby"] = f.VAULT.GATE-Vector2(0,50)
 	f.resume_game(legacy)
-	assert(f.dogs.size()==17 and f.valid(g.loot.Ruby))
+	assert(f.dogs.size()==23 and f.valid(g.loot.Ruby))
 	assert(f.trees[-1].kind=="Log" and not f.new_site(f.trees[-1].position))
 	g.loot.erase("Ruby")
 	f.change_room(true)

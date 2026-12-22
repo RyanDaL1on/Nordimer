@@ -70,7 +70,8 @@ func harvest():
 		picked.append(i)
 	return true
 
-func recipe():
+func recipes():
+	var result = []
 	for row in RECIPES:
 		if world.room_id==9 and row.back() not in ["Salve","Night tonic","Elixir"]:
 			continue
@@ -79,28 +80,34 @@ func recipe():
 			if world.gear.slots.find(item,6)<0:
 				ready = false
 		if ready:
-			return row
-	return []
+			result.append(row)
+	return result
 
-func sale():
+func sales():
+	var result = []
 	for i in range(6,9):
 		if world.gear.slots[i] in PRICES:
-			return i
-	return -1
+			result.append(i)
+	return result
 
 func prompt():
 	if world.inside:
 		if world.room_id==9 and not rod:
 			return "B   Take Morwen’s reed rod"
 		if world.room_id==3:
-			var i = sale()
-			if i<0:
+			var offers = sales()
+			if offers.size()>1:
+				return "B   Choose goods to sell"
+			if offers.is_empty():
 				return "I buy fish, stew, tonics, fangs and rubies"
-			var item = world.gear.slots[i]
+			var item = world.gear.slots[offers[0]]
 			return "B   Sell %s for %d" % [item,PRICES[item]]
 		if world.room_id==9 or (world.room_id==0 and world.decor.target()=="Kitchenette"):
-			var row = recipe()
-			if row.size():
+			var options = recipes()
+			if options.size()>1:
+				return "B   Choose recipe"
+			if options.size():
+				var row = options[0]
 				return "B   "+" + ".join(row.slice(0,-1))+" → "+row.back()
 			return "Yarrow heals • Add fang to iris for tonic" if world.room_id==9 else "Bring fish, bone or venison with yarrow"
 	else:
@@ -109,14 +116,31 @@ func prompt():
 			return "E   Harvest"
 	return ""
 
-func use():
+var choices := []
+
+func choose(key):
+	var index = key-KEY_1
+	if key==KEY_ESCAPE:
+		choices.clear()
+	elif index>=0 and index<choices.size():
+		var option = choices[index]
+		choices.clear()
+		use(option)
+
+func use(selected=null):
 	if world.inside:
 		if world.room_id==9 and not rod:
 			rod = true
 			tell("Reed rod • B at pools and riverbanks")
 		elif world.room_id==3:
-			var i = sale()
-			if i>=0:
+			var offers = sales()
+			if selected==null and offers.size()>1:
+				choices = offers
+				return
+			if not offers.is_empty():
+				var i = offers[0] if selected==null else selected
+				if i not in offers:
+					return
 				var slots = world.gear.slots
 				var price = PRICES[slots[i]]
 				if slots.slice(6).count("")+1<price:
@@ -127,8 +151,14 @@ func use():
 					slots[slots.find("",6)] = "Coin"
 				tell("Sold for %d" % price)
 		elif world.room_id==9 or (world.room_id==0 and world.decor.target()=="Kitchenette"):
-			var row = recipe()
-			if row.size():
+			var options = recipes()
+			if selected==null and options.size()>1:
+				choices = options
+				return
+			if not options.is_empty():
+				var row = options[0] if selected==null else selected
+				if row not in options:
+					return
 				for item in row.slice(1,-1):
 					world.gear.slots[world.gear.slots.find(item,6)] = ""
 				world.gear.slots[world.gear.slots.find(row[0],6)] = row.back()
@@ -165,6 +195,22 @@ func _draw():
 	if world.panel.visible or world.gear.opened or world.gear.casting or world.lab.visible or world.health<=0:
 		return
 	var p = world.hero.position.round()+Vector2(0,-30)
+	if not choices.is_empty():
+		var origin = world.camera.position.round()-Vector2(126,65)
+		draw_rect(Rect2(origin,Vector2(252,48+choices.size()*18)),Color("12151afa"))
+		draw_rect(Rect2(origin,Vector2(252,48+choices.size()*18)),Color("ab8f60"),false)
+		var heading = "Sell goods" if world.room_id==3 else "Prepare"
+		draw_string(ThemeDB.fallback_font,origin+Vector2(12,19),heading+"       Esc to cancel",0,-1,11,Color("efca84"))
+		for j in choices.size():
+			var opt = choices[j]
+			var title
+			if opt is int:
+				var name_of_item = world.gear.slots[opt]
+				title = name_of_item+"    /    "+str(PRICES[name_of_item])+" coin"
+			else:
+				title = " + ".join(opt.slice(0,-1))+" → "+opt.back()
+			draw_string(ThemeDB.fallback_font,origin+Vector2(12,39+j*18),str(j+1)+"    "+title,0,-1,10,Color("f1e3c5"))
+		return
 	var msg = hint if timer>0 else prompt()
 	if line>=0:
 		msg = "B   Hook in gold"

@@ -34,6 +34,11 @@ func test():
 	f.inside = true
 	f.room_id = 3
 	a.use()
+	assert(a.choices.size()==2 and s[6]=="Fen eel")
+	a.choose(KEY_ESCAPE)
+	assert(a.choices.is_empty())
+	a.use()
+	a.choose(KEY_1)
 	assert(s[6]=="Coin")
 	s[8]="Bone"
 	a.use()
@@ -46,6 +51,8 @@ func test():
 	s[6] = "Raw deer meat"
 	s[7] = "Yarrow"
 	a.use()
+	assert(a.choices.size()==2)
+	a.choose(KEY_1)
 	assert(s[6]=="Hunter stew" and s[7]=="")
 	f.stamina = 0
 	f.gear.eat(6)

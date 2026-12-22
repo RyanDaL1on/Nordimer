@@ -75,6 +75,9 @@ func damage(s,amount):
 		s.frozen = 0
 		if s.boss:
 			slain = true
+			var gear = get_parent().gear
+			gear.loot["Widow mail|veyra"] = Vector2(0,-324)
+			gear.queue_redraw()
 			pools.clear()
 
 func tick(world,dt):
