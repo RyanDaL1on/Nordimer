@@ -8,6 +8,15 @@ Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design
 
 ![The cottage and the first stretch of forest trail](Images/Homes/CottageRoof.png)
 
+## Valley chapter playtest
+
+[Route map](Images/World/ValleyRoads.svg) · [Balance and acquisition table](ValleyBalance.csv) · [QA and remaining work](DEVELOPMENT.md)
+
+- **E** speaks to Enid east of the cottage or Venn on the north village road. Follow each six-stop trail and rotate its vane with E. **J** opens the journal. Bread and coins land at the sites even with full pockets.
+- In Candleville press **E** inside the forge or apothecary, then **1** or **2** within five seconds to spend a pocket coin. Oren sells an iron sword and leggings. Iva sells salve and bog iris. **B** sells the first eligible item. Talk to the mayor in the crowned hall.
+- **E** gathers yarrow and iris. **B** in Morwen’s hut grants the rod. At pools or the river press B to cast and again near center. At the kitchenette B makes the first available recipe. Morwen can mix medicines. Use food from inventory with E.
+- Blue skull stones lead to [Frost Crypt](Images/World/FrostRoad.png), amber to [Horned Vault](Images/World/AmberRoad.png). North of town enter the hollow from the south. Strike the silk or burn it. Dodge Veyra’s rush and leave venom pools quickly. Ice interrupts attacks. Victory grants 15 stamina capacity and the flute. Press E at the [bridge](Images/World/Span.png) to reach the checkpoint.
+
 ## Start here
 
 1. On Ryan's PC, open `C:\Users\ryanm\Downloads\Nordimer` and double-click [Play.cmd](Play.cmd). The launcher resolves both the engine and project relative to its own folder. It reports a missing engine or project before starting.
@@ -23,7 +32,7 @@ In the campaign, approach the door on the right side of the cottage. Press E nea
 
 [Valley overview](Images/World/Overview.png) and [webbed hollow](Images/World/Hollow.png)
 
-The main road runs 6,052 pixels from the cottage through the village clearing to the bridge. At 67 pixels per second, following the centerline takes about 90 seconds. The western and northern ridges wind along the land boundary. The river bends around the east and south. North of town at (2370, −3470), enter the ring of boulders from the south. The cave itself remains sealed.
+The main road runs 6,052 pixels from the cottage through the village clearing to the bridge. At 67 pixels per second, following the centerline takes about 90 seconds. The western and northern ridges wind along the land boundary. The river bends around the east and south. North of town at (2370, −3470), enter the ring of boulders from the south. Walk north into the cave mouth to enter Veyra’s den.
 
 The first load of an older valley regenerates the woodland and relocates the two distant camp patrols. Room IDs, quest completion, dungeon loot, inventory and equipment remain in the save. Custom props after the original cottage markers are retained where the new terrain permits. Older world coordinates can lead to different surroundings.
 
@@ -96,7 +105,7 @@ Stand near a furnishing and press E. Mouse buttons only operate the panel once i
 - Drag items between the ten chest slots and your gear or pockets. Transfers are immediate. Three starter coins are in the chest, including when loading a pre-furniture save.
 - Choose Sleep at the bed to heal and refill stamina. This replaces all outdoor creatures, including lab additions, with eight spear Tar, three archers and six deer. Loot, equipment and scenery remain. Death and sleep both restore both dungeon garrisons. Death leaves outdoor spawns alone.
 - The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Press E near the shopkeeper or counter. Each purchase costs one pocketed coin. The [mending bench](Images/Interface/MenderRanks.png) starts at level 1 and takes five seconds per repair at every level. Buy levels 2 and 3 separately. The bronze chest plate requires level 2. All other current equipment is level 1. A previously upgraded bench starts at level 2. The kitchenette upgrade shortens cooking to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
-- The forge faces west. Enter the apothecary, timber cottage, mossy stone house and twin-towered hall from the south. Each curved branch ends at a door. The sword and flask shops each have a wandering resident. The northeast house with a crown belongs to the mayor. These residents have no dialogue or trade. Walk south through the floor opening to leave any interior.
+- The forge faces west. Enter the apothecary, timber cottage, mossy stone house and twin-towered hall from the south. Each curved branch ends at a door. The sword and flask shops each have a wandering resident. The northeast house with a crown belongs to the mayor. Press E inside to speak. Walk south through the floor opening to leave any interior.
 
 ### Morwen and the southern fen
 
@@ -154,7 +163,7 @@ Use E near each puzzle stone. At the [first gate](Images/Dungeons/Runes.png), ma
 ### Region and wildlife
 
 - Fallen logs and stone clusters break up the forest away from the trail. The starting valley has a cottage clearing, over a thousand pines, oaks, logs, stumps, crags and smaller stones. Mountains bound the north and west. A river flows south along the east and bends west across the bottom. Some stretches hide the far bank.
-- A 6,052-pixel trail connects the house to Candleville and the bridge. Torches mark the road through moonlit trees and drifting fog. The three shops and mayor’s house have interiors. Two private homes remain closed.
+- A 6,052-pixel trail connects the house to Candleville and the bridge. Torches mark the road through moonlit trees and drifting fog. The three shops and mayor’s house have interiors. Both private homes have residents.
 - Five Tar spear guards patrol randomized routes in designated outlying areas. Nearby players draw pursuit. Guards use local eight-way pathfinding around obstacles and return toward patrol after losing interest. Tar has four health. A spear can hit during its forward thrust.
 - Six deer wander at 20 px/s and flee at 56 px/s, with a 0.28 s burst at 88 px/s every 3.5 to 5 seconds while fleeing. Each has two health and drops one raw deer meat on death. Defeated creatures stay gone until sleep. Flat World starts without creatures.
 
@@ -243,11 +252,11 @@ The campaign autosaves about every two seconds, on focus loss, on return to the 
 
 ## Test and inspect a build
 
-From the repository root in PowerShell, run the fifteen suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
+From the repository root in PowerShell, run the twenty suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
 
 ```powershell
 $godot = '.\Tools\Godot_v4.8-stable_win64_console.exe'
-$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test','gothic_test','fen_test'
+$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test','gothic_test','fen_test','activities_test','brood_test','crossing_test','parish_test','wayfarers_test'
 $originalAppData = $env:APPDATA
 try {
     $env:APPDATA = Join-Path $PWD 'Tools'
@@ -337,5 +346,5 @@ These are directions and known gaps, not a task queue for the next chat. Confirm
 
 - **Survival loop.** More armor types, recipes and a renewable coin supply remain open. Death retains items.
 - **World atmosphere.** Spell lighting and audio remain open. Audio was explicitly deferred.
-- **Settlement and progression.** Two private homes, more dialogue, wider trade, further quests, village defense, the rulers, dungeons and story sequences remain open.
+- **Settlement and progression.** More dialogue, wider trade, further quests, village defense, the rulers, dungeons and story sequences remain open.
 - **Balance and production.** Playtest patrol placement, combat feedback, resource scarcity and performance on larger maps. No release build is included in Git.

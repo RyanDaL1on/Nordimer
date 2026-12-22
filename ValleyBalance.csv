@@ -1,0 +1,35 @@
+Category,Name,HP,Damage,Energy cost,Windup / swing (s),Recovery (s),Buy,Sell,Source and effects
+Weapon,Iron sword,,2,15,0.32,,1,,Oren • 35% swing to impact
+Weapon,Axe,,3,10,0.464,,,,34 reach
+Weapon,Saber,,2,15,0.2688,,,,57 degree spread setting
+Weapon,Frostbrand,,2,15,0.32,,,,Frost Crypt
+Armor,Leather leggings,,,,,,1,,Oren • 2 hits • tier 1
+Armor,Bronze chest plate,,,,,,,,Horned Vault • 2 hits • tier 2
+Armor,Steel-toed boots,,,,,,,,Ruined fort • 2 hits • tier 1
+Armor,Iron helmet,,,,,,,,2 hits • tier 1
+Enemy,Spiderling,3,1,,0.56,1.16,,,Web hollow • bite lasts up to 0.33 s
+Boss,Veyra,18,1,,0.74,1.16,,,Lunge • phase changes at 9 HP
+Boss,Veyra enraged,9,1,,0.74,0.88,,,Alternate venom • 3 s pool • 0.8 s recovery after venom
+Spell,Fireball vs brood,,3,,,,,,54 px area • burns silk
+Spell,Ice vs brood,,1,,,,,,Freeze 1.35 s and cancel attack
+Tool,Reed rod,,,,,,,,B in Morwen’s hut • permanent
+Fish,Silver dace,,,,,,,1,River
+Fish,Fen eel,,,,,,,1,Marsh
+Fish,Goldfin,,,,,,,2,Within 0.035 of center
+Ingredient,Yarrow,,,,,,,,Roadside • E
+Ingredient,Bog iris,,,,,,1,,Marsh or Iva
+Ingredient,Fang,,,,,,,1,Night tonic
+Trade,Ruby,,,,,,,3,Sell at apothecary
+Recipe,Salve,,,,,,1,,Yarrow • +1 HP
+Recipe,Seared fish,,,,,,,,Any fish • +45 energy
+Recipe,Bone broth,,,,,,,,Bone • +30 energy
+Recipe,Hunter stew,,,,,,,2,Raw deer meat + yarrow • +1 HP and 60 energy
+Recipe,Night tonic,,,,,,,2,Bog iris + fang • +1 HP and 120 energy
+Recipe,Elixir,,,,,,,,Bog iris • +120 energy
+Quest,The stolen bell,,,,,,,,Enid • bread at third stop and 3 coins at chapel
+Quest,A trapper’s son,,,,,,,,Venn • bread at third stop and 3 coins at shelter
+Quest,Bridge flute,,,,,,,,Veyra • +15 capacity and E at bridge
+Furniture,Mending bench,,,,,,1,,Per upgrade • level 1 to 3 matches armor tier
+Furniture,Bed,,,,,,1,,Per upgrade • +15 capacity
+Furniture,Kitchenette,,,,,,1,,3 s venison cook • B for field recipes
+Furniture,Chest,,,,,,1,,15 slots
