@@ -8,6 +8,8 @@ func in_view(p):
 	return get_viewport_rect().grow(-22).has_point(screen)
 
 func tick(dt):
+	if leaving_cover(dt):
+		return
 	if hp<=0 or frozen>0:
 		super.tick(dt)
 		return

@@ -17,6 +17,12 @@ Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design
 - **E** gathers yarrow and iris. **B** in Morwen’s hut grants the rod. At pools or the river press B to cast and again near center. At the kitchenette B prepares a recipe. When multiple recipes or sale items are available, choose by number or cancel with Escape. Morwen can mix medicines. Use food from inventory with E.
 - Blue skull stones lead to [Frost Crypt](Images/World/FrostRoad.png), amber to [Horned Vault](Images/World/AmberRoad.png). North of town enter the hollow from the south. Strike the silk or burn it. Dodge Veyra’s rush and leave venom pools quickly. Ice interrupts attacks. Victory grants 15 stamina capacity and the flute. Press E at the [bridge](Images/World/Span.png) to reach the checkpoint.
 
+### Pockets and interaction
+
+Matching coins, gems, food, medicine, fish, herbs, fangs and bones stack automatically. Drag a stack to move all of it. Right-click to drop one. Purchases and crafting consume only what they need. Weapons, keys and armor stay separate. Dim white highlights indicate nearby interactions. Use E for the highlighted object or B for cooking, fishing and trade.
+
+On the blue road, two Tar spear fighters and one archer rush out of cover once per campaign. The [sealed funeral cart](Images/Interface/BellSeal.png) is part of Enid’s bell quest.
+
 ### Field notes
 
 The northwest monastery grants Ward and 10 additional stamina capacity when its braziers are lit in order. The drowned shrine teaches Lantern. Learn each at the home tome and choose three spells to remember. Type Ward after F to spend 20 stamina for six seconds of protection against one damage point. Lantern lights the way for 45 seconds. Watch for grey wolves flanking in the woods and bog leeches lunging at close range.
@@ -52,7 +58,7 @@ Avoid cartoon proportions, oversized heads and eyes, toy-like weapons, candy col
 
 Nordimer inherits his late father's property in Tillia. Three Rulers of the Night have cast the land into endless night. The intended journey is to protect the nearby village, explore dangerous places for equipment and magic, defeat the rulers and restore the family home. The house supports healing, storage and upgrades. This premise guides the work. The current New Game goes directly to the cottage without an introduction.
 
-The [title screen](Images/Interface/Menu.png) uses local Old English Text MT and the inscriptions use Gabriola with serif fallbacks. The [village](Images/World/VillagePlan.png) has individual roof profiles and shop fronts. The [stilt hut](Images/World/Fen.png) sits in a larger fen that reaches the southern riverbank. Older saves retain collected lily indices as the remaining flowers move to their new pools.
+The [menu](Images/Interface/ScriptMenu.png), panels and dialogue share the Gabriola script face with local serif fallbacks. The [village](Images/World/VillagePlan.png) has individual roof profiles and shop fronts. The [stilt hut](Images/World/Fen.png) sits in a larger fen that reaches the southern riverbank. Older saves retain collected lily indices as the remaining flowers move to their new pools.
 
 ### Campaign activity and movement
 
@@ -108,7 +114,7 @@ The inventory has helmet, chest, legs, boots, two hands, three pockets and three
 Stand near a furnishing and press E. Mouse buttons only operate the panel once it opens. Escape closes the panel. The book on the right opens the [spell tome](Images/Interface/Tome.png).
 
 - Drag damaged armor from the bottom row onto the mending bench, or raw deer meat onto the kitchenette. The five-second bar completes automatically and returns the result to the same slot. Closing early or reloading leaves the original item intact. Hover over pocketed roast venison and press E to heal one wound.
-- Drag items between the ten chest slots and your gear or pockets. Transfers are immediate. Three starter coins are in the chest, including when loading a pre-furniture save.
+- Drag items between the ten chest slots and your gear or pockets. Transfers are immediate. Three starter coins share one [stack](Images/Interface/StackChest.png) in the chest, including when loading a pre-furniture save.
 - Choose Sleep at the bed to heal and refill stamina. This replaces all outdoor creatures, including lab additions, with eight spear Tar, three archers and six deer. Loot, equipment and scenery remain. Death and sleep both restore both dungeon garrisons. Death leaves outdoor spawns alone.
 - The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Press E near the shopkeeper or counter. Each purchase costs one pocketed coin. The [mending bench](Images/Interface/MenderRanks.png) starts at level 1 and takes five seconds per repair at every level. Buy levels 2 and 3 separately. The bronze chest plate requires level 2. Widow mail dropped by Veyra requires level 3 and absorbs four points. Other current equipment is level 1. A previously upgraded bench starts at level 2. The kitchenette upgrade shortens cooking to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
 - The forge faces west. Enter the apothecary, timber cottage, mossy stone house and twin-towered hall from the south. Each curved branch ends at a door. The sword and flask shops each have a wandering resident. The northeast house with a crown belongs to the mayor. Press E inside to speak. Walk south through the floor opening to leave any interior.
@@ -258,11 +264,11 @@ The campaign autosaves about every two seconds, on focus loss, on return to the 
 
 ## Test and inspect a build
 
-From the repository root in PowerShell, run the twenty-five suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
+From the repository root in PowerShell, run the twenty-six suites with the local console executable. Substitute the full path to an existing compatible executable on another machine. Tests run in separate processes. The menu suite uses its own uniquely named save. This block temporarily routes logs and test saves to the ignored Tools folder, then restores the shell's normal APPDATA setting.
 
 ```powershell
 $godot = '.\Tools\Godot_v4.8-stable_win64_console.exe'
-$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test','gothic_test','fen_test','activities_test','brood_test','crossing_test','parish_test','wayfarers_test','beast_test','charms_test','reliquaries_test','night_test','wilds_test'
+$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test','gothic_test','fen_test','activities_test','brood_test','crossing_test','parish_test','wayfarers_test','beast_test','charms_test','reliquaries_test','night_test','wilds_test','polish_test'
 $originalAppData = $env:APPDATA
 try {
     $env:APPDATA = Join-Path $PWD 'Tools'

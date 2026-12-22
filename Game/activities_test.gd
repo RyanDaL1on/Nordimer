@@ -42,10 +42,10 @@ func test():
 	assert(s[6]=="Coin")
 	s[8]="Bone"
 	a.use()
-	assert(s[7]=="Goldfin")
+	assert(s[7]=="" and s[8]=="Bone" and f.gear.stacks.count(s,6)==3)
 	s[8]=""
-	a.use()
-	assert(s.slice(6)==["Coin","Coin","Coin"])
+	for i in 3:
+		f.gear.stacks.take(s,6)
 	f.room_id = 0
 	f.hero.position = Vector2(65,-14)
 	s[6] = "Raw deer meat"

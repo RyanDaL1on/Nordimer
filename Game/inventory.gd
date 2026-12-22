@@ -46,9 +46,16 @@ func pointer(event):
 					selected = -1
 
 func label(s,x,y,size=10,color=TEXT):
-	var font := ThemeDB.fallback_font
-	var width := font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+	var font = preload("res://script_font.gd").get_face()
+	size += 4
+	var width = font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
 	draw_string(font,Vector2(round(x-width/2),y),s,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
+
+func badge(p,n):
+	if n>1:
+		var width = 6+str(n).length()*6
+		draw_rect(Rect2(p.x+15-width,p.y+3,width,12),Color("0c0914ed"))
+		label(str(n),p.x+15-width/2.0,p.y+13,10,GOLD)
 
 func box(rect,border):
 	draw_rect(rect,INK)
@@ -124,6 +131,7 @@ func _draw():
 		var item = gear.slots[i]
 		if item != "":
 			gear.icon(self,item,p,0.68 if item in gear.WEAPONS else 0.0)
+			badge(p,gear.stacks.count(gear.slots,i))
 		elif i==1:
 			label("Chest",p.x,p.y+3,9)
 		elif i==2:
@@ -136,7 +144,7 @@ func _draw():
 		gear.icon(self,gear.slots[selected],cursor)
 	elif hover_name()!="":
 		var title = hover_name()
-		var w = ceili(ThemeDB.fallback_font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,11).x)+16
+		var w = ceili(preload("res://script_font.gd").get_face().get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x)+16
 		var x = clampi(roundi(cursor.x)+10,4,476-w)
 		var y = clampi(roundi(cursor.y)-26,4,244)
 		box(Rect2(x,y,w,20),GOLD)

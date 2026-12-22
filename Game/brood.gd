@@ -196,10 +196,10 @@ func _draw():
 			draw_arc(s.aim,20,0,TAU,30,Color("cced74"),2)
 		spider(s)
 	if slain:
-		draw_string(ThemeDB.fallback_font,Vector2(-151,-376),"Flute recovered   ·   E at the broken bridge",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("ffdda6"))
-		draw_string(ThemeDB.fallback_font,Vector2(-66,-353),"Stamina capacity +15",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("ffdda6"))
+		draw_string(preload("res://script_font.gd").get_face(),Vector2(-151,-376),"Flute recovered   ·   E at the broken bridge",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("ffdda6"))
+		draw_string(preload("res://script_font.gd").get_face(),Vector2(-66,-353),"Stamina capacity +15",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("ffdda6"))
 	else:
-		draw_string(ThemeDB.fallback_font,Vector2(-65,-450),"Veyra, the Bell Widow",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("d2b399"))
+		draw_string(preload("res://script_font.gd").get_face(),Vector2(-65,-450),"Veyra, the Bell Widow",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("d2b399"))
 
 func spider(s):
 	var size = 1.65 if s.boss else 0.7

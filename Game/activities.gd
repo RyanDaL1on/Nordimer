@@ -54,11 +54,9 @@ func tell(message):
 	timer = 2.4
 
 func give(item):
-	var index = world.gear.slots.find("",6)
-	if index<0:
+	if not world.gear.stacks.add(world.gear.slots,item):
 		tell("Make room in your pockets")
 		return false
-	world.gear.slots[index] = item
 	tell(item)
 	return true
 
@@ -90,32 +88,6 @@ func sales():
 			result.append(i)
 	return result
 
-func prompt():
-	if world.inside:
-		if world.room_id==9 and not rod:
-			return "B   Take Morwen’s reed rod"
-		if world.room_id==3:
-			var offers = sales()
-			if offers.size()>1:
-				return "B   Choose goods to sell"
-			if offers.is_empty():
-				return "I buy fish, stew, tonics, fangs and rubies"
-			var item = world.gear.slots[offers[0]]
-			return "B   Sell %s for %d" % [item,PRICES[item]]
-		if world.room_id==9 or (world.room_id==0 and world.decor.target()=="Kitchenette"):
-			var options = recipes()
-			if options.size()>1:
-				return "B   Choose recipe"
-			if options.size():
-				var row = options[0]
-				return "B   "+" + ".join(row.slice(0,-1))+" → "+row.back()
-			return "Yarrow heals • Add fang to iris for tonic" if world.room_id==9 else "Bring fish, bone or venison with yarrow"
-	else:
-		var p = world.hero.position+world.FEET
-		if herb(p)>=0:
-			return "E   Harvest"
-	return ""
-
 var choices := []
 
 func choose(key):
@@ -143,12 +115,9 @@ func use(selected=null):
 					return
 				var slots = world.gear.slots
 				var price = PRICES[slots[i]]
-				if slots.slice(6).count("")+1<price:
-					tell("Make room for %d coins" % price)
+				if not world.gear.stacks.exchange(slots,[i],"Coin",price):
+					tell("Pockets full")
 					return
-				slots[i] = "Coin"
-				for j in price-1:
-					slots[slots.find("",6)] = "Coin"
 				tell("Sold for %d" % price)
 		elif world.room_id==9 or (world.room_id==0 and world.decor.target()=="Kitchenette"):
 			var options = recipes()
@@ -159,9 +128,12 @@ func use(selected=null):
 				var row = options[0] if selected==null else selected
 				if row not in options:
 					return
-				for item in row.slice(1,-1):
-					world.gear.slots[world.gear.slots.find(item,6)] = ""
-				world.gear.slots[world.gear.slots.find(row[0],6)] = row.back()
+				var inputs = []
+				for ingredient in row.slice(0,-1):
+					inputs.append(world.gear.slots.find(ingredient,6))
+				if not world.gear.stacks.exchange(world.gear.slots,inputs,row.back()):
+					tell("Pockets full")
+					return
 				tell(row.back())
 		return
 	var p = world.hero.position+world.FEET
@@ -200,7 +172,7 @@ func _draw():
 		draw_rect(Rect2(origin,Vector2(252,48+choices.size()*18)),Color("12151afa"))
 		draw_rect(Rect2(origin,Vector2(252,48+choices.size()*18)),Color("ab8f60"),false)
 		var heading = "Sell goods" if world.room_id==3 else "Prepare"
-		draw_string(ThemeDB.fallback_font,origin+Vector2(12,19),heading+"       Esc to cancel",0,-1,11,Color("efca84"))
+		draw_string(preload("res://script_font.gd").get_face(),origin+Vector2(12,19),heading+"       Esc to cancel",0,-1,15,Color("efca84"))
 		for j in choices.size():
 			var opt = choices[j]
 			var title
@@ -209,9 +181,9 @@ func _draw():
 				title = name_of_item+"    /    "+str(PRICES[name_of_item])+" coin"
 			else:
 				title = " + ".join(opt.slice(0,-1))+" → "+opt.back()
-			draw_string(ThemeDB.fallback_font,origin+Vector2(12,39+j*18),str(j+1)+"    "+title,0,-1,10,Color("f1e3c5"))
+			draw_string(preload("res://script_font.gd").get_face(),origin+Vector2(12,39+j*18),str(j+1)+"    "+title,0,-1,14,Color("f1e3c5"))
 		return
-	var msg = hint if timer>0 else prompt()
+	var msg = hint if timer>0 else ""
 	if line>=0:
 		msg = "B   Hook in gold"
 		draw_rect(Rect2(p+Vector2(-40,4),Vector2(80,4)),Color("1a1923"))
@@ -219,7 +191,7 @@ func _draw():
 		draw_rect(Rect2(p+Vector2(round(marker()*80)-40,3),Vector2(2,6)),Color.WHITE)
 		draw_line(anchor+Vector2(4,-12),anchor+Vector2(13,-29),Color("b88755"),1)
 	if msg!="":
-		var font = ThemeDB.fallback_font
-		var width = font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,8).x
+		var font = preload("res://script_font.gd").get_face()
+		var width = font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
 		draw_rect(Rect2(p+Vector2(-width/2-4,-10),Vector2(width+8,13)),Color("12151ae8"))
-		draw_string(font,p-Vector2(width/2,0),msg,HORIZONTAL_ALIGNMENT_LEFT,-1,8,Color("efdab7"))
+		draw_string(font,p-Vector2(width/2,0),msg,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("efdab7"))

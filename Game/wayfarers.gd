@@ -85,7 +85,7 @@ func interact():
 		var stage := i%6
 		message = CLUES[i]
 		if steps[branch]<stage:
-			message = "A seal. Ask "+("Enid by the road east of home." if branch==0 else "Venn by the north road in town.")
+			message = ("The bell cart bears a wax seal. Ask " if i==4 else "Ask ")+("Enid by the road east of home." if branch==0 else "Venn by the north road in town.")
 		elif steps[branch]==stage:
 			if DIALS.has(i):
 				turns[branch] = (turns[branch]+1)%4
@@ -105,7 +105,7 @@ func interact():
 	return false
 
 func line_at(y,s,color="decb9d",size=13):
-	page.draw_string(ThemeDB.fallback_font,Vector2(18,y),s,HORIZONTAL_ALIGNMENT_CENTER,444,size,Color(color))
+	page.draw_string(preload("res://script_font.gd").get_face(),Vector2(18,y),s,HORIZONTAL_ALIGNMENT_CENTER,444,size+4,Color(color))
 
 func write():
 	if book:
@@ -202,15 +202,40 @@ func paint(m,i):
 					box(m,x-1,y+2,2,10,dark)
 					box(m,x-3,y+5,6,2,dark)
 		4:
-			for y in [-19,-14,-9]:
-				box(m,-22,y,42,4,oak)
-				box(m,-22,y,42,1,pale)
-			for x in [-14,13]:
-				m.draw_circle(Vector2(x,-5),7,Color(dark))
-				m.draw_circle(Vector2(x,-5),5,Color(pale),false,2)
+			# Oak funeral bier, iron-bound wheels and the sexton's wax stamp.
+			beam(m,-19,-12,35,-19,dark,5)
+			beam(m,-19,-13,35,-20,pale,2)
+			for j in 3:
+				box(m,-23,-20+j*4,46,5,dark)
+				box(m,-22,-19+j*4,44,3,oak)
+				box(m,-21,-19+j*4,42,1,pale)
+			for x in [-16,16]:
+				box(m,x-1,-21,3,12,iron)
+				m.draw_circle(Vector2(x,-6),10,Color(dark))
+				for j in 8:
+					var end = Vector2.RIGHT.rotated(j*PI/4)*8
+					beam(m,x,-6,x+end.x,-6+end.y,pale,1)
+				m.draw_circle(Vector2(x,-6),8,Color("825232"),false,2)
+				m.draw_circle(Vector2(x,-6),9,Color("a3a2a0"),false,1)
+				box(m,x-2,-8,5,5,dark)
+				box(m,x-1,-7,3,3,pale)
 			if not lit:
-				box(m,-6,-30,12,11,pale)
-				box(m,-9,-22,18,3,glow)
+				m.draw_circle(Vector2(0,-40),3,Color("d79743"),false,2)
+				for j in 16:
+					var w = 4+mini(3,j)+maxi(0,j-10)
+					box(m,-w,-38+j,w*2+1,1,dark)
+					box(m,1-w,-38+j,w*2-2,1,"945329")
+					box(m,2-w,-38+j,w-1,1,"da9842")
+					box(m,3-w,-38+j,2,1,"f9d888")
+				box(m,-13,-24,27,4,dark)
+				box(m,-12,-24,25,2,"efb451")
+				for side in [-1,1]:
+					beam(m,0,-15,side*4,-4,"8b2434",3)
+				m.draw_circle(Vector2(0,-13),6,Color("461529"))
+				m.draw_circle(Vector2(0,-14),5,Color("b53938"))
+				m.draw_circle(Vector2(0,-14),4,Color("ef7653"),false,1)
+				box(m,-1,-17,2,7,"691824")
+				box(m,-3,-15,6,2,"691824")
 		7,9:
 			for x in [-24,22]:
 				box(m,x,-36,4,35,oak)

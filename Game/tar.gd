@@ -127,7 +127,25 @@ func impact():
 	if closest.distance_to(world.hero.position)<=WIDTH and clear_line(origin,world.hero.position):
 		world.spear_hit(facing)
 
+var sortie := Vector2.ZERO
+var sortie_time := 0.0
+
+func leaving_cover(dt):
+	if sortie_time<=0 or hp<=0 or frozen>0 or flash>0:
+		return false
+	sortie_time -= dt
+	facing = position.direction_to(sortie)
+	phase += dt*15
+	stepping = true
+	position = world.travel(position,facing*minf(89*dt,position.distance_to(sortie)))
+	if position.distance_to(sortie)<2:
+		sortie_time = 0
+	queue_redraw()
+	return true
+
 func tick(dt):
+	if leaving_cover(dt):
+		return
 	if frozen>0 and hp>0:
 		frozen = maxf(0,frozen-dt)
 		modulate = Color("62dafa") if frozen>0 else Color.WHITE

@@ -129,7 +129,7 @@ func draw_bridge():
 		rect(-80,-57,119,23,"fff1cd")
 		rect(-79,-56,117,21,"201929")
 		rect(-29,-34,5,4,"ffeacc")
-		draw_string(ThemeDB.fallback_font,Vector2(-70,-41),"The road is sealed." if world.terrain.restored else "Silk binds the span.",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("fff1cd"))
+		draw_string(preload("res://script_font.gd").get_face(),Vector2(-70,-41),"The road is sealed." if world.terrain.restored else "Silk binds the span.",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("fff1cd"))
 
 func draw_fort():
 	draw_set_transform(FORT)

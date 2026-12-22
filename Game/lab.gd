@@ -201,7 +201,7 @@ func rect(x,y,w,h,c):
 	draw_rect(Rect2(x,y,w,h),c)
 
 func text_at(s,x,y,size,color,align=HORIZONTAL_ALIGNMENT_LEFT,width=-1):
-	draw_string(ThemeDB.fallback_font,Vector2(x,y),s,align,width,size,color)
+	draw_string(preload("res://script_font.gd").get_face(),Vector2(x,y),s,align,width,size+3,color)
 
 func button(x,y,w,s,active=false):
 	rect(x,y,w,18,MINT if active else SLATE)

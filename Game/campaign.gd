@@ -103,6 +103,7 @@ func _physics_process(dt):
 				vault.tick(self,dt)
 			if room_id==brood.ID:
 				brood.tick(self,dt)
+			ambush.check(self)
 			tick_arrows(dt)
 		return
 	collapse += dt
@@ -181,6 +182,8 @@ func stream_props():
 		live_props[prop] = tree
 		add_child(tree)
 
+var ambush := preload("res://frost_ambush.gd").new()
+
 func grove():
 	mortal = true
 	other_room = {"loot":{gear.BREAD:Vector2(-42,18)}}
@@ -228,6 +231,7 @@ func grove():
 		add_child(house)
 	market.setup(VALLEY.TOWN)
 	terrain.add_child(market)
+	add_child(preload("res://interaction_light.gd").new())
 	add_child(relics)
 	relics.hide()
 	var rng := RandomNumberGenerator.new()
@@ -255,6 +259,7 @@ func grove():
 				plant(p,woodland(p))
 	for pair in [[Vector2(74,-42),"Oak"],[Vector2(-55,86),"Log"],[Vector2(86,62),"Crag"],[Vector2(-186,64),"Oak"],[Vector2(-209,-77),"Stump"],[Vector2(25,-94),"Stones"]]:
 		plant(pair[0],pair[1])
+	ambush.plant_cover(self)
 	decor.world = self
 	add_child(decor)
 	decor.hide()
@@ -279,6 +284,8 @@ func grove():
 	for camp in sites.CAMPS:
 		night.lamp(camp,84)
 	initial_trees = trees.size()
+	gear.stacks.normalize(chest,1)
+	gear.stacks.normalize(ruin_chest,2)
 	populate()
 
 func new_site(p):
@@ -540,6 +547,8 @@ func room_state() -> Dictionary:
 	for dog in dogs:
 		if dog.hp>0:
 			enemies.append([dog.position,dog.hp,dog.facing,dog is DEER,dog.patrol,dog.waypoint,dog is WATCH,dog is ARCHER])
+			if dog is TAR and dog.sortie_time>0:
+				enemies.back().append_array(["sortie",dog.sortie,dog.sortie_time])
 			if dog is BEAST:
 				enemies.back().append_array([dog.kind,dog.home])
 	var pines := []
@@ -567,6 +576,10 @@ func load_enemy(entry):
 	if entry.size()>=6:
 		dog.patrol = entry[4]
 		dog.waypoint = entry[5]
+	if entry.size()==11 and entry[8]=="sortie":
+		dog.sortie = entry[9]
+		dog.sortie_time = entry[10]
+		dog.pursuit = 6
 	dog.hp = entry[1]
 	dog.facing = entry[2]
 
@@ -692,6 +705,8 @@ func snapshot() -> Dictionary:
 	data["wayfarers"] = [trails.steps.duplicate(),trails.turns.duplicate()]
 	data["foraging"] = [activities.rod,activities.picked.duplicate()]
 	data.reliquaries = relics.selected.duplicate()
+	data.ambush = ambush.sprung
+	data.stacks = gear.stacks.extra.duplicate(true)
 	data.beasts = true
 	data.silk_reward = true
 	data.mayor = parish.asked
@@ -890,7 +905,12 @@ func resume_game(data: Dictionary):
 	stamina = minf(stamina,capacity())
 	camera.zoom = Vector2.ONE*tuning["Zoom"]
 	lab.serial = data.serial
+	ambush.sprung = data.get("ambush",false)
 	gear.slots = data.slots
+	gear.stacks.extra = data.get("stacks",[{},{},{}]).duplicate(true)
+	gear.stacks.normalize(gear.slots,0)
+	gear.stacks.normalize(chest,1)
+	gear.stacks.normalize(ruin_chest,2)
 	gear.memory = data.memory
 	relics.migrate(self,data)
 	gear.tome = data.get("tome",{})
@@ -914,6 +934,8 @@ func resume_game(data: Dictionary):
 		if generated_pines.has(place) and (trails.clear_site(place) or wilds.clear_site(place)):
 			continue
 		kept.append(entry)
+	if not data.has("ambush"):
+		kept.append_array(ambush.COVER)
 	woodland_state.trees = kept
 	if not data.has("beasts") and not woodland_state.dogs.any(func(e): return e.size()==10):
 		for kind in 2:

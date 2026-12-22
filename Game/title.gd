@@ -2,7 +2,7 @@ extends Node2D
 
 const GOLD = Color("f4cf87")
 const LIGHT = Color("fff3cb")
-var lettering = SystemFont.new()
+var lettering = preload("res://script_font.gd").get_face()
 var flow := 0.0
 var host
 var available := false
@@ -21,7 +21,6 @@ func _process(dt):
 			queue_redraw()
 
 func _ready():
-	lettering.font_names = PackedStringArray(["Old English Text MT","Gabriola","Georgia"])
 	selected = 1 if available else 0
 
 func choose(i):
@@ -64,7 +63,7 @@ func _input(event):
 				queue_redraw()
 
 func label(s,x,y,size,color):
-	draw_string(ThemeDB.fallback_font,Vector2(x-220,y),s,HORIZONTAL_ALIGNMENT_CENTER,440,size,color)
+	draw_string(preload("res://script_font.gd").get_face(),Vector2(x-220,y),s,HORIZONTAL_ALIGNMENT_CENTER,440,size+5,color)
 
 func px(x,y,w,h,c):
 	draw_rect(Rect2(round(x),round(y),w,h),Color(c))
@@ -141,7 +140,7 @@ func landscape():
 func _draw():
 	landscape()
 	for j in [4,2,0]:
-		draw_string(lettering,Vector2(0,78+j),"Nordimer",HORIZONTAL_ALIGNMENT_CENTER,480,72,[LIGHT,GOLD,Color("7d473b"),GOLD,Color("161221")][j])
+		draw_string(lettering,Vector2(0,78+j),"Nordimer",HORIZONTAL_ALIGNMENT_CENTER,480,88,[LIGHT,GOLD,Color("7d473b"),GOLD,Color("161221")][j])
 	draw_line(Vector2(165,99),Vector2(315,99),Color("a78457"))
 	draw_colored_polygon(PackedVector2Array([Vector2(235,99),Vector2(240,94),Vector2(245,99),Vector2(240,104)]),GOLD)
 	var list := choices if confirming else buttons

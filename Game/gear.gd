@@ -37,6 +37,7 @@ const PAPER = [
 	".#pwwwrwgp#.",".#pwrrrwgp#.",".#prrgrrgp#.",".#pwrgrwgp#.",".#pwwwwwgp#.",
 	"#gggggggggd#","#pwwwwwwppd#",".##########."]
 var loot := {HELMET:Vector2(-10,-58), SWORD:Vector2(-64,12), SCROLL:Vector2(67,-14)}
+var stacks := preload("res://stacks.gd").new()
 var slots := ["","","","","","","","",""]
 const BRONZE = ["Bronze chest plate","Dented bronze plate","Broken bronze plate"]
 const STEEL = ["Steel-toed boots","Dented steel boots","Broken steel boots"]
@@ -180,7 +181,7 @@ func closest():
 	var dot = hero.aim_point()
 	var full = slots.find("",6)<0
 	for item in loot:
-		if full and not SCROLLS.has(item.get_slice("|",0)):
+		if full and not stacks.accepts(slots,item.get_slice("|",0)) and not SCROLLS.has(item.get_slice("|",0)):
 			continue
 		if hero.position.distance_to(loot[item])>get_parent().tuning["Pickup radius"]:
 			continue
@@ -201,10 +202,8 @@ func pickup():
 		loot.erase(near)
 		closest()
 		return
-	var pocket := slots.find("",6)
-	if pocket < 0:
+	if not stacks.add(slots,found):
 		return
-	slots[pocket] = near.get_slice("|",0)
 	loot.erase(near)
 	closest()
 
@@ -226,7 +225,7 @@ func drop_item(index):
 		p = fallback
 	world.lab.serial += 1
 	loot[slots[index]+"|"+str(world.lab.serial)] = p
-	slots[index] = ""
+	stacks.take(slots,index)
 	if swing>0 and index==active_hand:
 		swing = 0
 		hero.punch = 0
@@ -243,11 +242,11 @@ func eat(index):
 			field.stamina = minf(field.capacity(),field.stamina+effect[1])
 			hero.injured = field.health<2
 			hero.queue_redraw()
-			slots[index] = ""
+			stacks.take(slots,index)
 		return
 	if index<6 or slots[index] not in [BREAD,COOKED] or get_parent().health!=1:
 		return
-	slots[index] = ""
+	stacks.take(slots,index)
 	get_parent().health = 2
 	hero.injured = false
 	hero.queue_redraw()
@@ -290,9 +289,7 @@ func fits(item, index):
 func transfer(a,b):
 	if not fits(slots[a],b) or not fits(slots[b],a):
 		return false
-	var previous = slots[a]
-	slots[a] = slots[b]
-	slots[b] = previous
+	stacks.move(slots,a,0,slots,b,0)
 	sync_helmet()
 	hero.queue_redraw()
 	return true
@@ -495,7 +492,7 @@ func _draw():
 			angle = PI/2
 		draw_rect(Rect2(p+Vector2(-8,7),Vector2(16,3)),Color("10132988"))
 		p.y += round(sin(hero.time*3))
-		if near == id:
+		if hero.position.distance_to(loot[id])<=get_parent().tuning["Pickup radius"] and (SCROLLS.has(item) or stacks.accepts(slots,item)):
 			for radius in [13,10]:
 				draw_circle(p,radius,Color(1,1,1,0.055+0.015*sin(hero.time*6)))
 			icon(self,item,p,angle,true)

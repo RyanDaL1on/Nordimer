@@ -45,9 +45,9 @@ func drop(a,b):
 	if mode in ["Chest","Ruins"] and b>=0:
 		if (a<9 and not gear.fits(item(b),a)) or (b<9 and not gear.fits(item(a),b)):
 			return
-		var old = item(a)
-		put(a,item(b))
-		put(b,old)
+		var bag = 2 if mode=="Ruins" else 1
+		gear.stacks.move(gear.slots if a<9 else storage,a if a<9 else a-9,0 if a<9 else bag,
+			gear.slots if b<9 else storage,b if b<9 else b-9,0 if b<9 else bag)
 		gear.sync_helmet()
 	elif b==-2 and ((mode==GOODS[0] and gear.repaired(item(a))!=item(a) and gear.tier(item(a))<=bench_level()) or (mode==GOODS[1] and item(a)==gear.MEAT)):
 		source = a
@@ -57,7 +57,10 @@ func tick(dt):
 		return
 	elapsed += dt
 	if elapsed>=duration:
-		put(source,gear.repaired(item(source)) if mode==GOODS[0] else gear.COOKED)
+		if mode==GOODS[0]:
+			put(source,gear.repaired(item(source)))
+		elif not gear.stacks.exchange(gear.slots,[source],gear.COOKED):
+			world.activities.tell("Pockets full")
 		gear.sync_helmet()
 		source = -1
 		elapsed = 0
@@ -75,12 +78,12 @@ func buy(i):
 		return
 	if i==3:
 		if world.bed_level<3:
-			gear.slots[coin] = ""
+			gear.stacks.take(gear.slots,coin)
 			world.bed_level += 1
 		return
 	if (i==0 and bench_level()>=3) or (i!=0 and GOODS[i] in world.upgrades):
 		return
-	gear.slots[coin] = ""
+	gear.stacks.take(gear.slots,coin)
 	world.upgrades.append(GOODS[i])
 	if i==2:
 		storage.append_array(["","","","",""])
@@ -195,7 +198,7 @@ func _draw():
 			label(["Lv. "+str(mini(3,bench_level()+1)),"3 s cooking","15 slots","+15 stamina"][i],269,r.position.y+21)
 			var owned = world.bed_level==3 if i==3 else (bench_level()>=3 if i==0 else GOODS[i] in world.upgrades)
 			label("Owned" if owned else "1 coin",346,r.position.y+21,10,GOLD)
-		label("Pocket coins   "+str(gear.slots.count("Coin")),240,221,12)
+		label("Pocket coins   "+str(gear.slots.count("Coin")+gear.stacks.extra[0].get("Coin",0)),240,221,12)
 		return
 	if mode not in ["Chest","Ruins"]:
 		label("Drag worn armor here" if mode==GOODS[0] else "Drag raw venison here",240,62)
@@ -212,6 +215,7 @@ func _draw():
 		box(r,GOLD if i==hover else Color("817484"))
 		if item(i)!="" and i!=source and i!=selected:
 			gear.icon(self,item(i),r.get_center())
+			badge(r.get_center(),gear.stacks.count(gear.slots,i) if i<9 else gear.stacks.count(storage,i-9,2 if mode=="Ruins" else 1))
 		if i<9:
 			label(["Helm","Chest","Legs","Boots","Left","Right","Bag 1","Bag 2","Bag 3"][i],r.get_center().x,234,9)
 	if selected>=0:

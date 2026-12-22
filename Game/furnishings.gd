@@ -178,10 +178,15 @@ func furniture(key,r,display=false):
 			block(33,-12,2,3,"fff4bc")
 	draw_set_transform(Vector2.ZERO)
 
+func resident_position(id):
+	if id in [2,3,4,5]:
+		return Vector2(roundi(71*sin(t*0.73+id)),roundi(14*sin(t*1.46+id)))
+	return Vector2(0,-31)
+
 func resident(id):
 	var walking = id in [2,3,4,5]
-	var x = roundi(71*sin(t*0.73+id)) if walking else 0
-	var y = roundi(14*sin(t*1.46+id)) if walking else -31
+	var x = resident_position(id).x
+	var y = resident_position(id).y
 	var step = roundi(sin(t*10)*2) if walking else 0
 	draw_set_transform(Vector2(x,y))
 	block(-9,-2,19,4,"21162788")

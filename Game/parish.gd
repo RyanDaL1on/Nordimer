@@ -40,7 +40,9 @@ func buy(world,key):
 	if pocket<0:
 		say(world,"Bring a coin in your pocket.")
 	else:
-		world.gear.slots[pocket] = item
+		if not world.gear.stacks.exchange(world.gear.slots,[pocket],item):
+			say(world,"Pockets full.")
+			return true
 		say(world,"Purchased "+item+".")
 		world.gear.queue_redraw()
 	offer = 0

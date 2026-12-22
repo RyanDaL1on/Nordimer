@@ -86,7 +86,7 @@ func run():
 	await snap("Ruins",sites.FORT)
 	key(KEY_E)
 	assert(f.panel.visible and f.panel.mode=="Ruins")
-	assert(f.ruin_chest.count("Coin")==2 and f.ruin_chest.has("Bone"))
+	assert(g.stacks.count(f.ruin_chest,f.ruin_chest.find("Coin"),2)==2 and f.ruin_chest.has("Bone"))
 	await snap("Cache",sites.FORT)
 	f.panel.drop(9,3)
 	assert(g.slots[3]==g.STEEL[0])
