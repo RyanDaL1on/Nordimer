@@ -101,12 +101,13 @@ func run():
 	mouse(panel.REST.get_center(),true)
 	assert(field.health==2 and field.other_room.dogs.size()==17)
 	field.change_room(false)
-	for id in [1,2,3,6]:
+	for id in range(1,7):
 		var door = field.terrain.buildings[id]
-		field.hero.position = door+Vector2(18,-13)
-		field.hero.aim = Vector2.LEFT
+		var out = field.VALLEY.OUT[id]
+		field.hero.position = door+out*18-field.FEET
+		field.hero.aim = -out
 		use()
-		field.advance(0.12,Vector2.LEFT,false,false)
+		field.advance(0.12,-out,false,false)
 		assert(field.inside and field.room_id==id)
 		await capture("Room"+str(id))
 		if id==1:
@@ -129,7 +130,7 @@ func run():
 		assert(field.room_id==id and field.chest[3]=="Iron helmet" and field.upgrades.size()==3)
 		field.hero.position = Vector2(0,44)
 		field.advance(0.32,Vector2.DOWN,false,false)
-		assert(not field.inside and field.hero.position==door+Vector2(22,-13))
+		assert(not field.inside and field.hero.position==door+out*22-field.FEET)
 	field.change_room(true)
 	field.panel.start("Kitchenette")
 	field.gear.slots[6] = field.gear.MEAT

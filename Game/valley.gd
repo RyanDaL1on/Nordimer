@@ -20,6 +20,7 @@ func section(p: Vector2,outward: Vector2,width: float):
 
 const CAVE = Vector2(2370,-3470)
 const BRIDGE_Y = -1060
+var span := 0.0
 var bridge: Vector2
 var south_origin: float
 
@@ -36,6 +37,7 @@ func _init():
 	for y in range(-5860,861,16):
 		section(Vector2(east(y),y),Vector2.RIGHT,244+100*cos(y*0.006))
 	bridge = Vector2(east(BRIDGE_Y),BRIDGE_Y)
+	span = roundf(244+100*cos(BRIDGE_Y*0.006))
 	var pivot = river[-1]-Vector2(1150,0)
 	for j in range(1,101):
 		var radial = Vector2.RIGHT.rotated(j*PI/200)
@@ -54,11 +56,22 @@ func _init():
 			tangent = Vector2.UP
 		road.add_point(route[i],-tangent*length,tangent*length)
 	trail = road.get_baked_points()
-	for y in [-1550,-1810,-2070]:
-		buildings.append(Vector2(1680,y))
-		buildings.append(Vector2(2110,y))
+	buildings.append_array([Vector2(1670,-1550),Vector2(2005,-1588),Vector2(1490,-1710),Vector2(2140,-1750),Vector2(1650,-1940),Vector2(1990,-1978)])
+
+# Door normals point out toward the road.
+const OUT = [Vector2.RIGHT,Vector2.RIGHT,Vector2.LEFT,Vector2.DOWN,Vector2.DOWN,Vector2.DOWN,Vector2.DOWN]
+const WIDTH = [0,0,0,67,47,57,87]
+
+func southern_bank(x):
+	if x>south_origin:
+		return 860+sqrt(maxf(0,1150*1150-pow(x-south_origin,2)))
+	var j = (south_origin-x)/16
+	return 2010+160*sin(j*0.045)+70*sin(j*0.093)
 
 func ground(feet: Vector2) -> bool:
+	var deck = feet-bridge
+	if absf(deck.y)<27 and deck.x>=-42 and deck.x<span*0.5-25:
+		return true
 	if feet.x<west(feet.y) or feet.y<north(feet.x):
 		return false
 	if feet.y<=860:
@@ -66,8 +79,12 @@ func ground(feet: Vector2) -> bool:
 	return Geometry2D.is_point_in_polygon(feet,land)
 
 func blocked(feet: Vector2) -> bool:
-	for door in buildings:
-		if footprint(feet-door):
+	for i in buildings.size():
+		var p = feet-buildings[i]
+		if i>=3:
+			if absf(p.x)<WIDTH[i] and p.y<3 and p.y> -68:
+				return true
+		elif footprint(p*Vector2(OUT[i].x,1)):
 			return true
 	return footprint((feet-preload("res://fen.gd").DOOR)/0.76)
 
@@ -167,11 +184,13 @@ func _draw():
 	texture_repeat = TEXTURE_REPEAT_ENABLED
 	draw_texture_rect(grass_tile,Rect2(-3700,-5800,8400,8550),true)
 	var paths := [trail]
-	for door in buildings.slice(1):
-		var end := Vector2(TOWN.x,door.y+72)
-		if door.x<TOWN.x:
-			paths.append(PackedVector2Array([Vector2(1610,door.y+72),end]))
-		paths.append(PackedVector2Array([door,door+Vector2(65,0),door+Vector2(65,72),end]))
+	for i in range(1,buildings.size()):
+		var door = buildings[i]
+		var spur = Curve2D.new()
+		var dest = road.get_closest_point(door+OUT[i]*95)
+		spur.add_point(door,Vector2.ZERO,OUT[i]*88)
+		spur.add_point(dest,Vector2(signf(door.x-dest.x)*58,0))
+		paths.append(spur.get_baked_points())
 	for pair in [[33,"80573d"],[30,"a57651"],[22,"b88960"]]:
 		for line in paths:
 			draw_polyline(line,Color(pair[1]),pair[0])

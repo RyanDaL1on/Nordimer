@@ -18,7 +18,7 @@ func clear_site(p):
 	for camp in CAMPS:
 		if p.distance_to(camp)<115:
 			return true
-	return Rect2(-116,-122,264,203).has_point(p-FORT) or Rect2(-100,-48,165,96).has_point(p-bridge)
+	return Rect2(-116,-122,264,203).has_point(p-FORT) or Rect2(-110,-75,195,185).has_point(p-bridge)
 
 func blocked(p):
 	for r in WALLS:
@@ -27,7 +27,7 @@ func blocked(p):
 	return Rect2(-15,-4,31,13).has_point(p-BOX)
 
 func target(dot):
-	if world.hero.position.distance_to(bridge-Vector2(38,0))<=world.tuning["Pickup radius"] or Rect2(-50,-21,45,42).has_point(dot-bridge):
+	if Rect2(-62,-55,world.terrain.span*0.5+63,87).has_point(world.hero.position-bridge):
 		return "Bridge"
 	if world.hero.position.distance_to(BOX)<=world.tuning["Pickup radius"] or Rect2(-16,-17,32,25).has_point(dot-BOX):
 		return "Ruins"
@@ -46,6 +46,8 @@ func rect(x,y,w,h,c):
 
 func _draw():
 	for camp in CAMPS:
+		if not world.active_at(camp):
+			continue
 		draw_set_transform(camp)
 		for r in range(7,0,-1):
 			draw_circle(Vector2.ZERO,r*7,Color("ff8a3210"))
@@ -61,29 +63,52 @@ func _draw():
 			rect(-9+j*3,-h/2,3,h/2,"ffe576")
 		for j in 6:
 			rect(roundi(7*sin(j+t*3)),-15-int(t*19+j*7)%33,2,2,"ffbd57")
+	if world.active_at(bridge) or world.active_at(bridge+Vector2(world.terrain.span,0)):
+		draw_bridge()
+	if not world.active_at(FORT):
+		return
+	draw_fort()
+
+func draw_bridge():
 	draw_set_transform(bridge)
-	for y in [-17,14]:
-		rect(-48,y,110,6,"392331")
-		rect(-48,y,108,2,"b7774a")
-	for x in range(-47,56,8):
-		var y = -15 if x<24 else -9
-		rect(x,y,7,32 if x<24 else 16,"633929")
-		rect(x,y,5,30 if x<24 else 14,"b27949")
-		rect(x+1,y+2,2,2,"392431")
-		rect(x+1,y+7,1,9,"805031")
-		rect(x+4,y+6,1,6,"d09862")
-		rect(x+2,y+14,2,1,"4d2f2a")
-	for x in [-44,13]:
-		for y in [-16,16]:
-			rect(x,y-14,6,18,"412332")
-			rect(x,y-15,6,4,"cc9663")
+	var span = world.terrain.span
+	for side in [-1,1]:
+		var start = -53 if side<0 else span+53
+		var length = int(span/2+30)
+		for y in [-31,25]:
+			rect(start if side<0 else start-length,y,length,8,"251727")
+		for j in range(0,length-6,7):
+			var x = start+j if side<0 else start-j-7
+			rect(x,-29,7,58,"42232b")
+			rect(x,-28,6,55,"8a5133" if j%3 else "9d6941")
+			rect(x,-28,1,54,"ce965a")
+			for k in 5:
+				rect(x+2+k%3,-24+posmod(k*19+j,40),1,7,"643727")
+			for y in [-21,20]:
+				rect(x+2,y,2,2,"39262b")
+		for y in [-29,27]:
+			var x = start if side<0 else start-length+5
+			rect(x,y-11,length-5,6,"311e28")
+			rect(x,y-11,length-5,2,"d89956")
+			for j in range(0,length,27):
+				var post = start-side*j
+				rect(post-4,y-17,8,23,"351e26")
+				rect(post-3,y-16,5,21,"75412d")
+				rect(post-4,y-17,8,4,"daa267")
+				rect(post-4,y-10,8,3,"444052")
+		for j in 7:
+			var x = start-side*(length-7)
+			draw_line(Vector2(x,-24+8*j),Vector2(x-side*(5+j%3*4),-20+8*j),Color("b87849"),4)
 	if focus=="Bridge":
-		rect(-48,-19,44,39,"fff6c52e")
+		rect(span/2-35,-24,9,48,"fff6c538")
 	if bubble>0:
+		draw_set_transform(bridge+Vector2(clampf(world.hero.position.x-bridge.x,0,span/2-25),-16))
 		rect(-80,-57,119,23,"fff1cd")
 		rect(-79,-56,117,21,"201929")
 		rect(-29,-34,5,4,"ffeacc")
 		draw_string(ThemeDB.fallback_font,Vector2(-70,-41),"This looks fixable.",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("fff1cd"))
+
+func draw_fort():
 	draw_set_transform(FORT)
 	for r in WALLS:
 		for j in range(0,int(r.size.y),8):

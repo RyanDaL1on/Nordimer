@@ -1,6 +1,7 @@
 extends Node2D
 
 var room := 0
+var plot := 0
 var style := 0
 var shop := 0
 var opened := false
@@ -129,7 +130,9 @@ func _draw():
 		rect(-15,81,30,10,"15111c")
 		rect(-14,81,28,3,"c58c54")
 		return
-	if shop==5:
+	if plot>=3:
+		village_home()
+	elif shop==5:
 		stilt_hut()
 	else:
 		exterior()
@@ -342,3 +345,102 @@ func frontage():
 					rect(-122,22,85,8,"403021")
 					for j in 26:
 						rect(-122+3*j,16-j%4,3,8,"648148")
+
+func masonry(x,y,w,h):
+	rect(x,y,w,h,"322f39")
+	for row in range(0,h,7):
+		var left = 0
+		while left<w:
+			var width = mini(w-left,rng.randi_range(11,20))
+			rect(x+left,y+row,width-1,6,["62616a","77737a","827875","555964"][rng.randi()%4])
+			rect(x+left,y+row,width-1,1,"9d958d")
+			rect(x+left+2,y+row+4,2,1,"46414a")
+			left += width
+
+func gable(center,base,width,height,planks,trim):
+	for j in height:
+		var half = int(width*(1-j/float(height)))
+		rect(center-half,base-j,2*half+1,1,planks if j%6 else "35242d")
+		for signum in [-1,1]:
+			var edge = center+signum*half
+			rect(edge-4,base-j,9,2,"211d29")
+			rect(edge-3,base-j,6,1,trim if j%7 else "452c30")
+	rect(center-2,base-height,4,height,"40292c")
+	rect(center-width,base,width*2,4,"301f27")
+
+func tiled_roof(x,y,w,h,colors):
+	for j in range(h):
+		var inset = roundi((h-j)*0.42)
+		rect(x+inset,y+j,w-inset*2,1,colors[0])
+		if j%7==0:
+			rect(x+inset,y+j,w-inset*2,1,colors[1])
+		for col in range(x+inset+3,x+w-inset-4,13):
+			rect(col+(j/7)%2*5,y+j,1,1,colors[2])
+	rect(x-1,y+h,w+2,5,"201a26")
+	rect(x,y+h,w,1,colors[2])
+
+func village_home():
+	var w = preload("res://valley.gd").WIDTH[plot]
+	rect(-w-4,-5,w*2+8,12,"17162099")
+	match plot:
+		3:
+			# Apothecary with a plaster front, blue slate and herb baskets.
+			rect(-w,-53,w*2,54,"c6ae90")
+			for x in [-66,-24,21,61]:
+				beam(x,-53,56)
+			tiled_roof(-74,-104,148,50,["47617b","27354a","91b4b9"])
+			gable(0,-51,28,34,"9b896f","698e99")
+			for x in [-47,44]:
+				window(x,-27)
+				rect(x-15,-10,30,9,"644235")
+				for i in 17:
+					rect(x-15+i*2,-13-i%4,3,7,"476336")
+					rect(x-15+i*2,-16-i%4,2,2,"cc83af")
+			for x in range(-68,66,4):
+				var h = rng.randi_range(2,16)
+				rect(x,-53,4,h,"354631")
+				rect(x,-53,2,h-2,"839054")
+			rect(-8,-54,16,14,"322331")
+			rect(-2,-53,4,6,"8ef3ce")
+			rect(-5,-48,10,6,"6fc9ac")
+		4:
+			wood(-w,-54,w*2,55)
+			for x in [-47,-18,15,43]:
+				beam(x,-55,57)
+			gable(0,-52,53,48,"744436","ac5c43")
+			window(-32,-24)
+			rect(23,-36,18,24,"33232b")
+			for i in 5:
+				rect(24+3*i,-35,2,21,"8d543b")
+			draw_line(Vector2(24,-15),Vector2(39,-34),Color("be7548"),3)
+		5:
+			masonry(-w,-55,w*2,56)
+			masonry(21,-109,17,63)
+			rect(18,-113,23,6,"34303a")
+			tiled_roof(-63,-88,126,36,["52584c","34352e","858350"])
+			gable(-23,-51,35,37,"514238","6a6546")
+			for x in [-34,33]:
+				window(x,-25)
+			for x in range(-57,57,3):
+				var h = rng.randi_range(3,25)
+				rect(x,-54,3,h,"394932")
+				rect(x,-53,2,h/2,"808946")
+		6:
+			# The mayor's hall has twin stone towers and a vaulted timber porch.
+			masonry(-w,-71,w*2,70)
+			tiled_roof(-89,-123,178,53,["69394a","342537","ac6360"])
+			for x in [-67,67]:
+				masonry(x-19,-92,38,91)
+				gable(x,-93,22,54,"533348","9e6259")
+				window(x,-55)
+				rect(x-7,-36,14,31,"862340")
+				rect(x-2,-32,4,23,"e6b566")
+				rect(x-5,-27,10,3,"e6b566")
+			gable(0,-59,41,41,"674032","ab7250")
+			for x in [-33,27]:
+				beam(x,-56,57)
+			for x in [-8,0,8]:
+				rect(x-3,-51,6,9,"eac16c")
+			rect(-11,-44,22,3,"ffdd8c")
+	doorway(Transform2D.IDENTITY)
+	draw_set_transform(Vector2.ZERO)

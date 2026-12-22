@@ -37,8 +37,15 @@ func _ready():
 		if base.distance_to(world.DOOR)<112:
 			base.y += 52
 		torches.append(lamp(base-Vector2(0,24),91))
-	for door in world.terrain.buildings:
-		for offset in [Vector2(-99,22),Vector2(-59,22),Vector2(15,-7)]:
+	for id in world.terrain.buildings.size():
+		var door = world.terrain.buildings[id]
+		var offsets = [Vector2(-99,22),Vector2(-59,22),Vector2(15,-7)]
+		if id==2:
+			offsets = [Vector2(99,22),Vector2(59,22),Vector2(-15,-7)]
+		elif id>=3:
+			var width = world.terrain.WIDTH[id]-18
+			offsets = [Vector2(-width,-15),Vector2(width,-15)]
+		for offset in offsets:
 			lamp(door+offset,76)
 			var spill := Sprite2D.new()
 			spill.texture = glow
@@ -70,9 +77,16 @@ func _process(dt):
 	if not visible:
 		return
 	t += dt
+	for child in get_children():
+		if child is Node2D:
+			child.visible = world.active_at(child.position)
 	for pair in mist:
+		if not pair[0].visible:
+			continue
 		pair[0].position.x = pair[1].x+45*sin(t*0.14+pair[1].y*0.014)
 	for light in torches:
+		if not light.visible:
+			continue
 		light.energy = 1.12+0.09*sin(t*13+light.position.x)+0.05*sin(t*21)
 	queue_redraw()
 
@@ -89,6 +103,8 @@ func shadow(p,light,width,length):
 
 func _draw():
 	for light in torches:
+		if not light.visible:
+			continue
 		var p = light.position
 		var base = p+Vector2(0,24)
 		shadow(world.hero.position+world.FEET,base,6,23)

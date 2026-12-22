@@ -26,15 +26,14 @@ func _ready():
 	ground.show_behind_parent = true
 
 func within(p):
-	if absf(p.x)>2370 or p.y<160 or p.y>1870:
+	if p.y<160 or p.y>2250 or p.x<world.terrain.west(p.y) or p.x>world.terrain.south_origin+1150:
 		return false
 	var edge = 175+absf(p.x)*0.36+sin(p.x*0.006)*52+sin(p.x*0.012)*21
-	if p.y<edge or p.distance_to(CAMPS[0])<85 or p.x<world.terrain.west(p.y)+85:
-		return false
-	var bank = 2010+160*sin((world.terrain.south_origin-p.x)*0.045/16)+70*sin((world.terrain.south_origin-p.x)*0.093/16)
-	return p.y<bank-75 and absf(p.x)<2140+110*sin(p.y*0.006)
+	return p.y>=minf(edge,1100) and p.distance_to(CAMPS[0])>85 and p.y<world.terrain.southern_bank(p.x)-8
 
 func clearing(p):
+	if p.y>=1080:
+		return true
 	if within(p):
 		return true
 	if Rect2(-38,100,110,420).has_point(p) or Rect2(-154,235,226,226).has_point(p):
@@ -148,6 +147,8 @@ func _process(dt):
 
 func _draw():
 	for p in LILIES:
+		if not world.active_at(p):
+			continue
 		if stage>1 or LILIES.find(p) in found:
 			continue
 		draw_set_transform(p)
@@ -164,7 +165,7 @@ func _draw():
 		draw_arc(TASKS[stage>>1][focus],12 if stage==1 else 17,0,TAU,24,Color("ffe598b0"),1)
 	for j in 420:
 		var p = Vector2(-2000+posmod(j*113,4000),260+posmod(j*71,1550))+Vector2(sin(t+j),cos(t*0.7+j))*6
-		if not within(p):
+		if not world.active_at(p) or not within(p):
 			continue
 		draw_circle(p,5,Color("b9ff7914"))
 		draw_rect(Rect2(p.round(),Vector2(2,2)),Color(0.8,1,0.5,0.5+0.42*sin(t*2+j)))
@@ -177,12 +178,15 @@ func patch(x,y,w,h,c):
 func paint():
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 229
-	for y in range(160,1870,14):
-		for x in range(-2260,2260,22):
-			if not within(Vector2(x,y)) or not within(Vector2(x+23,y+15)):
+	for y in range(160,2250,14):
+		for x in range(-3230,3970,22):
+			if not within(Vector2(x,y)):
+				continue
+			var depth = minf(15,minf(world.terrain.southern_bank(x),world.terrain.southern_bank(x+23))-y-7)
+			if depth<=0:
 				continue
 			var fade = rng.randf_range(0.73,0.95)
-			ground.draw_rect(Rect2(x,y,23,15),Color(0.18,0.26,0.18,fade*0.94))
+			ground.draw_rect(Rect2(x,y,23,depth),Color(0.18,0.26,0.18,fade*0.94))
 			if rng.randf()<0.22:
 				patch(x,y,5,1,"79844a85")
 			if rng.randf()<0.17:
@@ -191,8 +195,8 @@ func paint():
 					patch(x+k*2,y-h,1,h,"7b8544" if k%2 else "344126")
 					patch(x+k*2-1,y-h,1,2,"a69247")
 	var pools = LILIES+[Vector2(-324,432),Vector2(-46,515),Vector2(146,372),Vector2(340,406),Vector2(545,302),Vector2(717,426),Vector2(845,274),Vector2(945,464),Vector2(927,360),Vector2(651,243),Vector2(-173,485),Vector2(119,267),Vector2(152,489),Vector2(-192,268)]
-	for row in range(470,1820,167):
-		for col in range(-2090,2200,225):
+	for row in range(470,2220,167):
+		for col in range(-3000,3770,225):
 			if rng.randf()<0.24:
 				continue
 			var p = Vector2(col+rng.randi_range(-72,72),row+rng.randi_range(-54,54))

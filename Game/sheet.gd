@@ -9,7 +9,7 @@ func run():
 	root.size = Vector2i(960,540)
 	var hero = preload("res://hero.gd")
 	for row in 8:
-		for frame in 10:
+		for frame in 11:
 			var actor = hero.new()
 			actor.position = Vector2(16+32*frame,16+32*row)
 			actor.helmet = frame == 9
@@ -19,6 +19,9 @@ func run():
 			actor.travel = actor.aim
 			actor.moving = frame < 8
 			actor.phase = frame*TAU/8
+			if frame==10:
+				actor.punch = 0.4
+				actor.punch_dir = actor.aim
 			actor.show_indicator = false
 			root.add_child(actor)
 	await process_frame
@@ -27,6 +30,7 @@ func run():
 	sheet.save_png(preload("res://preview_path.gd").path("Walk"))
 	save_poses(256,"Idle")
 	save_poses(288,"Helmet")
+	save_poses(320,"Punch")
 	quit()
 
 func save_poses(x: int, title: String):

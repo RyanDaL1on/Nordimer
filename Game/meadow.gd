@@ -67,6 +67,9 @@ func valid(p: Vector2) -> bool:
 func can_place(_p,_item):
 	return true
 
+func active_at(p):
+	return not mortal or Rect2(hero.position-Vector2(480,270)/1.15,Vector2(960,540)/1.15).has_point(p)
+
 func plant(p,kind="Pine"):
 	var tree = PINE.new()
 	tree.world = self
@@ -133,7 +136,7 @@ func tick_dogs(dt):
 	for i in range(dogs.size()-1,-1,-1):
 		if not is_instance_valid(dogs[i]):
 			dogs.remove_at(i)
-		else:
+		elif active_at(dogs[i].position):
 			dogs[i].tick(dt)
 			if dogs[i].is_queued_for_deletion():
 				dogs.remove_at(i)
@@ -161,6 +164,9 @@ func sort_actors():
 	hero.z_index = 2500+roundi((hero.position.y+13)*0.44)
 	gear.z_index = hero.z_index+1
 	for dog in dogs:
+		dog.visible = active_at(dog.position)
+		if not dog.visible:
+			continue
 		dog.z_index = 2500+roundi((dog.position.y+13)*0.44)
 
 func _process(_dt):

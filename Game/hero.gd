@@ -59,8 +59,24 @@ func hand_position(slot: int) -> Vector2:
 	var near_arm := slot == (5 if pose.w in [3,6,7] else 4)
 	var arm = -1 if near_arm else 1
 	var side = arm*(-1 if mirrored else 1)
-	var sway = arm*sin(phase)*1.22 if moving else 0.0
-	return Vector2(side*6,4.5+pose.z*0.65)-travel*Vector2(sway*(-1 if mirrored else 1),sway)
+	return wrist(side,pose.z*0.65)
+
+func wrist(side,bob):
+	var stride = sin(phase)*side if moving else 0.0
+	return Vector2(side*6.25,3.8+bob-absf(stride)*0.65)-travel*stride*1.65
+
+func sleeve(side,bob,mirror):
+	var shoulder = Vector2(side*5.0,-5.4+bob)
+	var hand = wrist(side*mirror,bob)*Vector2(mirror,1)
+	var elbow = shoulder.lerp(hand,0.55)+Vector2(side*0.75,0)
+	var cuff = elbow.lerp(hand,0.61)
+	segment(shoulder,elbow,4.1,"15121b")
+	segment(elbow,cuff,4.5,"15121b")
+	segment(cuff,hand,3.4,"15121b")
+	segment(shoulder,elbow,3.1,"c7bdae")
+	segment(elbow,cuff,3.4,"a69c95")
+	segment(elbow-Vector2(0.5,0),cuff-Vector2(0.5,0.5),1.7,"ded3bb")
+	segment(hand,hand,2.2,"ce906d")
 
 var punch := 0.0
 var punch_dir := Vector2.RIGHT
@@ -68,16 +84,18 @@ var punch_dir := Vector2.RIGHT
 func punch_arm(x: int,y: int,mirror: int):
 	var reach := smoothstep(0,0.36,punch)*(1.0-smoothstep(0.43,1,punch))
 	var shoulder := Vector2(x+2,y+2)
-	var target := Vector2(punch_dir.x*mirror,punch_dir.y)*18
-	var fist := (shoulder+Vector2(0,5)).lerp(target,reach)
-	var elbow := shoulder.lerp(fist,0.48)+Vector2(-2,2)*(1.0-reach)
-	for layer in 2:
-		for j in 15:
-			var u := j/14.0
-			var p := shoulder.lerp(elbow,u*2) if u<0.5 else elbow.lerp(fist,u*2-1)
-			var c := "w" if j<7 else ("g" if j<10 else ("b" if j<12 else "S"))
-			var size := 5-layer*2
-			draw_rect(Rect2(p.round()-Vector2.ONE*floorf(size/2.0),Vector2.ONE*size),Color(COLORS["#" if layer==0 else c]))
+	var axis := Vector2(punch_dir.x*mirror,punch_dir.y)
+	var target := shoulder*0.4+axis*14.5
+	var fist := (shoulder+Vector2(0,9)).lerp(target,reach)
+	var elbow := shoulder.lerp(fist,0.48)+Vector2(signf(shoulder.x)*2,2)*(1.0-reach)
+	var cuff = elbow.lerp(fist,0.57)
+	segment(shoulder,elbow,4.3,"17131d")
+	segment(elbow,cuff,4.6,"17131d")
+	segment(cuff,fist,3.8,"17131d")
+	segment(shoulder,elbow,3.2,"d4c9b9")
+	segment(elbow,cuff,3.4,"afa59a")
+	segment(cuff,fist,2.4,"84523e")
+	segment(fist,fist,2.9,"e0a47d")
 
 const ART = preload("res://gothic.gd")
 
@@ -131,7 +149,7 @@ func leg(points,dir,side):
 	var hip = points[0]
 	var knee = points[1]
 	var heel = points[2]
-	var toe = heel+Vector2(dir.x*2.6+side*(0.5 if moving else 1.25),0.45+dir.y*0.8)
+	var toe = heel+Vector2(dir.x*2.8+side*(0.35 if moving else 1.25),dir.y*1.65)
 	segment(hip,knee,4.6,"110e18")
 	segment(knee,heel,3.7,"110e18")
 	segment(heel,toe,3.6,"110e18")
@@ -139,8 +157,12 @@ func leg(points,dir,side):
 	segment(hip-Vector2(0.5,0),knee-Vector2(0.5,0),1.5,"5c4140")
 	segment(knee,heel,2.6,"382524")
 	segment(knee.lerp(heel,0.38),knee.lerp(heel,0.48),2.4,"765037")
-	segment(heel,toe,2.3,"58382b")
-	segment(heel-Vector2(0,0.6),toe-Vector2(0,0.6),1,"926243")
+	if dir.y< -0.1:
+		segment(toe,heel,2.5,"3a2522")
+		segment(heel-Vector2(1,0),heel+Vector2(1,0),1.2,"80543c")
+	else:
+		segment(heel,toe,2.3,"58382b")
+		segment(heel-Vector2(0,0.6),toe-Vector2(0,0.6),1,"926243")
 	if equipment and equipment.slots[3] in equipment.STEEL:
 		segment(toe,toe,2.4,"9daeb9" if equipment.slots[3]==equipment.STEEL[0] else "53606b")
 
@@ -150,7 +172,6 @@ func _draw():
 	var face = pose.w
 	var mirror = -1 if face in [3,4,5] else 1
 	var rear = face in [5,6,7]
-	var step = sin(phase)*2.35 if moving else 0.0
 	var bob = 0.8*absf(sin(phase)) if moving and not tired and not injured and dash<=0 else pose.z*0.65
 	var lean = 0.0
 	if equipment and equipment.swing>0:
@@ -161,7 +182,7 @@ func _draw():
 		position_offset = Vector2.ZERO
 	if equipment:
 		equipment.draw_held(self,face,true)
-	var dir = Vector2.RIGHT.rotated(sector(travel if moving else Vector2.DOWN)*PI/4)
+	var dir = Vector2.RIGHT.rotated(sector(travel if moving else aim)*PI/4)
 	var left = leg_pose(-1,dir)
 	var right = leg_pose(1,dir)
 	var order = [-1,1] if left[2].y<=right[2].y else [1,-1]
@@ -171,9 +192,15 @@ func _draw():
 	ART.layer(self,"body",Vector2(0,bob))
 	if rear:
 		ART.layer(self,"linen_back",Vector2(0,bob))
+	var active = -1
+	if equipment:
+		active = signi(roundi(hand_position(equipment.active_hand).x*mirror))
 	for side in [-1,1]:
-		var sway = side*step*0.52
-		ART.layer(self,"sleeve",Vector2(side*6-0.5-dir.x*mirror*sway,11+bob-dir.y*sway))
+		if side==active and (punch>0 or (equipment and equipment.swing>0 and equipment.armed)):
+			continue
+		sleeve(side,bob,mirror)
+	if rear and punch>0:
+		punch_arm(active*5-2,-7+pose.z,mirror)
 	if not rear and equipment and equipment.slots[1] in equipment.BRONZE:
 		stamp(PLATE,-4,-6+pose.z)
 		if equipment.slots[1]!=equipment.BRONZE[0]:
@@ -186,8 +213,8 @@ func _draw():
 	ART.layer(self,head,Vector2(1 if face in [0,4] else 0,bob+int(injured)))
 	if helmet:
 		helm(face,mirror,bob+int(injured))
-	if punch>0:
-		punch_arm(-8,-6+pose.z,mirror)
+	if punch>0 and not rear:
+		punch_arm(active*5-2,-7+pose.z,mirror)
 	draw_set_transform(Vector2.ZERO)
 	if tired:
 		var t := fmod(time*2,1.0)

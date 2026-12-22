@@ -21,6 +21,22 @@ func run():
 	root.add_child(field)
 	field.set_physics_process(false)
 	await capture("Homestead")
+	field._process(0.01)
+	var total = field.trees.size()
+	assert(field.live_props.size()<150 and total>1000)
+	var enemy = field.dogs[0]
+	var initial = enemy.position
+	var clock_before = enemy.clock
+	field.camera.zoom = Vector2.ONE*0.12
+	field.tick_dogs(0.25)
+	assert(not enemy.visible and enemy.position==initial and enemy.clock==clock_before)
+	print("Active props at spawn ",field.live_props.size()," of ",total)
+	field.hero.position = initial+Vector2(10,0)
+	field._process(0.01)
+	field.tick_dogs(0.01)
+	assert(enemy.visible and enemy.clock!=clock_before)
+	field.hero.position = Vector2.ZERO
+	field.camera.zoom = Vector2.ONE*1.15
 	field.gear.slots[4] = field.gear.SWORD
 	field.gear.slots[5] = field.gear.SWORD
 	field.hero.aim = Vector2(1,-1).normalized()
@@ -70,7 +86,8 @@ func run():
 	assert(field.inside and field.trees.is_empty())
 	await capture("Interior")
 	var saved = field.snapshot()
-	saved.erase("large_valley")
+	saved.erase("coastal_village")
+	saved.other_room.trees.insert(0,Vector2(0,1900))
 	saved.other_room.trees.append([Vector2(154,-29),"Stump"])
 	saved.other_room.loot["Coin|legacy"] = Vector2(53,27)
 	field.free()
@@ -81,12 +98,37 @@ func run():
 	assert(field.inside and field.home.opened)
 	field.advance(0.32,Vector2.DOWN,false,false)
 	assert(not field.inside and field.trees.size()>25)
+	assert(not field.room_state().trees.has(Vector2(0,1900)))
 	assert(field.trees[-1].kind=="Stump" and field.gear.loot.has("Coin|legacy"))
 	for view in [["River",Vector2(3650,0)],["Narrows",Vector2(3090,-1920)],["Candleville",field.terrain.TOWN],["Trail",Vector2(440,-260)]]:
 		field.hero.position = view[1]
 		field.camera.position = view[1]
 		field.hero.queue_redraw()
 		await capture(view[0])
+	for id in [2,5]:
+		field.hero.position = field.village[id].position+Vector2(0,15)
+		field.camera.position = field.hero.position-Vector2(0,60)
+		field._process(0.01)
+		await capture("Village"+str(id))
+	field.hero.position = Vector2(1820,-1764)
+	field.camera.position = field.hero.position-Vector2(0,55)
+	field.camera.zoom = Vector2.ONE*0.38
+	field._process(0.01)
+	await capture("VillagePlan")
+	var bridge = field.sites.bridge
+	field.hero.position = bridge+Vector2(65,-13)
+	field.camera.position = bridge+Vector2(field.terrain.span/2,0)
+	field.camera.zoom = Vector2.ONE*0.86
+	field._process(0.01)
+	assert(field.valid(field.hero.position))
+	assert(not field.valid(bridge+Vector2(field.terrain.span/2,-13)))
+	assert(field.travel(field.hero.position,Vector2(400,0)).x<bridge.x+field.terrain.span/2)
+	await capture("Bridge")
+	field.hero.position = Vector2(0,field.terrain.southern_bank(0)-70)
+	field.camera.position = field.hero.position
+	field._process(0.01)
+	await capture("MarshBank")
+	field.camera.zoom = Vector2.ONE*1.15
 	field.hero.position = field.village[0].position+Vector2(19,18)
 	field.camera.position = field.hero.position
 	field._process(0.1)

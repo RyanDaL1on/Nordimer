@@ -123,6 +123,43 @@ var hut := preload("res://cottage.gd").new()
 func can_place_projectile(p: Vector2) -> bool:
 	return valid(p)
 
+# Keep collision and save records in spatial cells. Only nearby props own CanvasItems.
+class Prop:
+	var position: Vector2
+	var kind: String
+	var variant: int
+
+var live_props := {}
+
+func plant(p,kind="Pine"):
+	var prop = Prop.new()
+	prop.position = p
+	prop.kind = kind
+	prop.variant = trees.size()
+	trees.append(prop)
+	index_tree(prop)
+
+func stream_props():
+	var extent = Vector2(480,270)/1.15
+	for prop in live_props.keys():
+		if not active_at(prop.position):
+			live_props[prop].free()
+			live_props.erase(prop)
+	for prop in nearby(hero.position-extent,hero.position+extent):
+		if not active_at(prop.position):
+			continue
+		if live_props.has(prop):
+			live_props[prop].position = prop.position
+			continue
+		var tree = PINE.new()
+		tree.world = self
+		tree.position = prop.position
+		tree.kind = prop.kind
+		tree.variant = prop.variant
+		tree.height = 65+(prop.variant*17)%26
+		live_props[prop] = tree
+		add_child(tree)
+
 func grove():
 	mortal = true
 	other_room = {"loot":{gear.BREAD:Vector2(-42,18)}}
@@ -159,6 +196,9 @@ func grove():
 	for i in 6:
 		var house := preload("res://cottage.gd").new()
 		house.position = terrain.buildings[i+1]
+		house.plot = i+1
+		if i==1:
+			house.scale.x = -1
 		house.z_index = 2515+roundi(house.position.y*0.44)
 		house.style = [2,1,3,0,1,2][i]
 		house.shop = [3,1,2,0,0,4][i]
@@ -267,6 +307,8 @@ func vault_guards():
 	return result
 
 func aimed_door(house):
+	if house.plot>=3:
+		return not inside and hero.position.distance_to(house.position-FEET)<=tuning["Pickup radius"]
 	var p = (hero.aim_point()-house.position)/house.scale
 	return not inside and (absf(p.x)<=14 and p.y+0.86*p.x>=-36 and p.y+0.86*p.x<=3 and (hero.position+FEET).distance_to(house.position)<39 or hero.position.distance_to(house.position-Vector2(0,13))<=tuning["Pickup radius"])
 
@@ -274,18 +316,27 @@ func _process(dt):
 	super._process(dt)
 	if inside:
 		return
+	stream_props()
+	gate.visible = active_at(gate.position)
+	second_gate.visible = active_at(second_gate.position)
 	var near = aimed_door(home) and not home.opened
 	if home.glow!=near:
 		home.glow = near
 		home.queue_redraw()
 	for house in village+[home,hut]:
+		house.visible = active_at(house.position)
+		house.set_process(house.visible)
+		if not house.visible:
+			continue
 		if house!=home:
 			var highlight: bool = not house.opened and aimed_door(house)
 			if house.glow!=highlight:
 				house.glow = highlight
 				house.queue_redraw()
-		var local: Vector2 = hero.position-house.position
+		var local: Vector2 = (hero.position-house.position)/house.scale
 		var behind := local.y<21 and local.y> -134 and local.x> -125 and local.x<42 and local.y+local.x*0.86< -70
+		if house.plot>=3:
+			behind = local.y< -60 and local.y> -180 and absf(local.x)<terrain.WIDTH[house.plot]+8
 		house.z_index = 2515+roundi(house.position.y*0.44) if behind else 2478+roundi(house.position.y*0.44)
 		house.modulate.a = move_toward(house.modulate.a,0.4 if behind else 1.0,dt*8)
 
@@ -394,9 +445,11 @@ func advance(dt: float,direction: Vector2,sprint: bool,roll: bool):
 		if hut.opened and absf(delta.y)<13 and delta.x+delta.y/0.86<11 and delta.x> -20:
 			change_room(true,FEN.ID)
 			return
+	if not inside:
 		for i in village.size():
-			var offset: Vector2 = feet-village[i].position
-			if village[i].opened and absf(offset.y)<13 and offset.x+offset.y/0.86<11 and offset.x> -20:
+			var offset = feet-village[i].position
+			var normal = VALLEY.OUT[i+1]
+			if village[i].opened and direction.dot(normal)<0 and absf(offset.dot(normal.orthogonal()))<13 and offset.dot(normal)<12 and offset.dot(normal)> -16:
 				change_room(true,i+1)
 				return
 	if not inside and home.opened and direction.x<0 and absf(feet.y-DOOR.y)<13 and (feet.x-DOOR.x)+(feet.y-DOOR.y)/0.86<11 and feet.x>DOOR.x-20:
@@ -430,8 +483,9 @@ func load_enemy(entry):
 	dog.facing = entry[2]
 
 func load_room(state: Dictionary):
-	for pine in trees:
+	for pine in live_props.values():
 		pine.free()
+	live_props.clear()
 	trees.clear()
 	cells.clear()
 	for dog in dogs:
@@ -462,6 +516,7 @@ func load_room(state: Dictionary):
 	sites.visible = not inside
 	second_gate.visible = not inside
 	gate.visible = not inside
+	home.set_process(true)
 	home.visible = not crypt.visible and not vault.visible
 	decor.visible = inside and not crypt.visible and not vault.visible
 	night.visible = not inside
@@ -505,7 +560,7 @@ func change_room(enter: bool,id := 0,exit_offset := 0):
 		if room_id in [CRYPT.ID,VAULT.ID]:
 			hero.position = (VAULT.GATE if room_id==VAULT.ID else CRYPT.GATE)+Vector2(exit_offset,13)
 		else:
-			hero.position = (FEN.DOOR if room_id==FEN.ID else terrain.buildings[room_id])+Vector2(22,-13)
+			hero.position = FEN.DOOR+Vector2(22,-13) if room_id==FEN.ID else terrain.buildings[room_id]+VALLEY.OUT[room_id]*22-FEET
 		if room_id!=0:
 			rooms[room_id] = previous
 			previous = rooms[0]
@@ -532,7 +587,7 @@ func sleep_home():
 func snapshot() -> Dictionary:
 	var data := room_state()
 	data.merge({
-		"large_valley":true,"fen_boundary":true,"fen":[fen.stage,fen.found.duplicate(),hut.opened],"ruin_chest":ruin_chest.duplicate(),"runes":vault.runes.duplicate(),"lamps":vault.lamps.duplicate(),"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
+		"coastal_village":true,"large_valley":true,"fen_boundary":true,"fen":[fen.stage,fen.found.duplicate(),hut.opened],"ruin_chest":ruin_chest.duplicate(),"runes":vault.runes.duplicate(),"lamps":vault.lamps.duplicate(),"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
 		"health":health,"version":1,"region":5,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
 		"position":hero.position,"aim":hero.aim,"tired":hero.tired,
 		"stamina":stamina,"recovery":recovery,"cooldown":cooldown,
@@ -644,6 +699,31 @@ func resume_game(data: Dictionary):
 		fen.migrate(other_room if inside else data,generated_pines)
 		if not inside and fen.clearing(data.position) and not valid(data.position):
 			data.position = FEN.DOOR+Vector2(24,-13)
+	if data.has("large_valley") and not data.has("coastal_village"):
+		var wild = other_room if inside else data
+		var kept = []
+		var custom = false
+		for tree in wild.trees:
+			var point = tree[0] if tree is Array else tree
+			if point==Vector2(25,-94):
+				custom = true
+			if point.y>=1080 or fen.within(point) or Rect2(-110,-75,195,185).has_point(point-sites.bridge):
+				if not custom:
+					continue
+				point = Vector2(clampf(point.x,-2400,3020),130)
+				if absf(point.x)<100:
+					point.x = 115
+				tree = [point,tree[1]] if tree is Array else point
+			kept.append(tree)
+		wild.trees = kept
+		for entry in wild.dogs:
+			if terrain.blocked(entry[0]+FEET):
+				entry[0] += Vector2(0,95)
+		for key in wild.loot:
+			if terrain.blocked(wild.loot[key]+FEET):
+				wild.loot[key] += Vector2(0,95)
+		if not inside and terrain.blocked(data.position+FEET):
+			data.position += Vector2(0,95)
 	if not data.has("large_valley"):
 		var wild = other_room if inside else data
 		var marker = wild.trees.find([Vector2(25,-94),"Stones"])

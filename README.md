@@ -37,7 +37,15 @@ Avoid cartoon proportions, oversized heads and eyes, toy-like weapons, candy col
 
 Nordimer inherits his late father's property in Tillia. Three Rulers of the Night have cast the land into endless night. The intended journey is to protect the nearby village, explore dangerous places for equipment and magic, defeat the rulers and restore the family home. The house supports healing, storage and upgrades. This premise guides the work. The current New Game goes directly to the cottage without an introduction.
 
-The [title screen](Images/Interface/Menu.png) uses local Old English Text MT and the inscriptions use Gabriola with serif fallbacks. The [village](Images/Homes/Village.png) has individual roof profiles and shop fronts. The [stilt hut](Images/World/Fen.png) sits in a larger fen with a river setback. Older saves retain collected lily indices as the remaining flowers move to their new pools.
+The [title screen](Images/Interface/Menu.png) uses local Old English Text MT and the inscriptions use Gabriola with serif fallbacks. The [village](Images/World/VillagePlan.png) has individual roof profiles and shop fronts. The [stilt hut](Images/World/Fen.png) sits in a larger fen that reaches the southern riverbank. Older saves retain collected lily indices as the remaining flowers move to their new pools.
+
+### Campaign activity and movement
+
+Nordimer activates a rectangle twice the normal view width and height, about 835 by 470 world pixels centered on him. Lab zoom and camera detachment do not enlarge it. Distant scenery retains its position and collision data. Tree and prop graphics are created on approach and released on departure. Enemies retain their state but stop moving, attacking and drawing outside the rectangle. The terrain remains visible, so zoomed-out views show the road and foundations of the landscape without distant actors. Flat World keeps its lab behavior.
+
+The [southern marsh](Images/World/MarshBank.png) meets the river. Older outdoor saves remove generated shore trees and relocate conflicting custom scenery to the northern margin of the fen. Village interiors keep their previous room IDs.
+
+Check the [walk](Images/Characters/Walk.png) and [punch](Images/Characters/Punch.png) sheets for boot direction, arm placement and a single attacking hand.
 
 ### Principles to preserve
 
@@ -88,7 +96,7 @@ Stand near a furnishing and press E. Mouse buttons only operate the panel once i
 - Drag items between the ten chest slots and your gear or pockets. Transfers are immediate. Three starter coins are in the chest, including when loading a pre-furniture save.
 - Choose Sleep at the bed to heal and refill stamina. This replaces all outdoor creatures, including lab additions, with eight spear Tar, three archers and six deer. Loot, equipment and scenery remain. Death and sleep both restore both dungeon garrisons. Death leaves outdoor spawns alone.
 - The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Press E near the shopkeeper or counter. Each purchase costs one pocketed coin. The [mending bench](Images/Interface/MenderRanks.png) starts at level 1 and takes five seconds per repair at every level. Buy levels 2 and 3 separately. The bronze chest plate requires level 2. All other current equipment is level 1. A previously upgraded bench starts at level 2. The kitchenette upgrade shortens cooking to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
-- The sword and flask shops each have a wandering resident. The northeast house with a crown belongs to the mayor. These residents have no dialogue or trade. Walk south through the floor opening to leave any interior.
+- The forge faces west. Enter the apothecary, timber cottage, mossy stone house and twin-towered hall from the south. Each curved branch ends at a door. The sword and flask shops each have a wandering resident. The northeast house with a crown belongs to the mayor. These residents have no dialogue or trade. Walk south through the floor opening to leave any interior.
 
 ### Morwen and the southern fen
 
@@ -141,7 +149,7 @@ Use E near each puzzle stone. At the [first gate](Images/Dungeons/Runes.png), ma
 
 - Three [Tar camps](Images/World/Watchfire.png) lie southeast of the cottage, northwest of the first crypt and southeast of Candleville. A spearman and an archer patrol each fire. Archers need a clear shot within 202 pixels and must be at least 22 screen pixels inside the viewport to fire.
 - Continue east past the vault to the [ruined castle](Images/World/Ruins.png) at (1260, −73). Its east-side [chest](Images/Interface/Cache.png) has steel-toed boots, two coins and a bone. Drag items to take or return them. The bone is a collectible.
-- Follow the road through Candleville and around the bend to the [broken bridge](Images/World/Bridge.png) at y = −1060. Inspect the near end with E. Repairs are not available yet.
+- Follow the road through Candleville and around the bend to the [broken bridge](Images/World/Bridge.png) at y = −1060. Walk along the planks to the central break. E inspects the damage and the missing span stops travel. Repairs are not available yet.
 
 ### Region and wildlife
 

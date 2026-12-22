@@ -99,7 +99,7 @@ func detour(target:Vector2):
 	grid.offset = position
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
-	for prop in world.trees:
+	for prop in world.nearby(position-Vector2(285,285),position+Vector2(285,285)):
 		var local: Vector2 = prop.position-position-Vector2(0,13)
 		if local.abs().x>280 or local.abs().y>270:
 			continue

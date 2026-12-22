@@ -15,6 +15,11 @@ func _draw():
 		return
 	var half := Vector2(240,135)/camera.zoom+Vector2(20,20)
 	var view := Rect2(camera.position-half,half*2)
+	var hero = get_parent().get_parent().get("hero")
+	if not hero:
+		return
+	var extent = Vector2(480,270)/1.15
+	view = view.intersection(Rect2(hero.position-extent,extent*2))
 	for section in sections:
 		if not view.intersects(section[0]):
 			continue

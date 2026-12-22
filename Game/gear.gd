@@ -427,6 +427,8 @@ func held_pose(slot: int) -> Transform2D:
 
 func _draw():
 	for id in loot:
+		if not get_parent().active_at(loot[id]):
+			continue
 		var item: String = id.get_slice("|",0)
 		var p: Vector2 = loot[id]
 		var angle := 0.72 if item in WEAPONS else -0.2

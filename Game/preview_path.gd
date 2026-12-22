@@ -2,7 +2,7 @@ extends RefCounted
 
 static func path(title):
 	var category = "World"
-	if title in ["Combat","Deer","Dual","Helmet","Idle","Injured","Sword","Walk","Armor"]:
+	if title in ["Punch","Combat","Deer","Dual","Helmet","Idle","Injured","Sword","Walk","Armor"]:
 		category = "Characters"
 	elif title in ["Inventory","InventoryNames","Lab","LabView","Menu","Overwrite","Mend","Storage","BedShop","Cache"]:
 		category = "Interface"
