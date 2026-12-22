@@ -59,7 +59,8 @@ func hand_position(slot: int) -> Vector2:
 	var near_arm := slot == (5 if pose.w in [3,6,7] else 4)
 	var arm = -1 if near_arm else 1
 	var side = arm*(-1 if mirrored else 1)
-	return Vector2(side*6,2+pose.z*0.65+(arm*sin(phase)*1.2 if moving else 0.0))
+	var sway = arm*sin(phase)*1.22 if moving else 0.0
+	return Vector2(side*6,4.5+pose.z*0.65)-travel*Vector2(sway*(-1 if mirrored else 1),sway)
 
 var punch := 0.0
 var punch_dir := Vector2.RIGHT
@@ -74,7 +75,7 @@ func punch_arm(x: int,y: int,mirror: int):
 		for j in 15:
 			var u := j/14.0
 			var p := shoulder.lerp(elbow,u*2) if u<0.5 else elbow.lerp(fist,u*2-1)
-			var c := "J" if j<5 else ("b" if j<10 else ("B" if j<12 else "S"))
+			var c := "w" if j<7 else ("g" if j<10 else ("b" if j<12 else "S"))
 			var size := 5-layer*2
 			draw_rect(Rect2(p.round()-Vector2.ONE*floorf(size/2.0),Vector2.ONE*size),Color(COLORS["#" if layer==0 else c]))
 
@@ -110,6 +111,39 @@ func helm(face,mirror,bob):
 
 var position_offset := Vector2.ZERO
 
+# Place each heel along the travel axis. Only the returning foot lifts.
+func leg_pose(side,dir):
+	var stride = sin(phase)*side if moving else 0.0
+	var lift = maxf(0.0,cos(phase)*side) if moving else 0.0
+	var hip = Vector2(side*(2.15-absf(dir.x)*0.85),2)
+	var ankle = Vector2(side*(2.8-absf(dir.x)*1.85),10.5)
+	ankle += Vector2(dir.x*4.9,dir.y*1.9)*stride-Vector2(0,2.7*lift)
+	var knee = hip.lerp(ankle,0.53)+Vector2(dir.x*2.2,dir.y-0.8)*lift
+	return [hip,knee,ankle]
+
+func segment(a,b,width,color):
+	var count = maxi(1,ceili(a.distance_to(b)*2))
+	for i in count+1:
+		var p = (a.lerp(b,float(i)/count)*2).round()*0.5
+		draw_rect(Rect2(p-Vector2.ONE*width/2,Vector2.ONE*width),Color(color))
+
+func leg(points,dir,side):
+	var hip = points[0]
+	var knee = points[1]
+	var heel = points[2]
+	var toe = heel+Vector2(dir.x*2.6+side*(0.5 if moving else 1.25),0.45+dir.y*0.8)
+	segment(hip,knee,4.6,"110e18")
+	segment(knee,heel,3.7,"110e18")
+	segment(heel,toe,3.6,"110e18")
+	segment(hip,knee,3.4,"463334")
+	segment(hip-Vector2(0.5,0),knee-Vector2(0.5,0),1.5,"5c4140")
+	segment(knee,heel,2.6,"382524")
+	segment(knee.lerp(heel,0.38),knee.lerp(heel,0.48),2.4,"765037")
+	segment(heel,toe,2.3,"58382b")
+	segment(heel-Vector2(0,0.6),toe-Vector2(0,0.6),1,"926243")
+	if equipment and equipment.slots[3] in equipment.STEEL:
+		segment(toe,toe,2.4,"9daeb9" if equipment.slots[3]==equipment.STEEL[0] else "53606b")
+
 func _draw():
 	draw_rect(Rect2(-9,11,18,3),Color("080911a0"))
 	var pose = animation_pose()
@@ -127,24 +161,19 @@ func _draw():
 		position_offset = Vector2.ZERO
 	if equipment:
 		equipment.draw_held(self,face,true)
-	draw_set_transform(Vector2.ZERO,0,Vector2(mirror,1))
-	ART.layer(self,"cloak",Vector2(step*0.48,bob))
-	draw_set_transform(Vector2.ZERO)
-	ART.stride(self,"legs",step,bob,Color.WHITE,Vector2.RIGHT.rotated(sector(travel)*PI/4))
-	if equipment and equipment.slots[3] in equipment.STEEL:
-		for side in [-1,1]:
-			var foot = Vector2(side*4,12)+travel*step*side-Vector2(0,absf(step)*0.45)
-			draw_rect(Rect2(foot-Vector2(2,0),Vector2(4,1.5)),Color("9daeb9" if equipment.slots[3]==equipment.STEEL[0] else "53606b"))
-	draw_set_transform(Vector2.ZERO,0,Vector2(mirror,1))
+	var dir = Vector2.RIGHT.rotated(sector(travel if moving else Vector2.DOWN)*PI/4)
+	var left = leg_pose(-1,dir)
+	var right = leg_pose(1,dir)
+	var order = [-1,1] if left[2].y<=right[2].y else [1,-1]
+	for side in order:
+		leg(left if side<0 else right,dir,side)
 	draw_set_transform(position_offset,0,Vector2(mirror,1))
 	ART.layer(self,"body",Vector2(0,bob))
-	if not rear:
-		for side in [-1,1]:
-			var wrist = Vector2(side*6,2+bob+side*step*0.52)
-			draw_line(Vector2(side*6,-3+bob),wrist,Color("532e28"),3)
-			draw_rect(Rect2(wrist-Vector2(1,1),Vector2(2,2)),Color("d79963"))
 	if rear:
-		ART.layer(self,"cloak",Vector2(step*0.48,bob))
+		ART.layer(self,"linen_back",Vector2(0,bob))
+	for side in [-1,1]:
+		var sway = side*step*0.52
+		ART.layer(self,"sleeve",Vector2(side*6-0.5-dir.x*mirror*sway,11+bob-dir.y*sway))
 	if not rear and equipment and equipment.slots[1] in equipment.BRONZE:
 		stamp(PLATE,-4,-6+pose.z)
 		if equipment.slots[1]!=equipment.BRONZE[0]:

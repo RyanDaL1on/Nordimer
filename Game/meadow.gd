@@ -158,10 +158,10 @@ func _ready():
 	camera.position_smoothing_enabled = false
 
 func sort_actors():
-	hero.z_index = 2013+roundi(hero.position.y)
+	hero.z_index = 2500+roundi((hero.position.y+13)*0.44)
 	gear.z_index = hero.z_index+1
 	for dog in dogs:
-		dog.z_index = 2013+roundi(dog.position.y)
+		dog.z_index = 2500+roundi((dog.position.y+13)*0.44)
 
 func _process(_dt):
 	sort_actors()
@@ -172,7 +172,7 @@ func _input(event):
 			practice_book.handle_input(event)
 			get_viewport().set_input_as_handled()
 			return
-		if not gear.opened and not gear.casting and not lab.visible and event is InputEventKey and event.pressed and event.physical_keycode==KEY_E and hero.aim_point().distance_to(Vector2(0,45))<13:
+		if not gear.opened and not gear.casting and not lab.visible and event is InputEventKey and event.pressed and event.physical_keycode==KEY_E and hero.position.distance_to(Vector2(0,45))<=tuning["Pickup radius"]:
 			practice_book.start("House book")
 			get_viewport().set_input_as_handled()
 			return

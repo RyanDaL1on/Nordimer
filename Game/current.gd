@@ -21,7 +21,7 @@ func _draw():
 		for streak in section[1]:
 			var age := fposmod(seconds*streak[2]+streak[3],1.0)
 			var p: Vector2 = streak[0].lerp(streak[1],age)
-			if p.x< -580 or p.y< -1490 or not view.has_point(p):
+			if not view.has_point(p):
 				continue
 			var color := Color(0.57,0.92,1.0,sin(age*PI)*0.55)
 			draw_line(p.round(),(p-(streak[1]-streak[0])*0.15).round(),color)

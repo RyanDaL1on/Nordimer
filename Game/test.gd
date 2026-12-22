@@ -37,6 +37,11 @@ func run():
 			field.advance(dt,Vector2.RIGHT.rotated(walking*TAU/8),false,false)
 			assert(field.hero.sector(field.hero.aim)==facing)
 			assert(field.hero.sector(field.hero.travel)==walking)
+			field.hero.phase = PI/2
+			var lead = field.hero.leg_pose(1,field.hero.travel)[2]
+			field.hero.phase = PI*1.5
+			var trail = field.hero.leg_pose(1,field.hero.travel)[2]
+			assert((lead-trail).dot(field.hero.travel)>3.5)
 	field.hero.aim = Vector2.DOWN
 	field.hero.moving = false
 	print("All 64 aim and movement pairs passed")

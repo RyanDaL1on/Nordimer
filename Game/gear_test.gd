@@ -35,11 +35,12 @@ func run():
 	press(KEY_F)
 	assert(not gear.casting and gear.loot.size()==3 and gear.cast_help>0)
 	field.hero.position = gear.loot[gear.SWORD]+Vector2.RIGHT*24
-	field.hero.aim = Vector2.LEFT
+	field.hero.aim = Vector2.RIGHT
 	gear.closest()
 	assert(gear.near==gear.SWORD)
 	press(KEY_E)
 	assert(gear.slots[6]==gear.SWORD)
+	field.hero.aim = Vector2.LEFT
 	field.hero.position = gear.loot[gear.SCROLL]+Vector2(21,0)
 	press(KEY_E)
 	assert(gear.slots[7]=="" and gear.tome.Fireball==0 and gear.memory[0]=="")

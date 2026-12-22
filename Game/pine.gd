@@ -14,7 +14,7 @@ func _process(dt):
 	if world.mortal and kind in ["Oak","Pine"]:
 		skew = 0.016*sin(Time.get_ticks_msec()*0.0016+position.x*0.026+variant*0.21)
 	var behind := feet.y<position.y
-	z_index = 2000+roundi(position.y)
+	z_index = 2500+roundi(position.y*0.44)
 	var obscure := behind and position.y-feet.y<height+10 and absf(feet.x-position.x)<29
 	modulate.a = move_toward(modulate.a,0.3 if obscure else 1.0,dt*10)
 

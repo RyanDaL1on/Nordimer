@@ -32,7 +32,7 @@ func snap(title,p):
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var image = root.get_texture().get_image()
-		if title=="Characters/FenParty":
+		if title in ["Characters/FenParty","Characters/Longbow"]:
 			var mid = image.get_size()/2
 			image = image.get_region(Rect2i(mid-Vector2i(191,74),Vector2i(382,148)))
 			image.resize(764,296,Image.INTERPOLATE_NEAREST)
@@ -120,9 +120,15 @@ func run():
 	f.hero.aim = Vector2.DOWN
 	f.gear.slots[4]=""
 	f.gear.slots[5]=""
+	f.hero.moving = false
 	f.spawn_watch(Vector2(-28,95))
 	f.spawn_tar(Vector2(36,95))
 	f.sort_actors()
 	await snap("Characters/FenParty",Vector2(0,95))
+	var archer = f.spawn_watch(Vector2(54,155),true)
+	archer.facing = Vector2.LEFT
+	archer.attacking = true
+	archer.clock = 0.51
+	await snap("Characters/Longbow",Vector2(54,155))
 	print("PASS swamp approach, migration, witch, both quests, reloads, full pockets and weapons")
 	quit()

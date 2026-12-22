@@ -5,7 +5,7 @@ const DOOR = VALLEY.DOOR
 const FEET = Vector2(0,13)
 const CRYPT = preload("res://crypt.gd")
 const WATCH = preload("res://watchman.gd")
-const MOUNTAIN = Rect2(-94,-461,188,122)
+const MOUNTAIN = Rect2(CRYPT.GATE-Vector2(94,119),Vector2(188,122))
 var generated_pines := {}
 const ARCHER = preload("res://archer.gd")
 const VAULT = preload("res://vault.gd")
@@ -110,9 +110,7 @@ func draw_arrows():
 	for arrow in arrows:
 		var p = arrow[0]
 		var axis = arrow[1]
-		projectiles.draw_line(p-axis*15,p,Color("d89e54"),2)
-		projectiles.draw_line(p-axis*4,p,Color("fff7cb"),3)
-		projectiles.draw_line(p-axis*16,p-axis*12,Color("bd4f41"),4)
+		TAR.arrow_art(projectiles,p,axis)
 
 func _draw():
 	pass
@@ -128,7 +126,7 @@ func can_place_projectile(p: Vector2) -> bool:
 func grove():
 	mortal = true
 	other_room = {"loot":{gear.BREAD:Vector2(-42,18)}}
-	bounds = Vector2(1800,1600)
+	bounds = Vector2(4500,5600)
 
 	gear.loot.clear()
 	add_child(terrain)
@@ -148,20 +146,20 @@ func grove():
 	vault.hide()
 	second_gate.variant = true
 	second_gate.position = VAULT.GATE
-	second_gate.z_index = 2000+int(VAULT.GATE.y)
+	second_gate.z_index = 2500+roundi(VAULT.GATE.y*0.44)
 	add_child(second_gate)
 	add_child(crypt)
 	crypt.hide()
 	gate.position = CRYPT.GATE
-	gate.z_index = 2000+int(CRYPT.GATE.y)
+	gate.z_index = 2500+roundi(CRYPT.GATE.y*0.44)
 	add_child(gate)
 	add_child(home)
 	home.position = DOOR
-	home.z_index = 2034+int(DOOR.y)
+	home.z_index = 2515+roundi(DOOR.y*0.44)
 	for i in 6:
 		var house := preload("res://cottage.gd").new()
 		house.position = terrain.buildings[i+1]
-		house.z_index = 2034+roundi(house.position.y)
+		house.z_index = 2515+roundi(house.position.y*0.44)
 		house.style = [2,1,3,0,1,2][i]
 		house.shop = [3,1,2,0,0,4][i]
 		village.append(house)
@@ -170,15 +168,18 @@ func grove():
 	gear.loot["Ice scroll|trail"] = Vector2(250,32)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 748
-	for row in 50:
-		for col in 49:
-			var p := Vector2(-548+col*44,-1450+row*42)+Vector2(rng.randi_range(-10,10),rng.randi_range(-9,9))
+	var hollow = preload("res://hollow.gd").new()
+	hollow.position = VALLEY.CAVE
+	terrain.add_child(hollow)
+	for row in 116:
+		for col in 113:
+			var p := Vector2(-3200+col*64,-5190+row*64)+Vector2(rng.randi_range(-10,10),rng.randi_range(-9,9))
 			if not terrain.ground(p) or Rect2(-224,-115,312,242).has_point(p):
 				continue
-			if Rect2(591,-1420,714,688).has_point(p):
+			if Rect2(1080,-2530,1780,1770).has_point(p) or p.distance_to(VALLEY.CAVE)<280:
 				continue
-			var dense := p.x<450 or p.y>150 or p.distance_to(DOOR)<360
-			if rng.randf()>(0.78 if dense else 0.15):
+			var dense := p.x<1100 or p.y< -2600 or p.distance_to(DOOR)<360
+			if rng.randf()>(0.69 if dense else 0.31):
 				continue
 			if terrain.road.get_closest_point(p).distance_to(p)<47:
 				continue
@@ -218,7 +219,7 @@ func clearing(p):
 	return new_site(p) or crypt_site(p) or fen.clearing(p)
 
 func crypt_site(p):
-	return Rect2(-115,-505,230,226).has_point(p) or Rect2(-30,-300,60,231).has_point(p)
+	return Rect2(-124,-165,248,275).has_point(p-CRYPT.GATE)
 
 func woodland(p):
 	var n = posmod(roundi(p.x)*31+roundi(p.y)*17,19)
@@ -267,7 +268,7 @@ func vault_guards():
 
 func aimed_door(house):
 	var p = (hero.aim_point()-house.position)/house.scale
-	return not inside and absf(p.x)<=14 and p.y+0.86*p.x>=-36 and p.y+0.86*p.x<=3 and (hero.position+FEET).distance_to(house.position)<39
+	return not inside and (absf(p.x)<=14 and p.y+0.86*p.x>=-36 and p.y+0.86*p.x<=3 and (hero.position+FEET).distance_to(house.position)<39 or hero.position.distance_to(house.position-Vector2(0,13))<=tuning["Pickup radius"])
 
 func _process(dt):
 	super._process(dt)
@@ -285,7 +286,7 @@ func _process(dt):
 				house.queue_redraw()
 		var local: Vector2 = hero.position-house.position
 		var behind := local.y<21 and local.y> -134 and local.x> -125 and local.x<42 and local.y+local.x*0.86< -70
-		house.z_index = 2034+roundi(house.position.y) if behind else 1950+roundi(house.position.y)
+		house.z_index = 2515+roundi(house.position.y*0.44) if behind else 2478+roundi(house.position.y*0.44)
 		house.modulate.a = move_toward(house.modulate.a,0.4 if behind else 1.0,dt*8)
 
 func at_door() -> bool:
@@ -304,7 +305,7 @@ func _input(event):
 		if gear.near!="":
 			gear.pickup()
 		elif room_id==VAULT.ID:
-			vault.press(vault.aim(hero.aim_point()))
+			vault.press(vault.aim(hero.aim_point(),hero.position,tuning["Pickup radius"]))
 		elif decor.visible:
 			var target = decor.target()
 			if target!="":
@@ -338,6 +339,8 @@ func valid(p: Vector2) -> bool:
 		return crypt.valid(feet)
 	if inside:
 		return not decor.blocked(feet) and absf(feet.x)<=110 and feet.y>=-51 and feet.y<=77
+	if preload("res://hollow.gd").blocked(feet-VALLEY.CAVE):
+		return false
 	if MOUNTAIN.has_point(feet) or Rect2(-94,-119,188,122).has_point(feet-VAULT.GATE) or sites.blocked(feet):
 		return false
 	return terrain.ground(feet) and not terrain.blocked(feet)
@@ -347,7 +350,7 @@ func can_place(p,item):
 		return valid(p) and item not in lab.SCENERY
 	if room_id==CRYPT.ID:
 		return valid(p) and item not in lab.SCENERY and p.distance_to(CRYPT.ALTAR)>42 and p.y<35
-	if not inside and clearing(p):
+	if not inside and (clearing(p) or p.distance_to(VALLEY.CAVE)<260):
 		return false
 	if not valid(p) or (inside and item in lab.SCENERY):
 		return false
@@ -379,7 +382,7 @@ func advance(dt: float,direction: Vector2,sprint: bool,roll: bool):
 		if (direction.y>0 and feet.y>=121) or (direction.y<0 and CRYPT.STAIRS.has_point(feet)):
 			change_room(false,0,24 if direction.y<0 else 0)
 		return
-	if not inside and direction.y<0 and absf(feet.x)<14 and absf(feet.y-CRYPT.GATE.y)<9:
+	if not inside and direction.y<0 and absf(feet.x-CRYPT.GATE.x)<14 and absf(feet.y-CRYPT.GATE.y)<9:
 		change_room(true,CRYPT.ID)
 		return
 	if inside:
@@ -473,7 +476,7 @@ func load_room(state: Dictionary):
 		house.visible = not inside
 	home.inside = inside
 	home.position = Vector2.ZERO if inside else DOOR
-	home.z_index = 0 if inside else 2034+int(DOOR.y)
+	home.z_index = 0 if inside else 2515+roundi(DOOR.y*0.44)
 	home.modulate = Color.WHITE
 	home.queue_redraw()
 	center = Vector2.ZERO if decor.visible else hero.position
@@ -529,7 +532,7 @@ func sleep_home():
 func snapshot() -> Dictionary:
 	var data := room_state()
 	data.merge({
-		"fen_boundary":true,"fen":[fen.stage,fen.found.duplicate(),hut.opened],"ruin_chest":ruin_chest.duplicate(),"runes":vault.runes.duplicate(),"lamps":vault.lamps.duplicate(),"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
+		"large_valley":true,"fen_boundary":true,"fen":[fen.stage,fen.found.duplicate(),hut.opened],"ruin_chest":ruin_chest.duplicate(),"runes":vault.runes.duplicate(),"lamps":vault.lamps.duplicate(),"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
 		"health":health,"version":1,"region":5,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
 		"position":hero.position,"aim":hero.aim,"tired":hero.tired,
 		"stamina":stamina,"recovery":recovery,"cooldown":cooldown,
@@ -641,6 +644,26 @@ func resume_game(data: Dictionary):
 		fen.migrate(other_room if inside else data,generated_pines)
 		if not inside and fen.clearing(data.position) and not valid(data.position):
 			data.position = FEN.DOOR+Vector2(24,-13)
+	if not data.has("large_valley"):
+		var wild = other_room if inside else data
+		var marker = wild.trees.find([Vector2(25,-94),"Stones"])
+		var additions = wild.trees.slice(marker+1) if marker>=0 else []
+		wild.trees = room_state().trees
+		for tree in additions:
+			var p = tree[0] if tree is Array else tree
+			if terrain.ground(p) and not terrain.blocked(p) and not clearing(p):
+				wild.trees.append(tree)
+		for entry in wild.dogs:
+			for pair in [[Vector2(1030,-440),sites.CAMPS[1]],[Vector2(-315,-643),sites.CAMPS[2]]]:
+				if entry.size()>=6 and entry[4].size()==4 and entry[4][0].distance_to(pair[0])<60:
+					var delta = pair[1]-pair[0]
+					entry[0] += delta
+					for j in entry[4].size():
+						entry[4][j] += delta
+		for key in wild.loot:
+			wild.loot[key] = safe_site_position(wild.loot[key])
+		if not inside and not valid(data.position):
+			data.position = Vector2.ZERO
 	if not inside and clearing(data.position) and not valid(data.position):
 		data.position = CRYPT.GATE+Vector2(0,13)
 	hero.position = data.position if valid(data.position) else Vector2.ZERO

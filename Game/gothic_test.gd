@@ -28,7 +28,7 @@ func run():
 	var g = f.gear
 	g.slots[4] = g.SWORD
 	await snap("Homes/Moonrise")
-	f.hero.position = Vector2(745,-1010)
+	f.hero.position = Vector2(1680,-1750)
 	await snap("Homes/Village")
 	f.hero.position = Vector2(331,175)
 	await snap("World/Watchfire")

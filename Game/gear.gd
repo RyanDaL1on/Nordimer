@@ -172,12 +172,15 @@ func closest():
 	near = ""
 	var best := INF
 	var dot = hero.aim_point()
+	var full = slots.find("",6)<0
 	for item in loot:
+		if full and not SCROLLS.has(item.get_slice("|",0)):
+			continue
 		if hero.position.distance_to(loot[item])>get_parent().tuning["Pickup radius"]:
 			continue
 		var distance: float = dot.distance_to(loot[item])
 		if distance>8:
-			continue
+			distance = 9+hero.position.distance_to(loot[item])
 		if distance < best:
 			best = distance
 			near = item
@@ -489,8 +492,8 @@ func draw_held(canvas,face,behind):
 			var elbow = shoulder.lerp(grip,0.52)+Vector2(signf(shoulder.x)*3,2)*(1-drive)
 			var arm = PackedVector2Array([shoulder,elbow,grip])
 			canvas.draw_polyline(arm,Color("100f1a"),5)
-			canvas.draw_polyline(arm,Color("714431"),3)
-			canvas.draw_line(elbow,grip,Color("a27b56"),2)
+			canvas.draw_polyline(arm,Color("d7cebb"),3)
+			canvas.draw_line(elbow,grip,Color("afa599"),2)
 			var cut := heading.angle()+PI/2+lerpf(-spread,spread,1-phase if weapon=="Saber" else phase)
 			angle = lerp_angle(cut,rest,smoothstep(0.7,1,progress))
 			if weapon in ["Rapier","Foil"]:

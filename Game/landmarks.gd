@@ -1,6 +1,6 @@
 extends Node2D
 
-const CAMPS = [Vector2(331,225),Vector2(1030,-440),Vector2(-315,-643)]
+const CAMPS = [Vector2(331,225),Vector2(2360,-1260),Vector2(-1030,-3140)]
 const FORT = Vector2(1260,-73)
 const BOX = FORT+Vector2(102,5)
 const WALLS = [Rect2(-80,-68,160,15),Rect2(-80,-66,18,85),Rect2(60,-66,20,85),Rect2(-80,8,52,15),Rect2(30,8,50,15)]
@@ -12,10 +12,7 @@ var world
 
 func setup(field):
 	world = field
-	for p in field.terrain.river:
-		if absf(p.y+620)<5:
-			bridge = p.round()
-			break
+	bridge = field.terrain.bridge
 
 func clear_site(p):
 	for camp in CAMPS:
@@ -30,9 +27,9 @@ func blocked(p):
 	return Rect2(-15,-4,31,13).has_point(p-BOX)
 
 func target(dot):
-	if Rect2(-50,-21,45,42).has_point(dot-bridge):
+	if world.hero.position.distance_to(bridge-Vector2(38,0))<=world.tuning["Pickup radius"] or Rect2(-50,-21,45,42).has_point(dot-bridge):
 		return "Bridge"
-	if Rect2(-16,-17,32,25).has_point(dot-BOX):
+	if world.hero.position.distance_to(BOX)<=world.tuning["Pickup radius"] or Rect2(-16,-17,32,25).has_point(dot-BOX):
 		return "Ruins"
 	return ""
 

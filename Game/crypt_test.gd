@@ -27,9 +27,9 @@ func run():
 	field.set_physics_process(false)
 	var legacy = field.snapshot()
 	legacy.erase("crypt_valley")
-	legacy.position = Vector2(0,-385)
+	legacy.position = MAP.CRYPT.GATE-Vector2(0,43)
 	legacy.trees.append(Vector2(113,136))
-	legacy.loot["Ruby"] = Vector2(0,-360)
+	legacy.loot["Ruby"] = MAP.CRYPT.GATE-Vector2(0,18)
 	field.resume_game(legacy)
 	assert(field.valid(field.hero.position) and field.valid(field.gear.loot.Ruby))
 	assert(field.trees[-1].position==Vector2(113,136))
@@ -50,7 +50,7 @@ func run():
 	await capture("InventoryNames",Vector2.ZERO)
 	g.opened = false
 	g.slots[6] = ""
-	walk(Vector2(0,-310))
+	field.hero.position = MAP.CRYPT.GATE+Vector2(0,32)
 	await capture("SkullGate",Vector2(0,-385))
 	field.advance(0.65,Vector2.UP,false,false)
 	assert(field.room_id==7 and field.dogs.size()==6)

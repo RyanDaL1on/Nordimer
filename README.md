@@ -15,9 +15,19 @@ Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design
 3. Choose **Flat World** for experiments that can be discarded. Choose **Continue** to resume the campaign, or **New Game** to create one. Replacing a save requires confirmation with No selected by default.
 4. Use the mouse or arrow keys and Enter in the menu. Escape closes the active overlay or returns to the menu. Running [meadow.tscn](Game/meadow.tscn) directly bypasses the menu.
 
-**First five minutes.** In Flat World, walk left to the sword, right to the scroll and north to the helmet. Put the red dot on each item and press E when it glows. Open I, move the sword to a hand, equip the helmet and try that hand's mouse button. Use E at the tome south of spawn, learn Fireball and select a memory slot. Press Q and drag a Tar onto the grass. Close Q, aim, press F and type Fireball. Press R to reset the experiment.
+**First five minutes.** In Flat World, walk left to the sword, right to the scroll and north to the helmet. Press E near an item to pick it up. Open I, move the sword to a hand, equip the helmet and try that hand's mouse button. Use E at the tome south of spawn, learn Fireball and select a memory slot. Press Q and drag a Tar onto the grass. Close Q, aim, press F and type Fireball. Press R to reset the experiment.
 
-In the campaign, approach the door on the right side of the cottage. Aim the red dot at the door and press E when it glows, then walk left through the opening. Pick up the bread near the bed. Walk south through the gap to leave. Follow the dirt trail east and then north to reach Candleville. The lab can supply test equipment here too. **Campaign lab edits are saved.**
+In the campaign, approach the door on the right side of the cottage. Press E near the door, then walk left through the opening. Pick up the bread near the bed. Walk south through the gap to leave. Follow the dirt trail east and then north to reach Candleville. The lab can supply test equipment here too. **Campaign lab edits are saved.**
+
+### The expanded valley
+
+[Valley overview](Images/World/Overview.png) and [webbed hollow](Images/World/Hollow.png)
+
+The main road runs 6,052 pixels from the cottage through the village clearing to the bridge. At 67 pixels per second, following the centerline takes about 90 seconds. The western and northern ridges wind along the land boundary. The river bends around the east and south. North of town at (2370, −3470), enter the ring of boulders from the south. The cave itself remains sealed.
+
+The first load of an older valley regenerates the woodland and relocates the two distant camp patrols. Room IDs, quest completion, dungeon loot, inventory and equipment remain in the save. Custom props after the original cottage markers are retained where the new terrain permits. Older world coordinates can lead to different surroundings.
+
+Nordimer wears a linen shirt, belt, dark trousers and leather boots. His legs use separate hip, knee, heel and toe positions for eight travel directions. Mouse aim controls the upper body. The [Tar archer](Images/Characters/Longbow.png) uses the same arrow artwork while aiming and in flight.
 
 ## Design direction
 
@@ -47,7 +57,7 @@ The [title screen](Images/Interface/Menu.png) uses local Old English Text MT and
 | Shift | Sprint using stamina. |
 | Space | Dodge along movement, or toward aim when stationary. |
 | Left / right mouse | Use the matching inventory hand. An empty hand punches. The two hands share attack recovery. |
-| E | Place the red dot on loot, a door, furniture, a merchant, a chest, the broken bridge or a puzzle stone and press E. Opening and walking through are separate actions. |
+| E | Use nearby loot, doors, furniture, merchants, chests, the broken bridge and puzzle stones. The red dot helps choose among nearby targets. Opening and walking through are separate actions. |
 | I | Open or close inventory. Hover over gear, pockets or spell memory to read the name. Drag items or select an item and then a compatible slot. Right-click a carried or equipped item to drop it. Hover over pocketed bread or roast and press E to eat. |
 | F | Begin a memorized spell. Press F once, then type the full word Fireball or Ice, including the initial letter. Type the name without pressing Enter. Backspace edits, Escape cancels. A wrong prefix fizzles and releases movement immediately. |
 | Q | Toggle the live lab. Attached movement continues while it is open. |
@@ -72,22 +82,22 @@ The inventory has helmet, chest, legs, boots, two hands, three pockets and three
 ![Furnished cottage](Images/Homes/Home.png)
 ![Furniture store](Images/Homes/Furnisher.png)
 
-Aim the red dot at a furnishing and press E. Mouse buttons only operate the panel once it opens. Escape closes the panel. The book on the right opens the [spell tome](Images/Interface/Tome.png).
+Stand near a furnishing and press E. Mouse buttons only operate the panel once it opens. Escape closes the panel. The book on the right opens the [spell tome](Images/Interface/Tome.png).
 
 - Drag damaged armor from the bottom row onto the mending bench, or raw deer meat onto the kitchenette. The five-second bar completes automatically and returns the result to the same slot. Closing early or reloading leaves the original item intact. Hover over pocketed roast venison and press E to heal one wound.
 - Drag items between the ten chest slots and your gear or pockets. Transfers are immediate. Three starter coins are in the chest, including when loading a pre-furniture save.
 - Choose Sleep at the bed to heal and refill stamina. This replaces all outdoor creatures, including lab additions, with eight spear Tar, three archers and six deer. Loot, equipment and scenery remain. Death and sleep both restore both dungeon garrisons. Death leaves outdoor spawns alone.
-- The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Point the red dot at the shopkeeper or counter and press E. Each purchase costs one pocketed coin. The [mending bench](Images/Interface/MenderRanks.png) starts at level 1 and takes five seconds per repair at every level. Buy levels 2 and 3 separately. The bronze chest plate requires level 2. All other current equipment is level 1. A previously upgraded bench starts at level 2. The kitchenette upgrade shortens cooking to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
+- The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Press E near the shopkeeper or counter. Each purchase costs one pocketed coin. The [mending bench](Images/Interface/MenderRanks.png) starts at level 1 and takes five seconds per repair at every level. Buy levels 2 and 3 separately. The bronze chest plate requires level 2. All other current equipment is level 1. A previously upgraded bench starts at level 2. The kitchenette upgrade shortens cooking to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
 - The sword and flask shops each have a wandering resident. The northeast house with a crown belongs to the mayor. These residents have no dialogue or trade. Walk south through the floor opening to leave any interior.
 
 ### Morwen and the southern fen
 
-Walk south from the cottage and follow the boardwalk to the [crescent-marked hut](Images/World/Fen.png). Aim at the east door, press E and walk left. Inside, aim at [Morwen](Images/Homes/Morwen.png) or her cauldron and press E. Click to accept a quest or claim a reward. Escape leaves the conversation.
+Walk south from the cottage and follow the boardwalk to the [crescent-marked hut](Images/World/Fen.png). Approach the east door, press E and walk left. Inside, stand near [Morwen](Images/Homes/Morwen.png) or her cauldron and press E. Click to accept a quest or claim a reward. Escape leaves the conversation.
 
 1. **[Pale as the moon](Images/Interface/Lilies.png)** gives a Foil. Collect one white moon lily from each of the pools far west, far east and southeast of the hut by the river.
 2. **Ashes of the hunt** gives an Axe. Speak to Morwen again after collecting the Foil. Gather ash at the Tar campfires southeast of home, northwest of the crypt and southeast of Candleville.
 
-Put the red dot on each flower or fire and press E. Three dots briefly show progress. Return to Morwen for directions to remaining sites. Each reward needs one free pocket. The optional fen save field tracks the quest stage, collected sites and hut door. Older campaigns get the boardwalk and hut automatically. Custom scenery in the new clearing moves to its edges.
+Press E beside each flower or fire. Three dots briefly show progress. Return to Morwen for directions to remaining sites. Each reward needs one free pocket. The optional fen save field tracks the quest stage, collected sites and hut door. Older campaigns get the boardwalk and hut automatically. Custom scenery in the new clearing moves to its edges.
 
 [Watchman, Nordimer and Tar in game](Images/Characters/FenParty.png) use simpler silhouettes and larger color blocks within the existing sprite cells.
 
@@ -112,7 +122,7 @@ Collect Fireball and Ice along the trail east of home. A [notice](Images/Interfa
 
 ![The skull gate](Images/Dungeons/SkullGate.png)
 
-From the starting position outside the cottage, walk north through the pines and into the skull’s open mouth. The entrance hall forks west and east. Both paths cross a guard chamber and lead to a pillared hall. Take the north passage to the altar. With a free pocket, aim at the sword and press E to claim Frostbrand. Leave by the south stairs or walk north up the [stairs to the right of the altar](Images/Dungeons/CryptExit.png). Re-entry starts at the beginning. Three one-time coins are split between the side chambers and the central hall.
+From the starting position outside the cottage, walk north-northwest toward (−617, −2730) through the pines and into the skull’s open mouth. The entrance hall forks west and east. Both paths cross a guard chamber and lead to a pillared hall. Take the north passage to the altar. With a free pocket, aim at the sword and press E to claim Frostbrand. Leave by the south stairs or walk north up the [stairs to the right of the altar](Images/Dungeons/CryptExit.png). Re-entry starts at the beginning. Three one-time coins are split between the side chambers and the central hall.
 
 ![Watchman in the entrance hall](Images/Dungeons/CryptHall.png)
 ![Frostbrand on its altar](Images/Dungeons/FrostAltar.png)
@@ -125,18 +135,18 @@ Six Watchmen guard the crypt. Each has four health and winds up before a sword s
 
 ![Horned skull entrance](Images/Dungeons/VaultGate.png)
 
-Head east from the cottage, then slightly north to the copper skull at (775, −150). Walk up through the mouth. The first passage leads west. The second bends east. Twelve defenders include Watchmen, spear Tar and bow Tar. Nine [spike pits](Images/Dungeons/SpikeHall.png) vary from 70 to 110 pixels across and 30 to 50 deep. Red slots warn of rising spikes. Wait for them to retract or dodge through.
+Head east from the cottage, then slightly south to the copper skull at (1890, 310). Walk up through the mouth. The first passage leads west. The second bends east. Twelve defenders include Watchmen, spear Tar and bow Tar. Nine [spike pits](Images/Dungeons/SpikeHall.png) vary from 70 to 110 pixels across and 30 to 50 deep. Red slots warn of rising spikes. Wait for them to retract or dodge through.
 
-Use E with the red dot on each puzzle stone. At the [first gate](Images/Dungeons/Runes.png), match the gold marks. Each turn advances the next rune twice, wrapping around. At the [second gate](Images/Dungeons/Lamps.png), light all six stones. Each press flips nearby lights too. Previously solved gates stay open and unfinished legacy puzzles restart. Each solved gate stays open through saves, sleep and death. Take the [bronze chest plate](Images/Dungeons/VaultAltar.png) from the altar and leave through the [northeast arch](Images/Dungeons/VaultExit.png). Sleep and death restore enemies without duplicating loot.
+Use E near each puzzle stone. At the [first gate](Images/Dungeons/Runes.png), match the gold marks. Each turn advances the next rune twice, wrapping around. At the [second gate](Images/Dungeons/Lamps.png), light all six stones. Each press flips nearby lights too. Previously solved gates stay open and unfinished legacy puzzles restart. Each solved gate stays open through saves, sleep and death. Take the [bronze chest plate](Images/Dungeons/VaultAltar.png) from the altar and leave through the [northeast arch](Images/Dungeons/VaultExit.png). Sleep and death restore enemies without duplicating loot.
 
 - Three [Tar camps](Images/World/Watchfire.png) lie southeast of the cottage, northwest of the first crypt and southeast of Candleville. A spearman and an archer patrol each fire. Archers need a clear shot within 202 pixels and must be at least 22 screen pixels inside the viewport to fire.
 - Continue east past the vault to the [ruined castle](Images/World/Ruins.png) at (1260, −73). Its east-side [chest](Images/Interface/Cache.png) has steel-toed boots, two coins and a bone. Drag items to take or return them. The bone is a collectible.
-- Follow the eastern river north to the [broken bridge](Images/World/Bridge.png) near y = −616. Inspect the near end with E. Repairs are not available yet.
+- Follow the road through Candleville and around the bend to the [broken bridge](Images/World/Bridge.png) at y = −1060. Inspect the near end with E. Repairs are not available yet.
 
 ### Region and wildlife
 
 - Fallen logs and stone clusters break up the forest away from the trail. The starting valley has a cottage clearing, over a thousand pines, oaks, logs, stumps, crags and smaller stones. Mountains bound the north and west. A river flows south along the east and bends west across the bottom. Some stretches hide the far bank.
-- A roughly 2,051-pixel trail connects the house to Candleville. Torches mark the road through moonlit trees and drifting fog. The three shops and mayor’s house have interiors. Two private homes remain closed.
+- A 6,052-pixel trail connects the house to Candleville and the bridge. Torches mark the road through moonlit trees and drifting fog. The three shops and mayor’s house have interiors. Two private homes remain closed.
 - Five Tar spear guards patrol randomized routes in designated outlying areas. Nearby players draw pursuit. Guards use local eight-way pathfinding around obstacles and return toward patrol after losing interest. Tar has four health. A spear can hit during its forward thrust.
 - Six deer wander at 20 px/s and flee at 56 px/s, with a 0.28 s burst at 88 px/s every 3.5 to 5 seconds while fleeing. Each has two health and drops one raw deer meat on death. Defeated creatures stay gone until sleep. Flat World starts without creatures.
 
@@ -245,7 +255,7 @@ Look for a pass message from **each** suite. Godot can print a script error or f
 
 | Script | Main coverage |
 | --- | --- |
-| expansion_test.gd | Aimed input, village and wilderness interactions, archers, traps, puzzle traversal, rewards and saves |
+| expansion_test.gd | Nearby interactions, village and wilderness interactions, archers, traps, puzzle traversal, rewards and saves |
 | fen_test.gd | Fen approach, hut entry, quests, reloads, full pockets and weapon rewards |
 | gothic_test.gd | Full pockets, tome learning and memory, mending tiers and old saves |
 | balance_test.gd | Deer bursts, stamina costs, armor drops, screen limits, bed tiers and older tuning |

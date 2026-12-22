@@ -3,7 +3,7 @@ extends Node2D
 const EXTRA = [Vector2(-271,-148),Vector2(-216,-315),Vector2(17,-582),Vector2(266,-699),Vector2(329,-890),Vector2(24,-1140)]
 const STONE = preload("res://stonework.gd")
 const ID = 8
-const GATE = Vector2(775,-150)
+const GATE = Vector2(1890,310)
 const EXIT = Rect2(48,-1312,56,18)
 const ALTAR = Vector2(0,-1250)
 const HALLS = [Rect2(-134,-136,268,236),Rect2(-300,-122,222,72),Rect2(-300,-346,110,236),Rect2(-300,-370,452,88),Rect2(-138,-520,276,210),Rect2(-36,-650,72,142),Rect2(-152,-740,304,135),Rect2(90,-724,274,90),Rect2(244,-952,120,258),Rect2(-124,-967,446,82),Rect2(-155,-1080,310,178),Rect2(-36,-1194,72,144),Rect2(-135,-1312,270,165)]
@@ -28,11 +28,18 @@ func open(i):
 func switch_pos(i):
 	return Vector2((i-1)*70,BOARDS[0]) if i<3 else Vector2((i-5.5)*39,BOARDS[1])
 
-func aim(dot):
+func aim(dot,origin=null,radius=0):
 	for i in 9:
 		if not open(int(i>=3)) and dot.distance_to(switch_pos(i))<=13:
 			return i
-	return -1
+	var best = -1
+	if origin!=null:
+		for i in 9:
+			var distance = origin.distance_to(switch_pos(i))
+			if not open(int(i>=3)) and distance<=radius:
+				best = i
+				radius = distance
+	return best
 
 func press(i):
 	if i<0 or open(int(i>=3)):
@@ -63,7 +70,7 @@ func phase(i):
 
 func tick(world,dt):
 	elapsed += dt
-	selected = aim(world.hero.aim_point())
+	selected = aim(world.hero.aim_point(),world.hero.position,world.tuning["Pickup radius"])
 	for i in SPIKES.size():
 		if phase(i)>2.12 and pit(i).has_point(world.hero.position+world.FEET):
 			world.spear_hit(Vector2.DOWN)

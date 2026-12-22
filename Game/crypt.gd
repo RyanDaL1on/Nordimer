@@ -2,7 +2,7 @@ extends Node2D
 
 const EXTRA = [Vector2(-245,-210),Vector2(245,-210),Vector2(-18,-547),Vector2(-72,-26),Vector2(72,-26)]
 const STONE = preload("res://stonework.gd")
-const GATE = Vector2(0,-342)
+const GATE = Vector2(-617,-2730)
 const ID = 7
 const STAIRS = Rect2(48,-768,56,16)
 const ALTAR = Vector2(0,-704)

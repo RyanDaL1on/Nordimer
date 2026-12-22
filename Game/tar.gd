@@ -216,13 +216,22 @@ func _draw():
 	draw_polyline(PackedVector2Array([Vector2(-flip*4,-3)+lean*0.5,elbow,palm]),Color("241b27"),4)
 	if carries_bow():
 		var bow = facing*13+Vector2(0,bob)
-		var limb = facing.orthogonal()*11
-		var nock = bow-facing*(4+pull*9)
-		var arc = PackedVector2Array([bow+limb-facing*5,bow+limb*0.6,bow+facing*2,bow-limb*0.6,bow-limb-facing*5])
-		draw_polyline(arc,Color("201422"),4)
-		draw_polyline(arc,Color("d88b49"),2)
-		draw_polyline(PackedVector2Array([arc[0],nock,arc[4]]),Color("fff0bc"),1)
-		draw_line(nock,nock+facing*18,Color("ffe5bb"),2)
+		var limb = facing.orthogonal()
+		var tension = smoothstep(0,0.65,clock) if attacking else 0.0
+		var nock = bow-facing*(5+11*tension)
+		for side in [-1,1]:
+			var curve = PackedVector2Array()
+			for point in [Vector2(0,0),Vector2(1,4),Vector2(0,8),Vector2(-4,12),Vector2(-5,15),Vector2(-3,17)]:
+				curve.append(bow+facing*point.x+limb*side*point.y*(1-tension*0.14))
+			draw_polyline(curve,Color("170f1f"),4)
+			draw_polyline(curve,Color("98502f"),2.5)
+			draw_polyline(curve,Color("e9ad61"),1)
+			draw_line(curve[4],curve[5],Color("e4cf9e"),2)
+			draw_line(curve[5],nock,Color("d4c6af"),0.7)
+			draw_line(bow+limb*side,bow+limb*4*side,Color("3a2531"),3)
+		draw_line(bow-facing*10,bow,Color("382737"),4)
+		draw_circle(bow,2,Color("b28750"))
+		arrow_art(self,nock+facing*23,facing)
 		return
 	var tip := palm+facing.rotated(-flip*0.37)*18
 	tip = tip.lerp(facing*REACH,thrust)
@@ -243,3 +252,14 @@ func _draw():
 			var end := facing*REACH if clock>=IMPACT else tip
 			var p := end-facing*(i*1.3+age*3)+side*dir*(1+age*(i%5+3))
 			draw_circle(p.round(),1+age,Color(0.94,0.89,0.79,0.58*(1-age)*thrust))
+
+static func arrow_art(canvas,tip,axis):
+	var side = axis.orthogonal()
+	var tail = tip-axis*23
+	canvas.draw_line(tail,tip,Color("1d1522"),2.6)
+	canvas.draw_line(tail,tip,Color("ce8956"),1)
+	for signum in [-1,1]:
+		canvas.draw_colored_polygon(PackedVector2Array([tip,tip-axis*7+side*signum*2.8,tip-axis*5]),Color("dae7db" if signum==1 else "748299"))
+		for j in 3:
+			var p = tail+axis*(2+j*1.5)
+			canvas.draw_line(p,p-axis*2+side*signum*2,Color("b24942" if j else "efc387"),1.4)

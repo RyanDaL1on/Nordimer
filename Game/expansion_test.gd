@@ -45,10 +45,11 @@ func run():
 	assert(f.trees[-1].kind=="Log" and not f.new_site(f.trees[-1].position))
 	g.loot.erase("Ruby")
 	f.change_room(true)
-	f.hero.position = f.WAKE
-	f.hero.aim = Vector2.RIGHT
+	f.hero.position = Vector2(-57,-16)
+	f.hero.aim = Vector2.DOWN
 	key(KEY_E)
-	assert(not f.panel.visible)
+	assert(f.panel.visible and f.panel.mode=="Bed")
+	key(KEY_ESCAPE)
 	f.hero.aim = Vector2.LEFT
 	for b in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
 		var mouse = InputEventMouseButton.new()
@@ -146,9 +147,6 @@ func run():
 	await snap("VaultAltar",Vector2(0,-1230))
 	f.hero.aim = Vector2.DOWN
 	key(KEY_E)
-	assert(g.slots[6]=="")
-	f.hero.aim = Vector2.UP
-	key(KEY_E)
 	assert(g.slots[6]==g.BRONZE[0] and g.transfer(6,1))
 	f.hero.aim = Vector2.DOWN
 	await snap("Armor",f.hero.position)
@@ -175,5 +173,5 @@ func run():
 	f.panel.drop(1,-2)
 	f.panel.tick(5)
 	assert(f.gear.slots[1]==f.gear.BRONZE[0])
-	print("PASS aimed interactions, bridge, ruins, archers, vault traps, both gates, armor and persistence")
+	print("PASS nearby interactions, bridge, ruins, archers, vault traps, both gates, armor and persistence")
 	quit()

@@ -34,10 +34,10 @@ func blocked(p):
 
 func target():
 	var feet = world.hero.position+world.FEET
-	var nearest := 47.0
+	var nearest := INF
 	var result := ""
 	if world.room_id==world.fen.ID:
-		return "Morwen" if world.fen.WITCH.has_point(world.hero.aim_point()) else ""
+		return "Morwen" if world.fen.WITCH.has_point(world.hero.aim_point()) or world.hero.position.distance_to(world.hero.position.clamp(world.fen.WITCH.position,world.fen.WITCH.end))<=world.tuning["Pickup radius"] else ""
 	var options = HOME if world.room_id==0 else {}
 	if world.room_id==1:
 		options = {"Furnisher":DESK}
@@ -45,9 +45,12 @@ func target():
 		var r: Rect2 = options[key]
 		var hit = r.grow_individual(0,30 if key=="Furnisher" else (15 if key=="Kitchenette" else 5),0,0)
 		var d = feet.distance_to(feet.clamp(r.position,r.end))
-		if d<nearest and hit.has_point(world.hero.aim_point()):
+		var gap = world.hero.position.distance_to(world.hero.position.clamp(r.position,r.end))
+		if hit.has_point(world.hero.aim_point()) and d<47:
+			return key
+		if gap<=world.tuning["Pickup radius"] and gap<nearest:
 			result = key
-			nearest = d
+			nearest = gap
 	return result
 
 func _process(dt):

@@ -1,9 +1,9 @@
 extends Node2D
 
 const DOOR := Vector2(-52,13)
-const TOWN := Vector2(914,-1040)
-const WEST := -580
-const NORTH := -1490
+const TOWN := Vector2(1820,-1780)
+const WEST := -3200
+const NORTH := -5340
 var river := PackedVector2Array()
 var far_bank := PackedVector2Array()
 var land := PackedVector2Array()
@@ -18,34 +18,52 @@ func section(p: Vector2,outward: Vector2,width: float):
 	river.append(p)
 	far_bank.append(p+outward*width)
 
+const CAVE = Vector2(2370,-3470)
+const BRIDGE_Y = -1060
+var bridge: Vector2
+var south_origin: float
+
+func north(x):
+	return NORTH+210*sin(x*0.002)+90*sin(x*0.0043)+480
+
+func west(y):
+	return WEST+220*sin(y*0.003)+1020*exp(-pow((y+3230)/540.0,2))+290
+
+func east(y):
+	return 3520+138*sin(y*0.004)-510*exp(-pow((y+1900)/460.0,2))+305*exp(-pow((y-390)/510.0,2))
+
 func _init():
-	for y in range(-1760,241,8):
-		var x := 1550+95*sin(y*0.006)+32*sin(y*0.014)
-		section(Vector2(x,y),Vector2.RIGHT,95+405*pow(0.5+0.5*cos(y*0.007),2))
-	var pivot := river[-1]-Vector2(430,0)
-	var breadth := river[-1].distance_to(far_bank[-1])
-	for j in range(1,81):
-		var radial := Vector2.RIGHT.rotated(j*PI/160)
-		section(pivot+radial*430,radial,lerpf(breadth,260,j/80.0))
-	for j in range(1,280):
-		var p := Vector2(pivot.x-8*j,670+66*sin(j*0.051)+23*sin(j*0.112))
-		section(p,Vector2.DOWN,170+90*cos(j*0.057))
+	for y in range(-5860,861,16):
+		section(Vector2(east(y),y),Vector2.RIGHT,244+100*cos(y*0.006))
+	bridge = Vector2(east(BRIDGE_Y),BRIDGE_Y)
+	var pivot = river[-1]-Vector2(1150,0)
+	for j in range(1,101):
+		var radial = Vector2.RIGHT.rotated(j*PI/200)
+		section(pivot+radial*1150,radial,285)
+	south_origin = pivot.x
+	for j in range(1,410):
+		var p = Vector2(pivot.x-16*j,2010+160*sin(j*0.045)+70*sin(j*0.093))
+		section(p,Vector2.DOWN,265+84*cos(j*0.057))
 	land = river.duplicate()
-	land.append(Vector2(-1200,-1760))
-	road.add_point(DOOR,Vector2.ZERO,Vector2(145,-12))
-	road.add_point(Vector2(245,31),Vector2(-100,32),Vector2(171,-55))
-	road.add_point(Vector2(435,-245),Vector2(31,111),Vector2(-40,-142))
-	road.add_point(Vector2(521,-536),Vector2(-116,39),Vector2(120,-41))
-	road.add_point(Vector2(836,-658),Vector2(-98,94),Vector2(115,-109))
-	road.add_point(Vector2(914,-925),Vector2(0,140),Vector2(0,-100))
-	road.add_point(Vector2(914,-1320),Vector2(0,130))
+	land.append(Vector2(-4500,-5860))
+	var route = [DOOR,Vector2(245,31),Vector2(750,-198),Vector2(1030,-750),Vector2(1570,-1170),Vector2(1820,-1440),Vector2(1820,-2220),Vector2(2200,-2310),Vector2(2460,-1880),Vector2(2720,-1030),Vector2(3030,-925),bridge-Vector2(45,0)]
+	for i in route.size():
+		var tangent = (route[mini(i+1,route.size()-1)]-route[maxi(i-1,0)]).normalized()
+		var length = 90 if i in [0,1,5,6,7,10,11] else 145
+		if i in [5,6]:
+			tangent = Vector2.UP
+		road.add_point(route[i],-tangent*length,tangent*length)
 	trail = road.get_baked_points()
-	for y in [-871,-1071,-1271]:
-		buildings.append(Vector2(798,y))
-		buildings.append(Vector2(1175,y))
+	for y in [-1550,-1810,-2070]:
+		buildings.append(Vector2(1680,y))
+		buildings.append(Vector2(2110,y))
 
 func ground(feet: Vector2) -> bool:
-	return feet.x>=WEST and feet.y>=NORTH and Geometry2D.is_point_in_polygon(feet,land)
+	if feet.x<west(feet.y) or feet.y<north(feet.x):
+		return false
+	if feet.y<=860:
+		return feet.x<east(feet.y)
+	return Geometry2D.is_point_in_polygon(feet,land)
 
 func blocked(feet: Vector2) -> bool:
 	for door in buildings:
@@ -121,7 +139,7 @@ func gravel(points: PackedVector2Array):
 
 func _draw():
 	rng.seed = 803
-	rect(-5000,-4000,10000,8000,"0e1729")
+	rect(-5000,-6400,10000,10000,"0e1729")
 	var grass := Image.create(512,512,false,Image.FORMAT_RGB8)
 	grass.fill(Color("234c49"))
 	var patina := RandomNumberGenerator.new()
@@ -147,12 +165,12 @@ func _draw():
 			grass.fill_rect(Rect2i(x+1,y-4,2,2),Color("d4ba87"))
 	grass_tile = ImageTexture.create_from_image(grass)
 	texture_repeat = TEXTURE_REPEAT_ENABLED
-	draw_texture_rect(grass_tile,Rect2(-1000,-1800,3400,3100),true)
+	draw_texture_rect(grass_tile,Rect2(-3700,-5800,8400,8550),true)
 	var paths := [trail]
 	for door in buildings.slice(1):
 		var end := Vector2(TOWN.x,door.y+72)
 		if door.x<TOWN.x:
-			paths.append(PackedVector2Array([Vector2(729,door.y+72),end]))
+			paths.append(PackedVector2Array([Vector2(1610,door.y+72),end]))
 		paths.append(PackedVector2Array([door,door+Vector2(65,0),door+Vector2(65,72),end]))
 	for pair in [[33,"80573d"],[30,"a57651"],[22,"b88960"]]:
 		for line in paths:
@@ -186,16 +204,20 @@ func _draw():
 			for j in 5:
 				var q := point+n*rng.randf_range(0,13)
 				rect(q.x,q.y,rng.randi_range(3,10),1,"72d6cd8a")
-	rect(-1400,-1800,3800,305,"0e1729")
-	rect(-1400,-1500,810,2650,"0e1729")
-	for x in range(-640,2100,57):
-		peak(x,-1530,rng.randi_range(88,152))
-		peak(x,-1494,rng.randi_range(59,94))
-	for y in range(-1480,1030,43):
-		peak(-660,y,102)
-		peak(-619,y,56)
-	for i in 690:
-		var p := Vector2(rng.randi_range(-567,1600),rng.randi_range(-1460,710))
+	for x in range(-3650,4050,36):
+		var y = roundi(north(x))
+		rect(x,-5900,37,5900+y,"0e1729")
+		peak(x,y-54,rng.randi_range(155,288))
+		peak(x,y,rng.randi_range(68,130))
+	for y in range(-5440,2360,25):
+		var x = roundi(west(y))
+		rect(-3800,y,x+3800,26,"0e1729")
+		peak(x-118,y,202)
+		peak(x-52,y,78)
+	# Close the far edges behind the mountain range.
+	rect(-4900,-6100,600,9100,"0e1729")
+	for i in 4500:
+		var p = Vector2(rng.randi_range(-3050,3500),rng.randi_range(-5000,2100))
 		if ground(p):
 			draw_circle(p,7,Color("dbff8015"))
 			rect(p.x,p.y,2,2,"e3fa99")

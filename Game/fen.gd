@@ -2,7 +2,7 @@ extends Node2D
 
 const ID = 9
 const DOOR = Vector2(0,405)
-const LILIES = [Vector2(-458,356),Vector2(1100,354),Vector2(523,512)]
+const LILIES = [Vector2(-1510,1150),Vector2(1670,1150),Vector2(552,1630)]
 const CAMPS = preload("res://landmarks.gd").CAMPS
 const TASKS = [LILIES,CAMPS]
 const GIFTS = ["Foil","Axe"]
@@ -26,8 +26,13 @@ func _ready():
 	ground.show_behind_parent = true
 
 func within(p):
-	var d = (p-Vector2(330,380))/Vector2(880,200)
-	return d.length_squared()<1 and p.distance_to(CAMPS[0])>80 and world.terrain.ground(p+Vector2(0,28))
+	if absf(p.x)>2370 or p.y<160 or p.y>1870:
+		return false
+	var edge = 175+absf(p.x)*0.36+sin(p.x*0.006)*52+sin(p.x*0.012)*21
+	if p.y<edge or p.distance_to(CAMPS[0])<85 or p.x<world.terrain.west(p.y)+85:
+		return false
+	var bank = 2010+160*sin((world.terrain.south_origin-p.x)*0.045/16)+70*sin((world.terrain.south_origin-p.x)*0.093/16)
+	return p.y<bank-75 and absf(p.x)<2140+110*sin(p.y*0.006)
 
 func clearing(p):
 	if within(p):
@@ -64,10 +69,14 @@ func target():
 	if stage not in [1,3]:
 		return -1
 	var points = TASKS[stage>>1]
+	var best = -1
+	var radius = world.tuning["Pickup radius"]
 	for i in points.size():
-		if i not in found and world.hero.aim_point().distance_to(points[i])<=(12 if stage==1 else 17):
-			return i
-	return -1
+		var d = world.hero.position.distance_to(points[i])
+		if i not in found and d<=radius:
+			best = i
+			radius = d
+	return best
 
 func collect():
 	var i = target()
@@ -109,15 +118,15 @@ func dialogue(ui):
 	var ready = found.size()==3
 	ui.label(["Pale as the moon","Ashes of the hunt"][i],240,74,13)
 	var lines = [
-		["A fever grips the fen. Bring me three moon lilies.","Far west, far east and southeast by the river.","Aim at the white flowers and press E."],
-		["I need ash from all three Tar fires. Aim and press E.","Search southeast of home, northwest of the crypt","and southeast of Candleville."]][i]
+		["A fever grips the fen. Bring me three moon lilies.","Far west, far east and southeast by the river.","Press E near each white flower."],
+		["I need ash from all three Tar fires. Press E nearby.","Search southeast of home, northwest of the crypt","and southeast of Candleville."]][i]
 	if not ready and found.size()>0:
 		var locations = [["Far west","Far east","SE riverbank"],["SE of home","SE of Candleville","NW of crypt"]][i]
 		var missing = []
 		for j in 3:
 			if j not in found:
 				missing.append(locations[j])
-		lines = ["You still need to visit", "   /   ".join(missing), "Aim at the "+("flowers" if i==0 else "campfire")+" and press E."]
+		lines = ["You still need to visit", "   /   ".join(missing), "Press E near the "+("flowers" if i==0 else "campfire")+"."]
 	if ready:
 		lines = [["Three petals for three nights of fever.","Take my foil. I have one more favor to ask.",""],["Still warm. This will seal the cure.","The axe is yours, as promised.",""]][i]
 	for j in 3:
@@ -153,8 +162,8 @@ func _draw():
 	var focus = target()
 	if focus>=0:
 		draw_arc(TASKS[stage>>1][focus],12 if stage==1 else 17,0,TAU,24,Color("ffe598b0"),1)
-	for j in 96:
-		var p = Vector2(-448+posmod(j*113,1550),292+posmod(j*71,172))+Vector2(sin(t+j),cos(t*0.7+j))*6
+	for j in 420:
+		var p = Vector2(-2000+posmod(j*113,4000),260+posmod(j*71,1550))+Vector2(sin(t+j),cos(t*0.7+j))*6
 		if not within(p):
 			continue
 		draw_circle(p,5,Color("b9ff7914"))
@@ -168,21 +177,28 @@ func patch(x,y,w,h,c):
 func paint():
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 229
-	for y in range(180,579,4):
-		var width = sqrt(1-pow((y-380.0)/201,2))*880+sin(y*0.08)*18
-		for x in range(330-int(width),330+int(width),8):
-			if not within(Vector2(x,y)) or not within(Vector2(x+9,y+5)):
+	for y in range(160,1870,14):
+		for x in range(-2260,2260,22):
+			if not within(Vector2(x,y)) or not within(Vector2(x+23,y+15)):
 				continue
-			var fade = clampf((width-absf(x-330))/44,0,1)*minf(1,(y-180)/40.0)
-			ground.draw_rect(Rect2(x,y,9,5),Color(0.18,0.26,0.18,fade*0.94))
+			var fade = rng.randf_range(0.73,0.95)
+			ground.draw_rect(Rect2(x,y,23,15),Color(0.18,0.26,0.18,fade*0.94))
 			if rng.randf()<0.22:
 				patch(x,y,5,1,"79844a85")
-			if rng.randf()<0.025:
+			if rng.randf()<0.17:
 				for k in 4:
 					var h = rng.randi_range(3,9)
 					patch(x+k*2,y-h,1,h,"7b8544" if k%2 else "344126")
 					patch(x+k*2-1,y-h,1,2,"a69247")
-	for p in LILIES+[Vector2(-324,432),Vector2(-46,515),Vector2(146,372),Vector2(340,406),Vector2(545,302),Vector2(717,426),Vector2(845,274),Vector2(945,464),Vector2(927,360),Vector2(651,243),Vector2(-173,485),Vector2(119,267),Vector2(152,489),Vector2(-192,268)]:
+	var pools = LILIES+[Vector2(-324,432),Vector2(-46,515),Vector2(146,372),Vector2(340,406),Vector2(545,302),Vector2(717,426),Vector2(845,274),Vector2(945,464),Vector2(927,360),Vector2(651,243),Vector2(-173,485),Vector2(119,267),Vector2(152,489),Vector2(-192,268)]
+	for row in range(470,1820,167):
+		for col in range(-2090,2200,225):
+			if rng.randf()<0.24:
+				continue
+			var p = Vector2(col+rng.randi_range(-72,72),row+rng.randi_range(-54,54))
+			if within(p) and p.y>600 and p.distance_to(DOOR)>220 and not LILIES.any(func(l):return p.distance_to(l)<140):
+				pools.append(p)
+	for p in pools:
 		for y in range(-36,37,2):
 			var w = int(sqrt(1-pow(y/37.0,2))*57+sin(y*0.22+p.x)*6)
 			for j in 3:
