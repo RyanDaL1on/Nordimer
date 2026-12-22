@@ -18,7 +18,7 @@ func run():
 		for p in r.SPOTS[id]+r.POSTS[id]:
 			assert(f.valid(p))
 		var p = r.SPOTS[id][r.selected[id]]
-		f.hero.position = p+Vector2(0,15)
+		f.hero.position = p+Vector2(0,15) if f.valid(p+Vector2(0,15)) else p
 		var save = f.snapshot()
 		r.selected[id] = (r.selected[id]+1)%3
 		f.resume_game(save)

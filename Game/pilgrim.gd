@@ -1,7 +1,7 @@
 extends Node2D
 
 const ROUTES = [
-	[Vector2(164,29),Vector2(100,-205),Vector2(-175,-570),Vector2(-610,-890),Vector2(-518,-1520),Vector2(-835,-2020),Vector2(-617,-2530),Vector2(-617,-2726)],
+	[Vector2(1008,-684),Vector2(804,-707),Vector2(258,-650),Vector2(-175,-570),Vector2(-610,-890),Vector2(-518,-1520),Vector2(-835,-2020),Vector2(-617,-2530),Vector2(-617,-2726)],
 	[Vector2(703,-172),Vector2(830,46),Vector2(1190,212),Vector2(1590,420),Vector2(1890,398),Vector2(1890,314)]
 ]
 
@@ -22,7 +22,7 @@ static func markers():
 			var b = points[i]
 			var side = a.direction_to(b).orthogonal()
 			for j in range(0,int(a.distance_to(b)),6):
-				if (j%60==0 if i==points.size()-1 else distance%26==3):
+				if (n==1 or distance>=32) and (j%60==0 if i==points.size()-1 else distance%26==3):
 					result.append([(a.move_toward(b,j)+side*23).round(),n])
 				distance += 1
 	return result
@@ -39,9 +39,11 @@ func _draw():
 			var a = points[i-1]
 			var b = points[i]
 			for j in range(0,int(a.distance_to(b)),6):
+				if n==0 and i==1 and (j<30 or j%24!=0):
+					continue
 				var p = a.move_toward(b,j)
 				draw_set_transform(p.round())
-				for k in 3:
+				for k in (1 if n==0 and i==1 else 3):
 					var x = rng.randi_range(-10,7)
 					var y = rng.randi_range(-7,7)
 					block(x,y,7,4,"172c32")

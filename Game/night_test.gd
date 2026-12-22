@@ -8,7 +8,7 @@ func run():
 	root.add_child(f)
 	f.set_physics_process(false)
 	assert(f.night.candles.size()>20)
-	for pair in [["Enid",f.trails.POINTS[0]],["Venn",f.trails.POINTS[6]],["Blue",Vector2(-617,-2640)],["Amber",Vector2(1850,380)],["Road",Vector2(192,20)]]:
+	for pair in [["Enid",f.trails.POINTS[0]],["Venn",f.trails.POINTS[6]],["Blue",Vector2(-617,-2640)],["Amber",Vector2(1850,380)],["Road",Vector2(760,-695)]]:
 		f.hero.position = pair[1]+Vector2(45,10)
 		f.camera.position = pair[1]
 		f.camera.force_update_scroll()

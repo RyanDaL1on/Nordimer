@@ -23,7 +23,7 @@ func blocked(p):
 				if r.has_point(p):
 					return true
 			return Rect2(75,45,21,14).has_point(p)
-		1,6:
+		1,2,3,4,5,6:
 			if DESK.grow(3).has_point(p) or (absf(p.x)<32 and p.y<0):
 				return true
 			if world.room_id==1:
@@ -179,20 +179,16 @@ func furniture(key,r,display=false):
 	draw_set_transform(Vector2.ZERO)
 
 func resident_position(id):
-	if id in [2,3,4,5]:
-		return Vector2(roundi(71*sin(t*0.73+id)),roundi(14*sin(t*1.46+id)))
 	return Vector2(0,-31)
 
 func resident(id):
-	var walking = id in [2,3,4,5]
 	var x = resident_position(id).x
 	var y = resident_position(id).y
-	var step = roundi(sin(t*10)*2) if walking else 0
 	draw_set_transform(Vector2(x,y))
 	block(-9,-2,19,4,"21162788")
 	draw_set_transform(Vector2(x,y),0,Vector2(0.88,1.12))
 	for side in [-1,1]:
-		block(side*4-2,-6,5,7+step*side,"312331")
+		block(side*4-2,-6,5,7,"312331")
 	var coat = ["","46887d","b94d40","486da0","788354","966096","623d78"][id]
 	var lift = roundi(sin(t*3))
 	var hair = ["","693728","39252c","ba6c39","4f2c24","aa7852","e6dac7"][id]
@@ -229,7 +225,7 @@ func resident(id):
 					c = "S"
 				block(i-7,j-25+lift,1,1,palette[c])
 	for side in [-1,1]:
-		var arm = -13+lift+side*roundi(2*sin(t*(9 if walking else 3)))
+		var arm = -13+lift+side*roundi(2*sin(t*3))
 		block(side*6-2,arm,5,5,"291f2a")
 		block(side*6-1,arm,3,2,coat)
 		block(side*6-1,arm+2,3,2,"edaa79")
@@ -293,14 +289,14 @@ func _draw():
 			draw_set_transform(Vector2(x-18,-44))
 			table(36,["9b6449","6b9481","bd8849","977895"][id-2])
 			draw_set_transform(Vector2.ZERO)
-			var goods = [["Iron sword","Leather leggings"],["Salve","Bog iris"],["Bread slice","Yarrow"],["Bone","Silver dace"]]
+			var goods = [["Iron sword","Leather leggings"],["Salve","Bog iris"],["Bread slice","Roast venison"],["Ruby","Coin"]]
 			world.gear.icon(self,goods[id-2][0 if side<0 else 1],Vector2(x,-49))
 		for j in range(-30,31,3):
 			block(-35,j,70,3,"513035" if id%2 else "253742")
 			block(-32,j,2,2,"d59c64")
 			block(30,j,2,2,"d59c64")
 	resident(id)
-	if id in [1,6]:
+	if id in [1,2,3,4,5,6]:
 		draw_set_transform(DESK.position)
 		table(62,"daa152")
 		block(12,-3,14,11,"ffdda0")

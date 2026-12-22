@@ -1,7 +1,7 @@
 extends Node2D
 
 const ID = 9
-const DOOR = Vector2(0,405)
+const DOOR = Vector2(-240,1190)
 const LILIES = [Vector2(-1510,1150),Vector2(1670,1150),Vector2(552,1630)]
 const CAMPS = preload("res://landmarks.gd").CAMPS
 const TASKS = [LILIES,CAMPS]
@@ -32,11 +32,11 @@ func within(p):
 	return p.y>=minf(edge,1100) and p.distance_to(CAMPS[0])>85 and p.y<world.terrain.southern_bank(p.x)-8
 
 func clearing(p):
-	if p.y>=1080:
+	if p.y>=1080 or Rect2(-35,100,110,320).has_point(p):
 		return true
 	if within(p):
 		return true
-	if Rect2(-38,100,110,420).has_point(p) or Rect2(-154,235,226,226).has_point(p):
+	if p.distance_to(DOOR)<145:
 		return true
 	for flower in LILIES:
 		if p.distance_to(flower)<80:
@@ -219,11 +219,19 @@ func paint():
 			var q = p+Vector2(rng.randi_range(-38,38),rng.randi_range(-22,22))
 			patch(q.x,q.y,9,4,"467342")
 			patch(q.x+2,q.y-1,5,2,"88a44e")
-	for y in range(137,442,8):
-		var x = int(9*sin(y*0.03))+int(46*smoothstep(268,355,y))-int(27*smoothstep(389,414,y))
-		patch(x-13,y,27,8,"211b23")
-		patch(x-13,y,27,6,"755337")
-		patch(x-12,y,25,1,"b38452")
-		patch(x-9,y+2,2,2,"372735")
-		patch(x+8,y+2,2,2,"372735")
-		patch(x-4,y+4,rng.randi_range(3,11),1,"53392d")
+	# Broken sleepers trace a winding marsh crossing, with gaps between runs.
+	var trail = Curve2D.new()
+	for p in [Vector2(40,355),Vector2(-79,505),Vector2(4,673),Vector2(-174,844),Vector2(-117,1002),DOOR+Vector2(25,5)]:
+		trail.add_point(p,Vector2(0,-50),Vector2(0,50))
+	var d = 0.0
+	while d<trail.get_baked_length():
+		var pose = trail.sample_baked_with_rotation(d)
+		var length = rng.randi_range(12,22)
+		ground.draw_set_transform(pose.origin.round()+pose.y*rng.randi_range(-3,3),pose.get_rotation()-PI/2+rng.randf_range(-0.23,0.23))
+		ground.draw_rect(Rect2(-length/2,-2,length,6),Color("1d2221"))
+		ground.draw_rect(Rect2(-length/2,-2,length,4),Color("695038" if rng.randf()<0.5 else "564332"))
+		ground.draw_rect(Rect2(-length/2,-2,length-2,1),Color("927450"))
+		ground.draw_rect(Rect2(-4,0,1,1),Color("25242a"))
+		ground.draw_rect(Rect2(3,0,1,1),Color("25242a"))
+		d += rng.randf_range(9,16) if rng.randf()<0.74 else rng.randf_range(25,44)
+	ground.draw_set_transform(Vector2.ZERO)

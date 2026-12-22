@@ -1,6 +1,6 @@
 extends Node2D
 
-const CAMPS = [Vector2(331,225),Vector2(2360,-1260),Vector2(-1030,-3140)]
+const CAMPS = [Vector2(1460,610),Vector2(2360,-1260),Vector2(-1030,-3140)]
 const FORT = Vector2(1260,-73)
 const BOX = FORT+Vector2(102,5)
 const WALLS = [Rect2(-80,-68,160,15),Rect2(-80,-66,18,85),Rect2(60,-66,20,85),Rect2(-80,8,52,15),Rect2(30,8,50,15)]

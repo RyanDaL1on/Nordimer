@@ -44,3 +44,12 @@ Discovery,Forgotten monastery,,,,,,,,East then west then north • +10 stamina c
 Discovery,Hunter’s vigil,,,,,,,1,Fang • sale value of reward
 Discovery,Drowned shrine,,,,,,,3,Ruby • sale value of reward
 Discovery,Witch’s garden,,,,,,,2,Night tonic • sale value of reward
+Trade,Bread slice,,,,,,1,,Linn
+Trade,Roast venison,,,,,,1,,Linn
+Trade,Elixir,,,,,,3,1,Eda
+Trade,Night tonic,,,,,,4,1,Eda
+Trade,Rapier,,,,,,5,,Mayor
+Trade,Steel-toed boots,,,,,,4,,Mayor
+Trade,Ruby,,,,,,,8,Eda • per gem
+Trade,Common goods,,,,,,,1,"Eda • three matching bones, fangs, herbs, common fish, food or salves"
+Trade,Premium goods,,,,,,,1,Eda • one Goldfin or Hunter stew

@@ -16,13 +16,13 @@ s+='<g transform="translate('+x+' '+y+') scale('+h/60+')"><path d="M-42 0L0 -60 
 for(let [p,c,w] of [[d.road,gold,5],[d.routes[0],cyan,4],[d.routes[1],rust,4],[d.bridge,cream,6]]){path(p.map(xy),ink,w+3);path(p.map(xy),c,w)}
 for(let b of [0,6]){let c=b?mint:'#ffcf87',ps=d.stops.slice(b,b+6).map(xy);path(ps,c,2,'none','stroke-dasharray="4 4"');ps.forEach(([x,y],i)=>{dot(x,y,12,ink);dot(x,y,10,c);text(x,y+5,i+1,14,ink,'middle','Arial','font-weight="bold"')})}
 for(let p of d.homes.slice(1)){let [x,y]=xy(p);path([[x-5,y+4],[x-5,y-3],[x,y-9],[x+5,y-3],[x+5,y+4],[x-5,y+4]],ink,1,gold)}
-for(let p of [[331,225],[2360,-1260],[-1030,-3140],...d.posts]){let [x,y]=xy(p);path([[x-10,y+7],[x,y-10],[x+10,y+7],[x-10,y+7]],ink,2,'#df7964')}
+for(let p of [...d.camps,...d.posts]){let [x,y]=xy(p);path([[x-10,y+7],[x,y-10],[x+10,y+7],[x-10,y+7]],ink,2,'#df7964')}
 function label(p,t,dx,dy,c=cream,marker=true){let [x,y]=xy(p);if(marker){dot(x,y,10,ink);path([[x-7,y],[x,y-7],[x+7,y],[x,y+7],[x-7,y]],c,2,ink)}if(Math.hypot(dx,dy)>34)path([[x+Math.sign(dx)*10,y],[x+dx-Math.sign(dx)*5,y+dy-6]],c,1)
 let args=[x+dx,y+dy,t,20,c,dx<0?'end':'start','Georgia'];text(...args,'stroke="#122524" stroke-width="6" stroke-linejoin="round"');text(...args)}
 label(d.posts[0],'West watch',18,6,'#f7b39a',false)
 label(d.posts[1],'North watch',18,6,'#f7b39a',false)
 label([-52,13],'Nordimer’s cottage',-20,7)
-label([0,405],'Morwen’s hut',-20,7)
+label(d.hut,'Morwen’s hut',-20,7)
 label([1260,-73],'Ruined fort',26,-36)
 label([1890,310],'Horned Vault',18,-3,rust)
 label([-617,-2730],'Frost Crypt',-20,8,cyan)

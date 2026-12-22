@@ -81,10 +81,22 @@ func recipes():
 			result.append(row)
 	return result
 
+const BULK = ["Bone","Fang","Bread slice","Raw deer meat","Yarrow","Bog iris","Silver dace","Fen eel","Roast venison","Bone broth","Seared fish","Salve"]
+
+func quote(item):
+	if world.room_id==3:
+		return [1,PRICES.get(item,0)]
+	if item=="Ruby":
+		return [1,8]
+	if item in BULK:
+		return [3,1]
+	return [1,1 if item in ["Goldfin","Hunter stew","Night tonic","Elixir"] else 0]
+
 func sales():
 	var result = []
 	for i in range(6,9):
-		if world.gear.slots[i] in PRICES:
+		var rate = quote(world.gear.slots[i])
+		if rate[1]>0 and world.gear.stacks.count(world.gear.slots,i)>=rate[0]:
 			result.append(i)
 	return result
 
@@ -104,9 +116,15 @@ func use(selected=null):
 		if world.room_id==9 and not rod:
 			rod = true
 			tell("Reed rod • B at pools and riverbanks")
-		elif world.room_id==3:
+		elif world.room_id in [3,5]:
+			world.parish.offer = 0
+			world.trails.timer = 0
+			world.trails.page.queue_redraw()
 			var offers = sales()
-			if selected==null and offers.size()>1:
+			if offers.is_empty():
+				tell("Bring 3 common goods of one kind or a gem" if world.room_id==5 else "No goods to sell")
+				return
+			if selected==null and (offers.size()>1 or world.room_id==5):
 				choices = offers
 				return
 			if not offers.is_empty():
@@ -114,8 +132,12 @@ func use(selected=null):
 				if i not in offers:
 					return
 				var slots = world.gear.slots
-				var price = PRICES[slots[i]]
-				if not world.gear.stacks.exchange(slots,[i],"Coin",price):
+				var rate = quote(slots[i])
+				var price = rate[1]
+				var inputs = []
+				inputs.resize(rate[0])
+				inputs.fill(i)
+				if not world.gear.stacks.exchange(slots,inputs,"Coin",price):
 					tell("Pockets full")
 					return
 				tell("Sold for %d" % price)
@@ -171,14 +193,15 @@ func _draw():
 		var origin = world.camera.position.round()-Vector2(126,65)
 		draw_rect(Rect2(origin,Vector2(252,48+choices.size()*18)),Color("12151afa"))
 		draw_rect(Rect2(origin,Vector2(252,48+choices.size()*18)),Color("ab8f60"),false)
-		var heading = "Sell goods" if world.room_id==3 else "Prepare"
+		var heading = "Sell goods" if world.room_id in [3,5] else "Prepare"
 		draw_string(preload("res://script_font.gd").get_face(),origin+Vector2(12,19),heading+"       Esc to cancel",0,-1,15,Color("efca84"))
 		for j in choices.size():
 			var opt = choices[j]
 			var title
 			if opt is int:
 				var name_of_item = world.gear.slots[opt]
-				title = name_of_item+"    /    "+str(PRICES[name_of_item])+" coin"
+				var rate = quote(name_of_item)
+				title = "%d × %s    /    %d coin" % [rate[0],name_of_item,rate[1]]
 			else:
 				title = " + ".join(opt.slice(0,-1))+" → "+opt.back()
 			draw_string(preload("res://script_font.gd").get_face(),origin+Vector2(12,39+j*18),str(j+1)+"    "+title,0,-1,14,Color("f1e3c5"))

@@ -68,9 +68,9 @@ func run():
 	assert(p.y==260)
 	p = f.travel(p,Vector2(42,0))
 	assert(f.travel(p,Vector2(0,132)).is_equal_approx(Vector2(42,392)))
-	f.hero.position = Vector2(48,417)
+	f.hero.position = fen.DOOR+Vector2(48,12)
 	f.hero.aim = Vector2.DOWN
-	await snap("World/Fen",Vector2(-25,362))
+	await snap("World/Fen",fen.DOOR+Vector2(-25,-43))
 	visit()
 	await snap("Homes/Morwen",Vector2.ZERO)
 	converse()

@@ -13,7 +13,7 @@ Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design
 [Full valley map with spoilers](Images/World/Tillia.png) · [Scalable map](Images/World/Tillia.svg) · [Balance and acquisition table](ValleyBalance.csv) · [QA and remaining work](DEVELOPMENT.md)
 
 - **E** speaks to Enid east of the cottage or Venn on the north village road. Follow each six-stop trail and rotate its vane with E. **J** opens the journal. Bread and coins land at the sites even with full pockets.
-- In Candleville press **E** inside the forge or apothecary, then **1** or **2** within five seconds to spend a pocket coin. Oren sells an iron sword and leggings. Iva sells salve and bog iris. **B** sells the first eligible item. Talk to the mayor in the crowned hall.
+- Candleville residents stay behind their counters. Press **E** for stock and **1** or **2** to buy within five seconds. Visit the furnisher for home upgrades, Oren for arms and armor, Iva for herbs and salve, Linn for food, [Eda](Images/World/Eda.png) for potions and the mayor for rare equipment. **B** sells to Iva or opens [Eda’s exchange](Images/World/Exchange.png). Eda pays one coin per three matching common goods and eight per ruby. Choose by number or cancel with Escape.
 - **E** gathers yarrow and iris. **B** in Morwen’s hut grants the rod. At pools or the river press B to cast and again near center. At the kitchenette B prepares a recipe. When multiple recipes or sale items are available, choose by number or cancel with Escape. Morwen can mix medicines. Use food from inventory with E.
 - Blue skull stones lead to [Frost Crypt](Images/World/FrostRoad.png), amber to [Horned Vault](Images/World/AmberRoad.png). North of town enter the hollow from the south. Strike the silk or burn it. Dodge Veyra’s rush and leave venom pools quickly. Ice interrupts attacks. Victory grants 15 stamina capacity and the flute. Press E at the [bridge](Images/World/Span.png) to reach the checkpoint.
 
@@ -125,7 +125,7 @@ Stand near a furnishing and press E. Mouse buttons only operate the panel once i
 
 ### Morwen and the southern fen
 
-Walk south from the cottage and follow the boardwalk to the [crescent-marked hut](Images/World/Fen.png). Approach the east door, press E and walk left. Inside, stand near [Morwen](Images/Homes/Morwen.png) or her cauldron and press E. Click to accept a quest or claim a reward. Escape leaves the conversation.
+Explore south of the cottage and follow [scattered planks](Images/World/Planks.png) southwest to the [crescent-marked hut](Images/World/Fen.png). Approach the east door, press E and walk left. Inside, stand near [Morwen](Images/Homes/Morwen.png) or her cauldron and press E. Click to accept a quest or claim a reward. Escape leaves the conversation.
 
 1. **[Pale as the moon](Images/Interface/Lilies.png)** gives a Foil. Collect one white moon lily from each of the pools far west, far east and southeast of the hut by the river.
 2. **Ashes of the hunt** gives an Axe. Speak to Morwen again after collecting the Foil. Gather ash at the Tar campfires southeast of home, northwest of the crypt and southeast of Candleville.
@@ -155,7 +155,7 @@ Press E at the guarded chest in the Frost Crypt west gallery for Ice. Take the w
 
 ![The skull gate](Images/Dungeons/SkullGate.png)
 
-From the starting position outside the cottage, walk north-northwest toward (−617, −2730) through the pines and into the skull’s open mouth. The entrance hall forks west and east. Both paths cross a guard chamber and lead to a pillared hall. Take the north passage to the altar. With a free pocket, aim at the sword and press E to claim Frostbrand. Leave by the south stairs or walk north up the [stairs to the right of the altar](Images/Dungeons/CryptExit.png). Re-entry starts at the beginning. Three one-time coins are split between the side chambers and the central hall.
+Take the road toward Candleville. At the [faint turnoff](Images/World/Turnoff.png) near (1008, −684), head west and follow the blue flames toward (−617, −2730) through the pines and into the skull’s open mouth. The entrance hall forks west and east. Both paths cross a guard chamber and lead to a pillared hall. Take the north passage to the altar. With a free pocket, aim at the sword and press E to claim Frostbrand. Leave by the south stairs or walk north up the [stairs to the right of the altar](Images/Dungeons/CryptExit.png). Re-entry starts at the beginning. Three one-time coins are split between the side chambers and the central hall.
 
 ![Watchman in the entrance hall](Images/Dungeons/CryptHall.png)
 ![Frostbrand on its altar](Images/Dungeons/FrostAltar.png)
@@ -272,7 +272,7 @@ From the repository root in PowerShell, run the twenty-seven suites with the loc
 
 ```powershell
 $godot = '.\Tools\Godot_v4.8-stable_win64_console.exe'
-$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test','gothic_test','fen_test','activities_test','brood_test','crossing_test','parish_test','wayfarers_test','beast_test','charms_test','reliquaries_test','night_test','wilds_test','polish_test','frontier_test'
+$suites = 'test','gear_test','lab_test','combat_test','forest_test','menu_test','valley_test','survival_test','wildlife_test','house_test','crypt_test','balance_test','expansion_test','gothic_test','fen_test','activities_test','brood_test','crossing_test','parish_test','trade_test','wayfarers_test','beast_test','charms_test','reliquaries_test','night_test','wilds_test','polish_test','frontier_test'
 $originalAppData = $env:APPDATA
 try {
     $env:APPDATA = Join-Path $PWD 'Tools'

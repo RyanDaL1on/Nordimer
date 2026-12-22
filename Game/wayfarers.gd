@@ -132,6 +132,11 @@ func write():
 		line_at(241,"J   /   Escape","998d79")
 	elif timer>0:
 		page.draw_rect(Rect2(15,225,450,32),Color("101318ee"))
+		var shop = world.parish
+		var id = shop.offer
+		if world.inside and id==world.room_id and shop.STOCK.has(id):
+			page.draw_rect(Rect2(15,201,450,24),Color("101318ee"))
+			line_at(219,"1  %s (%d)     2  %s (%d)   •   coins" % [shop.STOCK[id][0],shop.COST[id][0],shop.STOCK[id][1],shop.COST[id][1]],"edc074")
 		line_at(246,message+"   [J]")
 
 func box(m,x,y,w,h,c):

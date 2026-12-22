@@ -714,6 +714,7 @@ func snapshot() -> Dictionary:
 	data["wayfarers"] = [trails.steps.duplicate(),trails.turns.duplicate()]
 	data["foraging"] = [activities.rod,activities.picked.duplicate()]
 	data.reliquaries = relics.selected.duplicate()
+	data.deep_fen = true
 	data.ambush = ambush.sprung
 	data.tar_caches = sites.posts.caches.duplicate(true)
 	data.stacks = gear.stacks.extra.duplicate(true)
@@ -899,6 +900,22 @@ func resume_game(data: Dictionary):
 			data.position = terrain.foothold(data.position+FEET)-FEET
 		while sites.posts.blocked(data.position+FEET):
 			data.position.y += 8
+	if not data.has("deep_fen"):
+		var exterior = other_room if inside else data
+		var old_camp = Vector2(331,225)
+		for entry in exterior.dogs:
+			if entry.size()>=6 and entry[4].size()==4 and entry[4][0].distance_to(old_camp)<55:
+				var delta = sites.CAMPS[0]-old_camp
+				entry[0] = entry[4][entry[5]]+delta
+				for j in 4:
+					entry[4][j] += delta
+			if terrain.blocked(entry[0]+FEET) and entry[0].distance_to(FEN.DOOR)<150:
+				entry[0] = FEN.DOOR+Vector2(55,-13)
+		for key in exterior.loot:
+			if terrain.blocked(exterior.loot[key]+FEET) and exterior.loot[key].distance_to(FEN.DOOR)<150:
+				exterior.loot[key] = FEN.DOOR+Vector2(29,-13)
+		if not inside and terrain.blocked(data.position+FEET) and data.position.distance_to(FEN.DOOR)<150:
+			data.position = FEN.DOOR+Vector2(25,-13)
 	if not inside and clearing(data.position) and not valid(data.position):
 		data.position = CRYPT.GATE+Vector2(0,13)
 	hero.position = data.position if valid(data.position) else Vector2.ZERO
@@ -958,7 +975,7 @@ func resume_game(data: Dictionary):
 		var place = entry[0] if entry is Array else entry
 		if terrain.cliff_canopy(place) or sites.posts.clear_site(place) and generated_pines.has(place):
 			continue
-		if generated_pines.has(place) and (trails.clear_site(place) or wilds.clear_site(place)):
+		if generated_pines.has(place) and (place.distance_to(sites.CAMPS[0])<115 or trails.clear_site(place) or wilds.clear_site(place)):
 			continue
 		kept.append(entry)
 	if not data.has("ambush"):
