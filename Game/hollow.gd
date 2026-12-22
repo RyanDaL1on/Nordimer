@@ -1,5 +1,7 @@
 extends Node2D
 
+var cleared := false
+
 # A continuous horseshoe, open only on the southern approach.
 static func blocked(p):
 	var distance = (p/Vector2(206,161)).length()
@@ -50,6 +52,11 @@ func _draw():
 	for x in range(-48,49):
 		var h = 14+int(49*sqrt(1-pow(x/48.0,2)))
 		draw_rect(Rect2(x,-h,1,h+1),Color("060611"))
+	if cleared:
+		for side in [-1,1]:
+			draw_rect(Rect2(side*39,-15,3,16),Color("91654c"))
+			draw_circle(Vector2(side*39,-17),4,Color("ffcc77"))
+		return
 	for side in [-1,1]:
 		var corner = Vector2(side*42,-50)
 		for i in 7:
