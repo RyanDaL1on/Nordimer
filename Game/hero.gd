@@ -58,7 +58,8 @@ func hand_position(slot: int) -> Vector2:
 	var mirrored := pose.w in [3,4,5]
 	var near_arm := slot == (5 if pose.w in [3,6,7] else 4)
 	var arm = -1 if near_arm else 1
-	return Vector2(arm*(6.5+pose.y*0.25)*(-1 if mirrored else 1),1.5+pose.z*0.65)
+	var side = arm*(-1 if mirrored else 1)
+	return Vector2(side*6,2+pose.z*0.65+(arm*sin(phase)*1.2 if moving else 0.0))
 
 var punch := 0.0
 var punch_dir := Vector2.RIGHT
@@ -73,7 +74,7 @@ func punch_arm(x: int,y: int,mirror: int):
 		for j in 15:
 			var u := j/14.0
 			var p := shoulder.lerp(elbow,u*2) if u<0.5 else elbow.lerp(fist,u*2-1)
-			var c := "w" if j<7 else ("g" if j<10 else ("B" if j<12 else "S"))
+			var c := "J" if j<5 else ("b" if j<10 else ("B" if j<12 else "S"))
 			var size := 5-layer*2
 			draw_rect(Rect2(p.round()-Vector2.ONE*floorf(size/2.0),Vector2.ONE*size),Color(COLORS["#" if layer==0 else c]))
 
@@ -99,7 +100,7 @@ func helm(face,mirror,bob):
 		shape += [".#JJJJDD#......#..",".#JJJDD#.......#..",".#JJJDD#..........","..#JDDD#..........","...####..........."]
 	else:
 		shape += [".#JD#...JD...#DD#.",".#JD#...JD...#DD#.",".#JD#...JD...#DD#.","..#D#........#D#..","...##........##..."]
-	draw_set_transform(Vector2(mirror if side else 0,-17+bob),0,Vector2(0.5*mirror,0.5))
+	draw_set_transform(position_offset+Vector2(mirror if side else 0,-17+bob),0,Vector2(0.5*mirror,0.5))
 	stamp(shape,-9,0)
 	if wear>0:
 		stamp(["#D.",".#D","#D."],-4,3)
@@ -107,27 +108,43 @@ func helm(face,mirror,bob):
 		stamp(["..#",".#.","#..",".#.","#..","##."],2,4)
 	draw_set_transform(Vector2.ZERO,0,Vector2(mirror,1))
 
+var position_offset := Vector2.ZERO
+
 func _draw():
 	draw_rect(Rect2(-9,11,18,3),Color("080911a0"))
 	var pose = animation_pose()
 	var face = pose.w
 	var mirror = -1 if face in [3,4,5] else 1
 	var rear = face in [5,6,7]
-	var bob = pose.z*0.65
+	var step = sin(phase)*2.35 if moving else 0.0
+	var bob = 0.8*absf(sin(phase)) if moving and not tired and not injured and dash<=0 else pose.z*0.65
+	var lean = 0.0
+	if equipment and equipment.swing>0:
+		var progress = 1.0-equipment.swing/equipment.duration
+		lean = smoothstep(0,0.35,progress)*(1-smoothstep(0.42,1,progress))
+		position_offset = equipment.heading*lean*2.5
+	else:
+		position_offset = Vector2.ZERO
 	if equipment:
 		equipment.draw_held(self,face,true)
 	draw_set_transform(Vector2.ZERO,0,Vector2(mirror,1))
-	ART.layer(self,"cloak",Vector2(pose.y*0.35,bob))
+	ART.layer(self,"cloak",Vector2(step*0.48,bob))
 	draw_set_transform(Vector2.ZERO)
-	ART.stride(self,"legs",pose.y,bob,Color.WHITE,travel)
+	ART.stride(self,"legs",step,bob,Color.WHITE,Vector2.RIGHT.rotated(sector(travel)*PI/4))
 	if equipment and equipment.slots[3] in equipment.STEEL:
 		for side in [-1,1]:
-			var foot = Vector2(side*4,12)+travel*pose.y*side-Vector2(0,absf(pose.y)*0.45)
+			var foot = Vector2(side*4,12)+travel*step*side-Vector2(0,absf(step)*0.45)
 			draw_rect(Rect2(foot-Vector2(2,0),Vector2(4,1.5)),Color("9daeb9" if equipment.slots[3]==equipment.STEEL[0] else "53606b"))
 	draw_set_transform(Vector2.ZERO,0,Vector2(mirror,1))
+	draw_set_transform(position_offset,0,Vector2(mirror,1))
 	ART.layer(self,"body",Vector2(0,bob))
+	if not rear:
+		for side in [-1,1]:
+			var wrist = Vector2(side*6,2+bob+side*step*0.52)
+			draw_line(Vector2(side*6,-3+bob),wrist,Color("532e28"),3)
+			draw_rect(Rect2(wrist-Vector2(1,1),Vector2(2,2)),Color("d79963"))
 	if rear:
-		ART.layer(self,"cloak",Vector2(pose.y*0.35,bob))
+		ART.layer(self,"cloak",Vector2(step*0.48,bob))
 	if not rear and equipment and equipment.slots[1] in equipment.BRONZE:
 		stamp(PLATE,-4,-6+pose.z)
 		if equipment.slots[1]!=equipment.BRONZE[0]:

@@ -61,11 +61,22 @@ func run():
 	field.hero.position = first.position+Vector2(25,0)
 	first.tick(0.5)
 	assert(first.attacking)
+	assert(first.blocks(field.hero.position))
+	assert(not first.blocks(first.position+Vector2.UP*25))
+	g.heading = Vector2.LEFT
+	g.reach = 42
+	g.damage = 2
+	g.strike()
+	assert(first.hp==4)
 	first.tick(0.7)
+	assert(not first.blocks(field.hero.position) and field.health==1)
 	assert(g.slots[0]==g.BROKEN)
 	g.slots[4] = g.SWORD
 	field.hero.aim = Vector2.LEFT
 	for i in 2:
+		if i==1:
+			field.hero.position = first.position+Vector2.LEFT*25
+			field.hero.aim = Vector2.RIGHT
 		g.swing = 0
 		g.attack(4)
 		g._process(0.16)

@@ -27,6 +27,8 @@ Avoid cartoon proportions, oversized heads and eyes, toy-like weapons, candy col
 
 Nordimer inherits his late father's property in Tillia. Three Rulers of the Night have cast the land into endless night. The intended journey is to protect the nearby village, explore dangerous places for equipment and magic, defeat the rulers and restore the family home. The house supports healing, storage and upgrades. This premise guides the work. The current New Game goes directly to the cottage without an introduction.
 
+The [title screen](Images/Interface/Menu.png) uses local Old English Text MT and the inscriptions use Gabriola with serif fallbacks. The [village](Images/Homes/Village.png) has individual roof profiles and shop fronts. The [stilt hut](Images/World/Fen.png) sits in a larger fen with a river setback. Older saves retain collected lily indices as the remaining flowers move to their new pools.
+
 ### Principles to preserve
 
 - **Keep the screen quiet.** Highlight the aimed interaction with a subtle glow, aim with the red dot, fatigue through breathing, wounds on the sprite and armor damage on the armor. Avoid enemy health bars, repeated instructions, pickup banners and success or failure messages.
@@ -47,7 +49,7 @@ Nordimer inherits his late father's property in Tillia. Three Rulers of the Nigh
 | Left / right mouse | Use the matching inventory hand. An empty hand punches. The two hands share attack recovery. |
 | E | Place the red dot on loot, a door, furniture, a merchant, a chest, the broken bridge or a puzzle stone and press E. Opening and walking through are separate actions. |
 | I | Open or close inventory. Hover over gear, pockets or spell memory to read the name. Drag items or select an item and then a compatible slot. Right-click a carried or equipped item to drop it. Hover over pocketed bread or roast and press E to eat. |
-| F | Begin a memorized spell. Type the name without pressing Enter. Backspace edits, Escape cancels. A wrong prefix fizzles and releases movement immediately. |
+| F | Begin a memorized spell. Press F once, then type the full word Fireball or Ice, including the initial letter. Type the name without pressing Enter. Backspace edits, Escape cancels. A wrong prefix fizzles and releases movement immediately. |
 | Q | Toggle the live lab. Attached movement continues while it is open. |
 | R | Reset Flat World, including its lab changes. |
 | Escape | Cancel a spell or close an overlay first. From gameplay, return to the menu. |
@@ -82,7 +84,7 @@ Aim the red dot at a furnishing and press E. Mouse buttons only operate the pane
 
 Walk south from the cottage and follow the boardwalk to the [crescent-marked hut](Images/World/Fen.png). Aim at the east door, press E and walk left. Inside, aim at [Morwen](Images/Homes/Morwen.png) or her cauldron and press E. Click to accept a quest or claim a reward. Escape leaves the conversation.
 
-1. **[Pale as the moon](Images/Interface/Lilies.png)** gives a Foil. Collect one white moon lily from each of the pools west, east and south of the hut.
+1. **[Pale as the moon](Images/Interface/Lilies.png)** gives a Foil. Collect one white moon lily from each of the pools far west, far east and southeast of the hut by the river.
 2. **Ashes of the hunt** gives an Axe. Speak to Morwen again after collecting the Foil. Gather ash at the Tar campfires southeast of home, northwest of the crypt and southeast of Candleville.
 
 Put the red dot on each flower or fire and press E. Three dots briefly show progress. Return to Morwen for directions to remaining sites. Each reward needs one free pocket. The optional fen save field tracks the quest stage, collected sites and hut door. Older campaigns get the boardwalk and hut automatically. Custom scenery in the new clearing moves to its edges.
@@ -104,7 +106,7 @@ The following are default balance values. Reach is in world pixels. Melee resolv
 | Fireball | 2 | Projectile | Dissipates in sparks at the camera edge |
 | Ice | 1 | Projectile | Freezes a surviving target for two seconds |
 
-Collect Fireball and Ice along the trail east of home. A [notice](Images/Interface/Discovery.png) confirms discovery even with full pockets. Scrolls go straight to the tome at level 0. At home open the book, click Learn to reach level 1 for free, then choose one of three memory slots. Only learned, slotted spells can be cast. Return to the book to change slots. Duplicate scrolls grant no extra levels. Older saves keep memorized spells and transfer stored scrolls to the tome. Spell input is case-insensitive. Press F again after a failed cast.
+Collect Fireball and Ice along the trail east of home. A [notice](Images/Interface/Discovery.png) confirms discovery even with full pockets. Scrolls go straight to the tome at level 0. At home open the book, click Learn to reach level 1 for free, which fills the first vacant memory slot. Select a slot to move the spell. Only learned, slotted spells can be cast. Return to the book to change slots. Duplicate scrolls grant no extra levels. Older saves keep memorized spells and transfer stored scrolls to the tome. Spell input is case-insensitive. Press F again after a failed cast.
 
 ### Skull crypt
 
@@ -115,7 +117,7 @@ From the starting position outside the cottage, walk north through the pines and
 ![Watchman in the entrance hall](Images/Dungeons/CryptHall.png)
 ![Frostbrand on its altar](Images/Dungeons/FrostAltar.png)
 
-Six Watchmen guard the crypt. Each has four health and winds up before a sword sweep. The shield is visual. Death or sleep restores guards and leaves claimed items collected. Death returns you to the cottage. The campaign saves your location inside the crypt.
+Six Watchmen guard the crypt. Each has four health and winds up before a sword sweep. The shield blocks frontal melee within 60 degrees of the facing direction. Strike from the side or behind, cast through the shield, or attack between 0.50 and 0.86 seconds into the swing. Watchmen deal two points of damage and each Tar deals one. Each point consumes one armor hit before reaching health. Death or sleep restores guards and leaves claimed items collected. Death returns you to the cottage. The campaign saves your location inside the crypt.
 
 [Approved Watchman A and alternate sprites](Images/Concepts/Skeletons.png) · [Inventory hover example](Images/Interface/InventoryNames.png)
 

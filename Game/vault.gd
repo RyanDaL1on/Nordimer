@@ -164,7 +164,7 @@ func _draw():
 				block(side*86+j*2,-21,2,3+(j*7)%11,"556447")
 		var lines = [["Match the gold marks.","Each turn moves the next twice."],["Light all six.","Neighbors turn together."]][i]
 		for j in 2:
-			draw_string(ThemeDB.fallback_font,Vector2(-90,-3+j*12),lines[j],HORIZONTAL_ALIGNMENT_CENTER,180,10,Color("ffdfa1"))
+			draw_string(preload("res://script_font.gd").get_face(),Vector2(-90,-3+j*12),lines[j],HORIZONTAL_ALIGNMENT_CENTER,180,14,Color("ffdfa1"))
 	for i in 9:
 		draw_set_transform(switch_pos(i))
 		block(-15,-13,30,30,"191829")

@@ -51,8 +51,15 @@ func run():
 	root.add_child(f)
 	f.set_physics_process(false)
 	var fen = f.fen
+	for tree in f.trees:
+		assert(not fen.within(tree.position))
+	for lily in fen.LILIES:
+		assert(fen.within(lily))
+	for bank in f.terrain.river:
+		assert(not fen.within(bank))
 	var legacy = f.snapshot()
 	legacy.erase("fen")
+	legacy.erase("fen_boundary")
 	legacy.trees.append(fen.DOOR)
 	legacy.position = fen.DOOR-Vector2(15,13)
 	f.resume_game(legacy)
@@ -61,7 +68,7 @@ func run():
 	assert(p.y==260)
 	p = f.travel(p,Vector2(42,0))
 	assert(f.travel(p,Vector2(0,132)).is_equal_approx(Vector2(42,392)))
-	f.hero.position = Vector2(24,392)
+	f.hero.position = Vector2(48,417)
 	f.hero.aim = Vector2.DOWN
 	await snap("World/Fen",Vector2(-25,362))
 	visit()
@@ -76,7 +83,7 @@ func run():
 	for task in 2:
 		for point in fen.TASKS[task]:
 			f.hero.position = point+Vector2(0,21)
-			assert(f.valid(f.hero.position))
+			assert(f.valid(f.hero.position) and f.travel(f.hero.position,Vector2.ZERO)==f.hero.position)
 			f.hero.aim = Vector2.UP
 			var n = fen.found.size()
 			use()
@@ -113,7 +120,7 @@ func run():
 	f.hero.aim = Vector2.DOWN
 	f.gear.slots[4]=""
 	f.gear.slots[5]=""
-	f.spawn_watch(Vector2(-36,95))
+	f.spawn_watch(Vector2(-28,95))
 	f.spawn_tar(Vector2(36,95))
 	f.sort_actors()
 	await snap("Characters/FenParty",Vector2(0,95))

@@ -67,6 +67,7 @@ var memory := ["","",""]
 var opened := false
 var casting := false
 var typed := ""
+var cast_help := 0.0
 var near := ""
 var smoke_origin := Vector2.ZERO
 var swing := 0.0
@@ -122,7 +123,7 @@ func strike():
 	for dog in get_parent().dogs:
 		var offset: Vector2 = dog.position-hero.position
 		if offset.length()<=reach and (offset.is_zero_approx() or absf(heading.angle_to(offset))<=spread):
-			if dog.get_script()==preload("res://watchman.gd") and not dog.clear_line(hero.position,dog.position):
+			if dog.get_script()==preload("res://watchman.gd") and (dog.blocks(hero.position) or not dog.clear_line(hero.position,dog.position)):
 				continue
 			dog.hit(damage)
 
@@ -276,10 +277,12 @@ func handle(event):
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key = event.keycode if event.keycode else event.physical_keycode
 		if casting:
+			if event.unicode>=97 and event.unicode<=122:
+				key = event.unicode-32
 			if key == KEY_ESCAPE:
 				casting = false
 			elif key == KEY_BACKSPACE:
-				typed = typed.left(-1)
+				typed = typed.left(maxi(0,typed.length()-1))
 			elif key >= KEY_A and key <= KEY_Z:
 				typed += String.chr(key).to_lower()
 				if memory.has(typed.capitalize()) and tome.get(typed.capitalize(),0)>0:
@@ -305,7 +308,11 @@ func handle(event):
 			if key == KEY_E:
 				pickup()
 			if key == KEY_F:
-				if memory.any(func(spell): return tome.get(spell,0)>0):
+				if not memory.any(func(spell): return tome.get(spell,0)>0):
+					cast_help = 3
+					return true
+				else:
+					cast_help = 0
 					typed = ""
 					casting = true
 					hero.moving = false
@@ -314,6 +321,7 @@ func handle(event):
 	return opened or casting
 
 func _process(dt):
+	cast_help = maxf(0,cast_help-dt)
 	notice_time = maxf(0,notice_time-dt)
 	if not opened:
 		smoke = maxf(0,smoke-dt)
@@ -475,6 +483,14 @@ func draw_held(canvas,face,behind):
 			var progress := 1.0-swing/duration
 			var phase := sweep_phase(progress)
 			var rest := angle
+			var drive = smoothstep(0.08,0.35,progress)*(1-smoothstep(0.46,0.96,progress))
+			var shoulder = Vector2(signf(grip.x)*5,-5)
+			grip += heading*(8*drive-2*sin(progress*PI*2))+heading.orthogonal()*lerpf(-6,6,phase)*drive
+			var elbow = shoulder.lerp(grip,0.52)+Vector2(signf(shoulder.x)*3,2)*(1-drive)
+			var arm = PackedVector2Array([shoulder,elbow,grip])
+			canvas.draw_polyline(arm,Color("100f1a"),5)
+			canvas.draw_polyline(arm,Color("714431"),3)
+			canvas.draw_line(elbow,grip,Color("a27b56"),2)
 			var cut := heading.angle()+PI/2+lerpf(-spread,spread,1-phase if weapon=="Saber" else phase)
 			angle = lerp_angle(cut,rest,smoothstep(0.7,1,progress))
 			if weapon in ["Rapier","Foil"]:

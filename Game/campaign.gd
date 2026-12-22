@@ -529,7 +529,7 @@ func sleep_home():
 func snapshot() -> Dictionary:
 	var data := room_state()
 	data.merge({
-		"fen":[fen.stage,fen.found.duplicate(),hut.opened],"ruin_chest":ruin_chest.duplicate(),"runes":vault.runes.duplicate(),"lamps":vault.lamps.duplicate(),"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
+		"fen_boundary":true,"fen":[fen.stage,fen.found.duplicate(),hut.opened],"ruin_chest":ruin_chest.duplicate(),"runes":vault.runes.duplicate(),"lamps":vault.lamps.duplicate(),"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
 		"health":health,"version":1,"region":5,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
 		"position":hero.position,"aim":hero.aim,"tired":hero.tired,
 		"stamina":stamina,"recovery":recovery,"cooldown":cooldown,
@@ -637,7 +637,7 @@ func resume_game(data: Dictionary):
 		fen.stage = data.fen[0]
 		fen.found = data.fen[1].duplicate()
 		hut.opened = data.fen[2]
-	else:
+	if not data.has("fen_boundary"):
 		fen.migrate(other_room if inside else data,generated_pines)
 		if not inside and fen.clearing(data.position) and not valid(data.position):
 			data.position = FEN.DOOR+Vector2(24,-13)

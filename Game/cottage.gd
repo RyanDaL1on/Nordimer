@@ -129,7 +129,11 @@ func _draw():
 		rect(-15,81,30,10,"15111c")
 		rect(-14,81,28,3,"c58c54")
 		return
-	exterior()
+	if shop==5:
+		stilt_hut()
+	else:
+		exterior()
+		frontage()
 
 func exterior():
 	# An east-facing long wall and a south gable meet at the corner.
@@ -151,6 +155,10 @@ func exterior():
 	for x in [-100,-59]:
 		window(x,10)
 	rect(-124,30,89,5,"3b2931")
+	var pitch = [1.0,0.72,1.35,0.82,1.54][shop]
+	if shop==0 and position.y< -500:
+		pitch = 1.18 if style==1 else 0.8
+	draw_set_transform(Vector2(0,12*(pitch-1)),0,Vector2(1,pitch))
 	for j in 39:
 		var w := j+5
 		rect(-80-w,-51+j,2*w,2,"794634" if j%6 else "452931")
@@ -169,7 +177,7 @@ func exterior():
 	# Alternating rows of shingles on the two roof planes.
 	var colors = [["54577b","383b5b","78789a"],["965144","67313a","c17b57"],["397070","264758","5c9691"],["765776","503855","aa7883"]][style]
 	for side in [-1,1]:
-		var slope := Transform2D(Vector2(1,-0.86),Vector2(side*1.08,1),Vector2(-83,-55))
+		var slope := Transform2D(Vector2(1,-0.86),Vector2(side*1.08,pitch),Vector2(-83,-12-43*pitch))
 		draw_set_transform_matrix(slope)
 		rect(0,0,84,44,"251c2c")
 		for j in 7:
@@ -185,10 +193,11 @@ func exterior():
 				rect(x,j*6+4,7,1,colors[2] if side==1 else colors[0])
 		rect(0,41,84,3,"2d2335")
 		rect(0,0,3,44,"c18a58")
-	draw_set_transform_matrix(Transform2D(Vector2(1,-0.86),Vector2.DOWN,Vector2(-83,-56)))
+	draw_set_transform_matrix(Transform2D(Vector2(1,-0.86),Vector2.DOWN,Vector2(-83,-13-43*pitch)))
 	rect(0,-2,86,6,"352737")
 	rect(0,-2,86,2,"bf9070")
 	draw_set_transform(Vector2.ZERO)
+	draw_set_transform(Vector2(0,-33*(pitch-1)))
 	rect(-59,-116,17,47,"312432")
 	for j in 9:
 		rect(-57,-114+j*5,13,4,"935b4e")
@@ -197,6 +206,7 @@ func exterior():
 	rect(-60,-74,19,2,"ad7564")
 	rect(-61,-118,21,5,"422d38")
 	rect(-61,-118,21,2,"bd9284")
+	draw_set_transform(Vector2.ZERO)
 	for x in [-118,-42]:
 		for j in 21:
 			var u = x+roundi(sin(j*0.6)*2)
@@ -207,16 +217,7 @@ func exterior():
 	for x in [-123,-39]:
 		rect(x,25,6,9,"383647")
 		rect(x+1,26,4,3,"7b7167")
-	if shop==5:
-		# Moon sigil and long curtains of bog moss.
-		draw_circle(Vector2(-80,-28),11,Color("14202a"))
-		draw_circle(Vector2(-80,-28),8,Color("94fadb"))
-		draw_circle(Vector2(-77,-31),7,Color("14202a"))
-		for i in 28:
-			var x = i*3
-			rect(-40+x,-14-int(x*0.86),3,5+int(7*(1+sin(i*1.7))),"465935")
-			rect(-40+x,-14-int(x*0.86),1,5+i%7,"8a9855")
-	elif shop in [1,2]:
+	if shop in [1,2]:
 		for i in 12:
 			var c := "ffe1ac" if i%2 else ("b44740" if shop==1 else "337b6e")
 			rect(-128+i*8,-10,8,14,c)
@@ -242,3 +243,102 @@ func exterior():
 			for x in [-90,-82,-74]:
 				rect(x,2 if x!=-82 else -1,4,11,"ffdb76")
 			rect(-90,9,20,5,"ffdb76")
+
+func stilt_hut():
+	for x in [-118,-83,-41,12]:
+		beam(x,-18,57 if x<0 else 22)
+		rect(x-4,37 if x<0 else 4,10,2,"19252c")
+	wood(-120,-31,85,51)
+	for y in range(-29,20,7):
+		rect(-121,y,88,2,"36262a")
+		rect(-121,y-1,86,1,"be7945")
+	for x in [-119,-82,-37]:
+		beam(x,-32,54)
+	for x in [-101,-59]:
+		window(x,-4)
+	var east = Transform2D(Vector2(1,-0.86),Vector2.DOWN,Vector2.ZERO)
+	draw_set_transform_matrix(east)
+	wood(-36,-56,72,56)
+	doorway(east)
+	draw_set_transform(Vector2.ZERO)
+	for j in 8:
+		var x = j*4-5
+		rect(x,-2+j*2,5,23,"301f26")
+		rect(x,-2+j*2,3,22,"bc8047")
+		rect(x,-2+j*2,1,22,"f0c281")
+	for y in [0,24]:
+		draw_line(Vector2(-6,y-13),Vector2(27,y+3),Color("46262a"),4)
+		for x in [-5,24]:
+			rect(x,y-16+x*0.5,4,19,"643927")
+			rect(x,y-16+x*0.5,4,2,"eda856")
+	for y in range(0,50):
+		var w = y+4
+		rect(-79-w,-79+y,w*2,2,"57352b" if y%6 else "332229")
+	for side in [-1,1]:
+		draw_set_transform_matrix(Transform2D(Vector2(1,-0.86),Vector2(side*1.1,1),Vector2(-79,-79)))
+		for i in 85:
+			var h = rng.randi_range(49,58)
+			rect(i,0,2,h,"302526")
+			rect(i,0,1,h-3,["8b6838","a47a41","62482d","75562e"][rng.randi()%4])
+			rect(i,h-10,1,rng.randi_range(5,17),"44522c")
+		for j in [2,18,36]:
+			rect(0,j,85,3,"452c27")
+			rect(0,j,85,1,"c69756")
+	draw_set_transform(Vector2.ZERO)
+	draw_circle(Vector2(-79,-48),11,Color("201929"))
+	draw_circle(Vector2(-79,-48),8,Color("9df6cc"))
+	draw_circle(Vector2(-76,-51),7,Color("201929"))
+
+func frontage():
+	match shop:
+		1:
+			# Forge with a stone furnace and tall flue.
+			for j in 19:
+				rect(-119,-91+j*5,19,5,"252335")
+				rect(-118,-91+j*5,17,4,"686173" if j%2 else "504d58")
+			rect(-122,-95,25,6,"292332")
+			rect(-128,1,36,32,"302937")
+			rect(-122,9,24,21,"140f19")
+			for i in 10:
+				rect(-121+2*i,27-i%3*3,2,4+i%3*3,"ff9c43")
+		2:
+			for x in [-118,-97,-62,-43]:
+				rect(x,14,3,23,"463126")
+			for x in [-116,-59]:
+				rect(x,17,18,10,"59352d")
+				for j in 9:
+					rect(x+2*j,11+j%3,3,7,"59854b")
+					rect(x+2*j,9+j%3,2,3,"d6a4ee")
+			for i in 17:
+				rect(-123+i*5,-11,5,9+i%2*4,"44796c" if i%2 else "c8bc84")
+		3:
+			for x in [-119,-44]:
+				beam(x,-12,53)
+			rect(-126,-10,94,7,"503021")
+			for i in 8:
+				rect(-128,35+i,99,1,"c38a58" if i%3 else "6d4033")
+			for i in 4:
+				rect(-128+i*9,24,8,10,"462c24")
+				draw_circle(Vector2(-124+i*9,28),3,Color("d59454"))
+		4:
+			for j in 19:
+				rect(-123,-21-j*4,25,4,"52485b" if j%2 else "706473")
+			for j in 32:
+				rect(-129+j*0.57,-97-j,38-j*1.14,1,"352740" if j%4 else "59385c")
+			rect(-111,-145,2,22,"d7ae63")
+			rect(-109,-145,19,10,"8a2038")
+			for x in [-120,-44]:
+				rect(x,-13,6,47,"9d8d7f")
+				rect(x-2,-13,10,5,"edc681")
+		0:
+			if position.y< -500:
+				for i in 4:
+					draw_line(Vector2(-119+i*19,-9),Vector2(-100+i*19,31),Color("412429"),3)
+				if style==1:
+					for j in 16:
+						rect(-95+j,-57-j,32-j*2,2,"693939")
+					window(-79,-50)
+				else:
+					rect(-122,22,85,8,"403021")
+					for j in 26:
+						rect(-122+3*j,16-j%4,3,8,"648148")

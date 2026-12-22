@@ -118,14 +118,15 @@ func spawn_tar(p,animal=false):
 	dogs.append(dog)
 	return dog
 
-func spear_hit(direction):
+func spear_hit(direction,amount=1):
 	if hurt<=0 and hero.dash<=0:
 		hit_flash = 0.17
 		hurt = 0.5
-		if not gear.absorb() and mortal:
-			health -= 1
-			hero.injured = true
-			hero.queue_redraw()
+		for point in amount:
+			if not gear.absorb() and mortal:
+				health = maxi(0,health-1)
+				hero.injured = true
+				hero.queue_redraw()
 		hero.position = travel(hero.position,direction*10)
 
 func tick_dogs(dt):

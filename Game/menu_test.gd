@@ -68,6 +68,15 @@ func run():
 	assert(field.gear.memory[0]=="Fireball" and field.gear.loot.size()==3)
 	assert(field.trees.size()==field.initial_trees+1 and field.dogs[-1].hp==2 and field.dogs[-1].patrol.is_empty())
 	assert(field.tuning["Walk speed"]==110 and field.lab.serial==1)
+	# Exercise real viewport routing, including I, R and E inside the spell.
+	for c in "ffireball":
+		var letter = InputEventKey.new()
+		letter.pressed = true
+		letter.keycode = c.to_upper().unicode_at(0)
+		letter.physical_keycode = letter.keycode
+		letter.unicode = c.unicode_at(0)
+		root.push_input(letter,true)
+	assert(field.gear.shots.size()==1 and not field.gear.casting)
 	var key := InputEventKey.new()
 	key.physical_keycode = KEY_Q
 	key.pressed = true

@@ -94,6 +94,9 @@ func read_book():
 			spell = gear.tome.keys()[i]
 			if gear.tome[spell]==0:
 				gear.tome[spell] = 1
+				var free = gear.memory.find("")
+				if free>=0 and not gear.memory.has(spell):
+					gear.memory[free] = spell
 			return
 	for i in 3:
 		if page_row(i,true).has_point(cursor):
@@ -215,3 +218,13 @@ func _draw():
 		gear.icon(self,item(selected),cursor)
 	elif hover>=0:
 		label(item(hover)+("   Lv. "+str(gear.tier(item(hover))) if mode==GOODS[0] and item(hover)!="" else ""),240,177,10,GOLD)
+
+func label(s,x,y,size=10,color=TEXT):
+	if mode!="Morwen":
+		super.label(s,x,y,size,color)
+		return
+	var font = preload("res://script_font.gd").get_face()
+	var pt = size+5
+	while font.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,pt).x>372:
+		pt -= 1
+	draw_string(font,Vector2(50,y),s,HORIZONTAL_ALIGNMENT_CENTER,380,pt,color)

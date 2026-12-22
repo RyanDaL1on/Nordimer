@@ -33,7 +33,7 @@ func run():
 	gear = field.gear
 	press(KEY_E)
 	press(KEY_F)
-	assert(not gear.casting and gear.loot.size()==3)
+	assert(not gear.casting and gear.loot.size()==3 and gear.cast_help>0)
 	field.hero.position = gear.loot[gear.SWORD]+Vector2.RIGHT*24
 	field.hero.aim = Vector2.LEFT
 	gear.closest()
@@ -47,6 +47,7 @@ func run():
 	for r in [field.practice_book.page_row(0),field.practice_book.page_row(0,true)]:
 		field.practice_book.cursor = r.get_center()
 		field.practice_book.read_book()
+		assert(gear.memory[0]=="Fireball")
 	field.practice_book.hide()
 	assert(gear.memory[0]=="Fireball")
 	press(KEY_I)

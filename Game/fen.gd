@@ -2,7 +2,7 @@ extends Node2D
 
 const ID = 9
 const DOOR = Vector2(0,405)
-const LILIES = [Vector2(-222,361),Vector2(146,372),Vector2(-46,515)]
+const LILIES = [Vector2(-458,356),Vector2(1100,354),Vector2(523,512)]
 const CAMPS = preload("res://landmarks.gd").CAMPS
 const TASKS = [LILIES,CAMPS]
 const GIFTS = ["Foil","Axe"]
@@ -25,11 +25,18 @@ func _ready():
 	move_child(ground,0)
 	ground.show_behind_parent = true
 
+func within(p):
+	var d = (p-Vector2(330,380))/Vector2(880,200)
+	return d.length_squared()<1 and p.distance_to(CAMPS[0])>80 and world.terrain.ground(p+Vector2(0,28))
+
 func clearing(p):
+	if within(p):
+		return true
 	if Rect2(-38,100,110,420).has_point(p) or Rect2(-154,235,226,226).has_point(p):
 		return true
-	if p.y>220 and p.y<560 and absf(p.x+35)<265:
-		return p.y>424 or absf(p.y-360)<55 or int(p.x+p.y)%4!=0
+	for flower in LILIES:
+		if p.distance_to(flower)<80:
+			return true
 	return false
 
 func migrate(state,generated):
@@ -39,7 +46,10 @@ func migrate(state,generated):
 		if clearing(p):
 			if generated.has(p):
 				continue
-			p.x = -318 if p.x<0 else 245
+			p.y = 144
+			p.x = clampf(p.x,-520,1180)
+			if absf(p.x)<85:
+				p.x = 110
 			entry = [p,entry[1]] if entry is Array else p
 		kept.append(entry)
 	state.trees = kept
@@ -99,10 +109,10 @@ func dialogue(ui):
 	var ready = found.size()==3
 	ui.label(["Pale as the moon","Ashes of the hunt"][i],240,74,13)
 	var lines = [
-		["A fever grips the fen. Bring me three moon lilies.","Look west, east and south of my hut.","Aim at the white flowers and press E."],
+		["A fever grips the fen. Bring me three moon lilies.","Far west, far east and southeast by the river.","Aim at the white flowers and press E."],
 		["I need ash from all three Tar fires. Aim and press E.","Search southeast of home, northwest of the crypt","and southeast of Candleville."]][i]
 	if not ready and found.size()>0:
-		var locations = [["West pool","East pool","South pool"],["SE of home","SE of Candleville","NW of crypt"]][i]
+		var locations = [["Far west","Far east","SE riverbank"],["SE of home","SE of Candleville","NW of crypt"]][i]
 		var missing = []
 		for j in 3:
 			if j not in found:
@@ -143,25 +153,36 @@ func _draw():
 	var focus = target()
 	if focus>=0:
 		draw_arc(TASKS[stage>>1][focus],12 if stage==1 else 17,0,TAU,24,Color("ffe598b0"),1)
-	for j in 36:
-		var p = Vector2(-285+posmod(j*113,510),254+posmod(j*71,275))+Vector2(sin(t+j),cos(t*0.7+j))*6
+	for j in 96:
+		var p = Vector2(-448+posmod(j*113,1550),292+posmod(j*71,172))+Vector2(sin(t+j),cos(t*0.7+j))*6
+		if not within(p):
+			continue
 		draw_circle(p,5,Color("b9ff7914"))
 		draw_rect(Rect2(p.round(),Vector2(2,2)),Color(0.8,1,0.5,0.5+0.42*sin(t*2+j)))
 
 func patch(x,y,w,h,c):
+	if y>175 and (not within(Vector2(x,y)) or not within(Vector2(x+w,y+h))):
+		return
 	ground.draw_rect(Rect2(x,y,w,h),Color(c))
 
 func paint():
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 229
 	for y in range(180,579,4):
-		var width = sqrt(1-pow((y-380.0)/201,2))*320+sin(y*0.08)*18
-		for x in range(-40-int(width),int(width)-40,8):
-			var fade = clampf((width-absf(x+40))/44,0,1)*minf(1,(y-180)/40.0)
-			patch(x,y,9,5,Color(0.18,0.26,0.18,fade*0.94))
+		var width = sqrt(1-pow((y-380.0)/201,2))*880+sin(y*0.08)*18
+		for x in range(330-int(width),330+int(width),8):
+			if not within(Vector2(x,y)) or not within(Vector2(x+9,y+5)):
+				continue
+			var fade = clampf((width-absf(x-330))/44,0,1)*minf(1,(y-180)/40.0)
+			ground.draw_rect(Rect2(x,y,9,5),Color(0.18,0.26,0.18,fade*0.94))
 			if rng.randf()<0.22:
 				patch(x,y,5,1,"79844a85")
-	for p in LILIES+[Vector2(-173,485),Vector2(119,267),Vector2(152,489),Vector2(-192,268)]:
+			if rng.randf()<0.025:
+				for k in 4:
+					var h = rng.randi_range(3,9)
+					patch(x+k*2,y-h,1,h,"7b8544" if k%2 else "344126")
+					patch(x+k*2-1,y-h,1,2,"a69247")
+	for p in LILIES+[Vector2(-324,432),Vector2(-46,515),Vector2(146,372),Vector2(340,406),Vector2(545,302),Vector2(717,426),Vector2(845,274),Vector2(945,464),Vector2(927,360),Vector2(651,243),Vector2(-173,485),Vector2(119,267),Vector2(152,489),Vector2(-192,268)]:
 		for y in range(-36,37,2):
 			var w = int(sqrt(1-pow(y/37.0,2))*57+sin(y*0.22+p.x)*6)
 			for j in 3:

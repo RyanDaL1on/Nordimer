@@ -2,11 +2,8 @@ extends Node2D
 
 const GOLD = Color("f4cf87")
 const LIGHT = Color("fff3cb")
-const FONT = {
-	"N":[17,25,25,21,19,19,17],"O":[14,17,17,17,17,17,14],
-	"R":[30,17,17,30,20,18,17],"D":[30,17,17,17,17,17,30],
-	"I":[31,4,4,4,4,4,31],"M":[17,27,21,21,17,17,17],
-	"E":[31,16,16,30,16,16,31]}
+var lettering = SystemFont.new()
+var flow := 0.0
 var host
 var available := false
 var saved := false
@@ -16,7 +13,15 @@ var error := ""
 var buttons := [Rect2(165,116,150,30),Rect2(165,153,150,30),Rect2(165,190,150,30)]
 var choices := [Rect2(133,183,98,30),Rect2(249,183,98,30)]
 
+func _process(dt):
+	if is_visible_in_tree():
+		var previous = int(flow)
+		flow += dt*7
+		if int(flow)!=previous:
+			queue_redraw()
+
 func _ready():
+	lettering.font_names = PackedStringArray(["Old English Text MT","Gabriola","Georgia"])
 	selected = 1 if available else 0
 
 func choose(i):
@@ -61,70 +66,82 @@ func _input(event):
 func label(s,x,y,size,color):
 	draw_string(ThemeDB.fallback_font,Vector2(x-220,y),s,HORIZONTAL_ALIGNMENT_CENTER,440,size,color)
 
+func px(x,y,w,h,c):
+	draw_rect(Rect2(round(x),round(y),w,h),Color(c))
+
 func landscape():
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 45
-	for i in 47:
-		draw_rect(Rect2(0,i*4,480,4),Color("080d21").lerp(Color("38607b"),i/47.0))
-	for i in 130:
-		draw_rect(Rect2(rng.randi_range(0,479),rng.randi_range(2,143),1,1),Color("a4c9d7"))
-	var moon := Vector2(381,54)
-	for i in [52,40,31]:
-		draw_circle(moon,i,Color("b7eeff0c"))
-	draw_circle(moon,22,Color("d5e9df"))
-	draw_circle(moon+Vector2(-8,-6),20,Color("213953"))
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 31
+	for i in 51:
+		px(0,i*3,480,3,Color("0a0d20").lerp(Color("aa6671"),pow(i/51.0,1.45)))
+	for i in 154:
+		px(rng.randi_range(0,479),rng.randi_range(0,99),1,1,"dabba6")
+	for r in [48,37,30]:
+		draw_circle(Vector2(396,49),r,Color("ffce8e0b"))
+	draw_circle(Vector2(396,49),23,Color("ffd8ac"))
+	for i in 44:
+		var x = rng.randi_range(0,480)
+		var y = rng.randi_range(51,119)
+		px(x,y,rng.randi_range(9,94),2,"ab758877")
+		px(x+13,y-2,22,2,"b7878c55")
 	for k in 3:
-		var shade := Color(["28445c","1c324b","12253e"][k])
 		for x in range(0,480,2):
-			var y := roundi(112+23*k+18*sin(x*0.035+k)+10*sin(x*0.072)+rng.randf_range(-2,2))
-			draw_rect(Rect2(x,y,2,190-y),shade)
-	draw_rect(Rect2(0,190,480,80),Color("18364b"))
-	for i in 450:
-		var y := rng.randi_range(191,269)
-		var x := rng.randi_range(0,480)
-		var glint := absf(x-378)<rng.randf_range(4,28)
-		draw_rect(Rect2(x,y,rng.randi_range(2,14),1),Color("72a4aa") if glint else Color("234659"))
-	# Abbey spires framed against the lake.
-	for x in [62,103,341,369,407,429]:
-		var peak = 78+posmod(x*13,63)
-		draw_rect(Rect2(x-8,peak+27,17,85),Color("101728"))
-		for j in 30:
-			var w = 1+int(j*j/95)
-			draw_rect(Rect2(x-w,peak+j,w*2+1,1),Color("0b1021"))
-			draw_rect(Rect2(x-w,peak+j,1,1),Color("637284"))
-		draw_rect(Rect2(x,peak-7,1,10),Color("0b1021"))
-		draw_rect(Rect2(x-2,peak-5,5,1),Color("0b1021"))
-		for y in range(peak+35,183,16):
-			for a in [-4,0,4]:
-				draw_rect(Rect2(x+a,y,2,7),Color("d69856" if (y+a)%3==0 else "364258"))
-				draw_rect(Rect2(x+a,y-1,1,2),Color("927149"))
-	for k in 2:
-		var ink := Color(["112335","090f21"][k])
-		for side in [-1,1]:
-			for i in 24:
-				var d := rng.randi_range(0,157-k*62)
-				var x: int = 240+side*(240-d)
-				var bottom := 198+24*k+int(0.13*d)
-				var h := int((1.0-d/180.0)*rng.randf_range(48,135))+40*k
-				draw_rect(Rect2(x-2,bottom-h,5,h+80),ink)
-				for j in range(0,h,2):
-					var w := int(1+j*0.155+4*sin(j*0.31)+rng.randf_range(-1,2))
-					draw_rect(Rect2(x-w,bottom-h+j,2*w+1,2),ink)
-	for i in 28:
-		var p := Vector2(rng.randi_range(0,480),rng.randi_range(144,269))
-		draw_circle(p,5,Color("e2ff9022"))
-		draw_rect(Rect2(p,2*Vector2.ONE),Color("e6ff94"))
+			var ridge = absf(fmod(x+42*k,121)-60)
+			var y = 58+32*k+ridge*0.82+12*sin(x*0.031)+5*sin(x*0.17)+rng.randi_range(-2,2)
+			px(x,y,2,205-y,["514258","302e48","20263a"][k])
+			if ridge<29:
+				px(x,y,2,rng.randi_range(1,10)+ridge*0.22,["bd9397","776078","424057"][k])
+			if k==2:
+				px(x,y-rng.randi_range(1,9),2,10,"20263a")
+	for y in range(157,270):
+		var f = (y-157)/113.0
+		px(0,y,480,1,Color("645046").lerp(Color("171a28"),f))
+		for j in 34:
+			var x = rng.randi_range(0,479)
+			px(x,y,rng.randi_range(2,10),1,"ae754555" if j%3 else "25192666")
+		var mid = 362+sin(f*8-1)*38
+		var span = 4+f*f*61
+		px(mid-span-3,y,span*2+6,1,"1a1b29")
+		px(mid-span,y,span*2,1,Color("ab8393").lerp(Color("243755"),f))
+		for i in 5:
+			px(mid-span+fposmod(rng.randf_range(0,span*2)+int(flow),span*2),y,rng.randi_range(1,7),1,"f1af7988" if i==0 else "98b6cb66")
+	for i in 19:
+		var x = [17,39,61,85,110,137,312,338,412,438,464,25,53,78,103,129,329,426,451][i]
+		var y = 161+i/11*14+rng.randi_range(-4,4)
+		var tall = i in [3,9]
+		var h = 45 if tall else rng.randi_range(10,18)
+		px(x-10,y-h,22,h,"131829")
+		px(x-9,y-h,13,h-2,"3d3040")
+		for j in range(37 if tall else 13):
+			var w = 13-j*(0.34 if tall else 1)
+			px(x-w,y-h-j,w*2+1,1,"171628")
+			px(x,y-h-j,w,1,"733947" if j%3 else "975055")
+		if tall:
+			px(x,y-h-46,1,12,"141629")
+			px(x-3,y-h-43,7,1,"141629")
+		for row in (3 if tall else 1):
+			for a in [-6,0,7]:
+				px(x+a,y-9-row*12,2,5,"ffb75c" if rng.randf()>0.3 else "5e4450")
+	for j in 6:
+		px(354,184+j,65,1,"a96a42" if j==0 else "221c29")
+	for x in range(356,419,9):
+		px(x,180,2,13,"211725")
+	px(355,181,62,1,"2c1c29")
+	for side in [-1,1]:
+		for i in 32:
+			var x = (0 if side==1 else 480)+side*rng.randi_range(0,136)
+			var h = int(55*pow(rng.randf(),3))+6
+			for j in range(0,h,2):
+				var w = 1+j*0.21+2*sin(j)
+				px(x-w,269-h+j,2*w,3,"0c1020")
+	for i in 340:
+		var x = rng.randi_range(0,480)
+		px(x,270-rng.randi_range(1,10),1,12,"0a0d18")
 
 func _draw():
 	landscape()
-	for layer in [1,0]:
-		var x := 123
-		for letter in "NORDIMER":
-			for row in 7:
-				for col in 5:
-					if FONT[letter][row] & (16>>col):
-						draw_rect(Rect2(x+col*5,48+row*5+layer*4,5,5),Color("5e3a36") if layer else LIGHT.lerp(GOLD,row/6.0))
-			x += 30
+	for j in [4,2,0]:
+		draw_string(lettering,Vector2(0,78+j),"Nordimer",HORIZONTAL_ALIGNMENT_CENTER,480,72,[LIGHT,GOLD,Color("7d473b"),GOLD,Color("161221")][j])
 	draw_line(Vector2(165,99),Vector2(315,99),Color("a78457"))
 	draw_colored_polygon(PackedVector2Array([Vector2(235,99),Vector2(240,94),Vector2(245,99),Vector2(240,104)]),GOLD)
 	var list := choices if confirming else buttons
