@@ -11,6 +11,8 @@ const ARCHER = preload("res://archer.gd")
 const VAULT = preload("res://vault.gd")
 var vault := VAULT.new()
 var sites := preload("res://landmarks.gd").new()
+var parish := preload("res://parish.gd").new()
+var trails := preload("res://wayfarers.gd").new()
 var second_gate := preload("res://skull_gate.gd").new()
 var ruin_chest := ["Steel-toed boots","Coin","Coin","Bone","","","","","",""]
 var arrows := []
@@ -25,6 +27,11 @@ var rooms := {}
 var chest := ["Coin","Coin","Coin","","","","","","",""]
 var upgrades := []
 var bed_level := 0
+var brood := preload("res://brood.gd").new()
+var hollow := preload("res://hollow.gd").new()
+
+func capacity() -> float:
+	return super.capacity() + (15 if brood.slain else 0)
 
 func bed_bonus() -> int:
 	return bed_level*15
@@ -50,6 +57,7 @@ const BED = Rect2(-104,-45,34,51)
 const WAKE = Vector2(-53,-19)
 
 func respawn():
+	var retry = room_id==brood.ID and not brood.slain
 	if inside and room_id!=0:
 		change_room(false)
 	if not inside:
@@ -61,6 +69,9 @@ func respawn():
 	hurt = 1.5
 	hit_flash = 0
 	hero.position = WAKE
+	if retry:
+		change_room(false)
+		hero.position = VALLEY.CAVE
 	hero.injured = false
 	hero.rotation = 0
 	hero.modulate = Color.WHITE
@@ -76,6 +87,8 @@ func respawn():
 	hero.queue_redraw()
 
 func _physics_process(dt):
+	if trails.book:
+		return
 	if panel.visible:
 		panel.tick(dt)
 		return
@@ -84,6 +97,8 @@ func _physics_process(dt):
 		if not gear.opened and not lab.free_cam and health>0:
 			if room_id==VAULT.ID:
 				vault.tick(self,dt)
+			if room_id==brood.ID:
+				brood.tick(self,dt)
 			tick_arrows(dt)
 		return
 	collapse += dt
@@ -118,6 +133,7 @@ func _draw():
 var village := []
 const FEN = preload("res://fen.gd")
 var fen := FEN.new()
+var activities := preload("res://activities.gd").new()
 var hut := preload("res://cottage.gd").new()
 
 func can_place_projectile(p: Vector2) -> bool:
@@ -169,6 +185,7 @@ func grove():
 	add_child(terrain)
 	fen.world = self
 	add_child(fen)
+	add_child(activities)
 	hut.position = FEN.DOOR
 	hut.scale = Vector2.ONE*0.76
 	hut.style = 2
@@ -208,7 +225,8 @@ func grove():
 	gear.loot["Ice scroll|trail"] = Vector2(250,32)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 748
-	var hollow = preload("res://hollow.gd").new()
+	add_child(brood)
+	brood.hide()
 	hollow.position = VALLEY.CAVE
 	terrain.add_child(hollow)
 	for row in 116:
@@ -226,7 +244,7 @@ func grove():
 			if terrain.road.get_closest_point(p-Vector2(0,42)).distance_to(p-Vector2(0,42))<34:
 				continue
 			generated_pines[p] = true
-			if not clearing(p):
+			if not clearing(p) and not preload("res://pilgrim.gd").crosses(p):
 				plant(p,woodland(p))
 	for pair in [[Vector2(74,-42),"Oak"],[Vector2(-55,86),"Log"],[Vector2(86,62),"Crag"],[Vector2(-186,64),"Oak"],[Vector2(-209,-77),"Stump"],[Vector2(25,-94),"Stones"]]:
 		plant(pair[0],pair[1])
@@ -239,6 +257,8 @@ func grove():
 	panel.world = self
 	panel.gear = gear
 	ui.add_child(panel)
+	add_child(trails)
+	trails.setup(self,ui)
 	panel.hide()
 	night.world = self
 	add_child(night)
@@ -256,7 +276,7 @@ func new_site(p):
 	return sites.clear_site(p) or Rect2(-117,-148,234,210).has_point(p-VAULT.GATE)
 
 func clearing(p):
-	return new_site(p) or crypt_site(p) or fen.clearing(p)
+	return new_site(p) or crypt_site(p) or fen.clearing(p) or trails.clear_site(p)
 
 func crypt_site(p):
 	return Rect2(-124,-165,248,275).has_point(p-CRYPT.GATE)
@@ -314,6 +334,7 @@ func aimed_door(house):
 
 func _process(dt):
 	super._process(dt)
+	trails.tick(dt)
 	if inside:
 		return
 	stream_props()
@@ -344,13 +365,30 @@ func at_door() -> bool:
 	return not inside and (hero.position+FEET).distance_to(DOOR)<26
 
 func _input(event):
+	var pressed = event is InputEventKey and event.pressed and not event.echo
+	if trails.book:
+		if pressed and event.keycode in [KEY_ESCAPE,KEY_J]:
+			trails.toggle()
+		get_viewport().set_input_as_handled()
+		return
+	if pressed and event.keycode==KEY_J and health>0 and not (panel.visible or gear.opened or gear.casting or lab.visible):
+		trails.toggle()
+		get_viewport().set_input_as_handled()
+		return
 	if health<=0:
 		return
 	if panel.visible:
 		panel.handle_input(event)
 		get_viewport().set_input_as_handled()
 		return
+	if pressed and decor.visible and not (gear.opened or gear.casting or lab.visible) and parish.buy(self,event.keycode):
+		get_viewport().set_input_as_handled()
+		return
 	var use = event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode==KEY_E or event.keycode==KEY_E)
+	if event is InputEventKey and event.pressed and not event.echo and KEY_B in [event.keycode,event.physical_keycode] and not lab.visible and not gear.opened and not gear.casting:
+		activities.use()
+		get_viewport().set_input_as_handled()
+		return
 	if use and not lab.visible and not gear.opened and not gear.casting:
 		gear.closest()
 		if gear.near!="":
@@ -361,12 +399,15 @@ func _input(event):
 			var target = decor.target()
 			if target!="":
 				panel.start(target)
+			else:
+				parish.speak(self)
 		elif not inside:
-			if fen.collect():
+			if trails.interact() or fen.collect() or activities.harvest():
 				get_viewport().set_input_as_handled()
 				return
 			var target = sites.target(hero.aim_point())
 			if target=="Bridge":
+				terrain.restored = brood.slain
 				sites.bubble = 2.4
 			elif target=="Ruins":
 				panel.start(target)
@@ -384,6 +425,8 @@ func _input(event):
 
 func valid(p: Vector2) -> bool:
 	var feet := p+FEET
+	if room_id==brood.ID:
+		return brood.valid(feet)
 	if room_id==VAULT.ID:
 		return vault.valid(feet)
 	if room_id==CRYPT.ID:
@@ -391,6 +434,8 @@ func valid(p: Vector2) -> bool:
 	if inside:
 		return not decor.blocked(feet) and absf(feet.x)<=110 and feet.y>=-51 and feet.y<=77
 	if preload("res://hollow.gd").blocked(feet-VALLEY.CAVE):
+		return false
+	if trails.blocked(feet):
 		return false
 	if MOUNTAIN.has_point(feet) or Rect2(-94,-119,188,122).has_point(feet-VAULT.GATE) or sites.blocked(feet):
 		return false
@@ -422,6 +467,13 @@ func travel(start: Vector2,motion: Vector2) -> Vector2:
 func advance(dt: float,direction: Vector2,sprint: bool,roll: bool):
 	super.advance(dt,direction,sprint,roll)
 	var feet := hero.position+FEET
+	if room_id==brood.ID:
+		if direction.y>0 and feet.y>=74:
+			change_room(false)
+		return
+	if not inside and direction.y<0 and absf(feet.x-VALLEY.CAVE.x)<32 and absf(feet.y-VALLEY.CAVE.y+26)<9:
+		change_room(true,brood.ID)
+		return
 	if room_id==VAULT.ID:
 		if (direction.y>0 and feet.y>=95) or (direction.y<0 and VAULT.EXIT.has_point(feet)):
 			change_room(false,0,24 if direction.y<0 else 0)
@@ -492,6 +544,9 @@ func load_room(state: Dictionary):
 		dog.free()
 	dogs.clear()
 	for p in state.get("trees",[]):
+		var point = p[0] if p is Array else p
+		if generated_pines.has(point) and preload("res://pilgrim.gd").crosses(point):
+			continue
 		if p is Array:
 			plant(p[0],p[1])
 		else:
@@ -509,6 +564,9 @@ func load_room(state: Dictionary):
 	hero.dash = 0
 	crypt.visible = room_id==CRYPT.ID
 	vault.visible = room_id==VAULT.ID
+	brood.visible = room_id==brood.ID
+	hollow.cleared = brood.slain
+	hollow.queue_redraw()
 	fen.fade = 0
 	fen.feedback.queue_redraw()
 	fen.visible = not inside
@@ -517,13 +575,13 @@ func load_room(state: Dictionary):
 	second_gate.visible = not inside
 	gate.visible = not inside
 	home.set_process(true)
-	home.visible = not crypt.visible and not vault.visible
-	decor.visible = inside and not crypt.visible and not vault.visible
+	home.visible = not crypt.visible and not vault.visible and not brood.visible
+	decor.visible = inside and home.visible
 	night.visible = not inside
 	night.tint.color = Color.WHITE if inside else night.MOON
 	if room_id==FEN.ID:
 		hut.opened = true
-	elif inside and room_id>0 and not crypt.visible and not vault.visible:
+	elif inside and room_id>0 and home.visible:
 		village[room_id-1].opened = true
 	home.room = room_id
 	terrain.visible = not inside
@@ -541,10 +599,15 @@ func load_room(state: Dictionary):
 	hero.queue_redraw()
 
 func change_room(enter: bool,id := 0,exit_offset := 0):
+	parish.offer = 0
 	var previous := room_state()
 	inside = enter
 	if enter:
 		room_id = id
+		if id==brood.ID:
+			brood.restart()
+			if not rooms.has(id):
+				rooms[id] = {"loot":{"Elixir|silk":Vector2(160,-126),"Ruby|silk":Vector2(-86,-130)}}
 		if id==VAULT.ID and not rooms.has(id):
 			rooms[id] = {"loot":{gear.BRONZE[0]+"|vault":VAULT.ALTAR},"dogs":vault_guards()}
 		hero.position = Vector2(0,63) if id==VAULT.ID else Vector2(0,73) if id==CRYPT.ID else Vector2(0,44)
@@ -557,7 +620,9 @@ func change_room(enter: bool,id := 0,exit_offset := 0):
 			rooms[0] = other_room
 		other_room = previous
 	else:
-		if room_id in [CRYPT.ID,VAULT.ID]:
+		if room_id==brood.ID:
+			hero.position = VALLEY.CAVE
+		elif room_id in [CRYPT.ID,VAULT.ID]:
 			hero.position = (VAULT.GATE if room_id==VAULT.ID else CRYPT.GATE)+Vector2(exit_offset,13)
 		else:
 			hero.position = FEN.DOOR+Vector2(22,-13) if room_id==FEN.ID else terrain.buildings[room_id]+VALLEY.OUT[room_id]*22-FEET
@@ -576,6 +641,7 @@ func fresh_guards():
 	return guards
 
 func sleep_home():
+	activities.picked.clear()
 	change_room(false)
 	for dog in dogs:
 		dog.free()
@@ -586,6 +652,11 @@ func sleep_home():
 
 func snapshot() -> Dictionary:
 	var data := room_state()
+	data["wayfarers"] = [trails.steps.duplicate(),trails.turns.duplicate()]
+	data["foraging"] = [activities.rod,activities.picked.duplicate()]
+	data.mayor = parish.asked
+	data.restored = terrain.restored
+	data.brood = brood.snapshot()
 	data.merge({
 		"coastal_village":true,"large_valley":true,"fen_boundary":true,"fen":[fen.stage,fen.found.duplicate(),hut.opened],"ruin_chest":ruin_chest.duplicate(),"runes":vault.runes.duplicate(),"lamps":vault.lamps.duplicate(),"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
 		"health":health,"version":1,"region":5,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
@@ -622,6 +693,17 @@ func migrate_landmarks(outside):
 		dog[0] = safe_site_position(dog[0])
 
 func resume_game(data: Dictionary):
+	if data.has("wayfarers"):
+		trails.steps = data.wayfarers[0].duplicate()
+		trails.turns = data.wayfarers[1].duplicate()
+		for model in trails.models:
+			model.queue_redraw()
+	var kit = data.get("foraging",[false,[]])
+	activities.rod = kit[0]
+	activities.picked = kit[1].duplicate()
+	parish.asked = data.get("mayor",false)
+	terrain.restored = data.get("restored",false)
+	brood.restore(data.get("brood",{}))
 	room_id = data.get("room_id",0)
 	rooms = data.get("rooms",{})
 	ruin_chest = data.get("ruin_chest",ruin_chest)
@@ -780,6 +862,14 @@ func resume_game(data: Dictionary):
 	for items in [gear.slots,chest,ruin_chest]:
 		gear.migrate_scrolls(items)
 	gear.sync_helmet()
+	var woodland_state = other_room if inside else data
+	var kept = []
+	for entry in woodland_state.get("trees",[]):
+		var place = entry[0] if entry is Array else entry
+		if generated_pines.has(place) and trails.clear_site(place):
+			continue
+		kept.append(entry)
+	woodland_state.trees = kept
 	load_room(data)
 	hero.position = travel(hero.position,Vector2.ZERO)
 	if health<=0:

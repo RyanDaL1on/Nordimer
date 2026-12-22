@@ -20,6 +20,7 @@ func section(p: Vector2,outward: Vector2,width: float):
 
 const CAVE = Vector2(2370,-3470)
 const BRIDGE_Y = -1060
+var restored := false
 var span := 0.0
 var bridge: Vector2
 var south_origin: float
@@ -70,7 +71,7 @@ func southern_bank(x):
 
 func ground(feet: Vector2) -> bool:
 	var deck = feet-bridge
-	if absf(deck.y)<27 and deck.x>=-42 and deck.x<span*0.5-25:
+	if absf(deck.y)<27 and deck.x>=-42 and deck.x<(span+27 if restored else span*0.5-25):
 		return true
 	if feet.x<west(feet.y) or feet.y<north(feet.x):
 		return false
@@ -92,6 +93,32 @@ func footprint(p:Vector2) -> bool:
 	return absf(p.y)<38 and p.x>=-128 and p.x<=44 and p.x+p.y/0.86<6 and p.x+p.y/0.86> -91
 
 func _ready():
+	paths = [trail]
+	for i in range(1,buildings.size()):
+		var door = buildings[i]
+		var spur = Curve2D.new()
+		var dest = road.get_closest_point(door+OUT[i]*95)
+		spur.add_point(door,Vector2.ZERO,OUT[i]*88)
+		spur.add_point(dest,Vector2(signf(door.x-dest.x)*58,0))
+		paths.append(spur.get_baked_points())
+	for line in paths:
+		for start in range(0,line.size()-1,60):
+			var tile = Node2D.new()
+			tile.draw.connect(gravel.bind(tile,line.slice(start,start+61)))
+			add_child(tile)
+	# Each strip has its own canvas bounds so distant faces cost no draw calls.
+	for north_side in [true,false]:
+		var step = 36 if north_side else 25
+		var end = 4050 if north_side else 2360
+		for start in range(-3650 if north_side else -5440,end,step*8):
+			var strip = Node2D.new()
+			strip.draw.connect(draw_strip.bind(strip,north_side,start,mini(end,start+step*8),step))
+			add_child(strip)
+	add_child(preload("res://pilgrim.gd").new())
+	for start in range(0,river.size()-1,24):
+		var bank = Node2D.new()
+		bank.draw.connect(draw_bank.bind(bank,river.slice(start,start+25),far_bank.slice(start,start+25),start))
+		add_child(bank)
 	add_child(flow)
 	rng.seed = 352
 	for i in range(0,river.size()-12,12):
@@ -110,28 +137,77 @@ func _ready():
 func rect(x,y,w,h,c):
 	draw_rect(Rect2(x,y,w,h),Color(c))
 
-func peak(x:int,y:int,h:int):
+func draw_strip(strip,north_side,start,end,step):
+	var noise = RandomNumberGenerator.new()
+	noise.seed = abs(start)*317
+	for i in range(start,end,step):
+		if north_side:
+			var y = roundi(north(i))
+			strip.draw_rect(Rect2(i,-5900,37,5900+y),Color("0e1729"))
+			peak(strip,noise,i,y-54,noise.randi_range(155,288))
+			peak(strip,noise,i,y,noise.randi_range(68,130))
+		else:
+			var x = roundi(west(i))
+			strip.draw_rect(Rect2(-3800,i,x+3800,26),Color("0e1729"))
+			peak(strip,noise,x-118,i,noise.randi_range(148,221))
+			peak(strip,noise,x-52,i,noise.randi_range(60,94))
+
+func face(strip,x,y,w,h,c):
+	strip.draw_rect(Rect2(x,y,w,h),Color(c))
+
+func peak(strip,noise: RandomNumberGenerator,x:int,y:int,h:int):
 	var w := roundi(h*0.78)
 	for j in range(0,h,2):
-		var span := roundi(w*float(j)/h)+rng.randi_range(0,4)
+		var span := roundi(w*float(j)/h)+noise.randi_range(0,4)
 		var ridge := roundi(j*0.18+sin(j*0.14)*3)
+		x += roundi(sin(j*0.09+h)*0.65)
 		var top := y-h+j
-		rect(x-span,top,span*2,3,"121c32")
-		rect(x-span+2,top,span+ridge,2,"32435c")
-		rect(x-span+3,top,maxi(1,span/3),2,"52627c")
-		rect(x+ridge,top,span*0.36,2,"23334e")
+		face(strip,x-span,top,span*2,3,"121c32")
+		face(strip,x-span+2,top,span+ridge,2,"32435c")
+		face(strip,x-span+3,top,maxi(1,span/3),2,"52627c")
+		face(strip,x+ridge,top,span*0.36,2,"23334e")
 		if j<h*0.28:
-			rect(x-span+1,top,span+ridge,2,"859ab1")
-			rect(x+ridge,top,span*0.55,2,"546781")
+			face(strip,x-span+1,top,span+ridge,2,"859ab1")
+			face(strip,x+ridge,top,span*0.55,2,"546781")
 		if j>h*0.63:
-			rect(x-span,top,span*2,2,Color(0.04,0.09,0.16,(float(j)/h-0.63)*1.8))
+			face(strip,x-span,top,span*2,2,Color(0.04,0.09,0.16,(float(j)/h-0.63)*1.8))
 	for j in 19:
-		var a := x+rng.randi_range(-w,w)
-		var b := y+rng.randi_range(-5,3)
-		rect(a,b,9,5,"141e32")
-		rect(a+1,b-1,6,2,"37465a")
+		var a := x+noise.randi_range(-w,w)
+		var b := y+noise.randi_range(-5,3)
+		face(strip,a,b,9,5,"141e32")
+		face(strip,a+1,b-1,6,2,"37465a")
 
-func gravel(points: PackedVector2Array):
+func draw_bank(strip,bank_a:PackedVector2Array,bank_b:PackedVector2Array,seed_value):
+	rng.seed = 803+seed_value
+
+	for i in range(1,bank_a.size()):
+		var a := bank_a[i-1]
+		var b := bank_a[i]
+		var c := bank_b[i]
+		var d := bank_b[i-1]
+		strip.draw_colored_polygon(PackedVector2Array([a,b,c,d]),Color("164267"))
+	for bank in [bank_a,bank_b]:
+		for pair in [[24,"59392e"],[21,"805438"],[14,"916343"],[7,"69412f"]]:
+			strip.draw_polyline(bank,Color(pair[1]),pair[0])
+		for p in bank:
+			for j in 8:
+				var q = p+Vector2(rng.randi_range(-7,7),rng.randi_range(-6,6))
+				face(strip,q.x,q.y,rng.randi_range(1,4),2,"54332e" if j%2 else "ae7850")
+	for i in range(1,bank_a.size()):
+		var a := bank_a[i]
+		var b := bank_b[i]
+		for j in maxi(6,int(a.distance_to(b)/10)):
+			var p := a.lerp(b,rng.randf_range(0.14,0.86))
+			face(strip,p.x,p.y,rng.randi_range(4,12),rng.randi_range(1,3),"2977a078" if j%3 else "0b345683")
+		for side in [0,1]:
+			var n := (b-a).normalized()*(1 if side==0 else -1)
+			var point := (a if side==0 else b)+n*14
+			for j in 5:
+				var q := point+n*rng.randf_range(0,13)
+				face(strip,q.x,q.y,rng.randi_range(3,10),1,"72d6cd8a")
+
+func gravel(strip,points: PackedVector2Array):
+	rng.seed = hash(points[0])
 	var distance := 0
 	for i in range(1,points.size()):
 		var step := points[i]-points[i-1]
@@ -143,16 +219,18 @@ func gravel(points: PackedVector2Array):
 			var rut := sin(distance*0.067)*2.5
 			for signum in [-1,1]:
 				var edge: Vector2 = p+side*signum*(16+sin(distance*0.18)*2+rng.randf_range(-2,3))
-				rect(edge.x-2,edge.y-1,rng.randi_range(2,6),rng.randi_range(1,4),"88593dc0" if k%3 else "b08053aa")
+				face(strip,edge.x-2,edge.y-1,rng.randi_range(2,6),rng.randi_range(1,4),"88593dc0" if k%3 else "b08053aa")
 				if rng.randf()<0.42:
 					var track: Vector2 = p+side*(rut+signum*rng.randf_range(4,7))
-					rect(track.x-2,track.y,4,2,"74493161")
+					face(strip,track.x-2,track.y,4,2,"74493161")
 			if distance%9==0:
 				var heel := p+side*(rut+(-2 if distance%18==0 else 2))
-				rect(heel.x-1,heel.y,3,2,"76472f88")
-				rect(heel.x,heel.y-2,2,1,"69453280")
+				face(strip,heel.x-1,heel.y,3,2,"76472f88")
+				face(strip,heel.x,heel.y-2,2,1,"69453280")
 			var q := p+side*rng.randf_range(-15,15)
-			rect(q.x,q.y,rng.randi_range(1,5),1,"76503d99" if k%2 else "efd09592")
+			face(strip,q.x,q.y,rng.randi_range(1,5),1,"76503d99" if k%2 else "efd09592")
+
+var paths := []
 
 func _draw():
 	rng.seed = 803
@@ -183,56 +261,11 @@ func _draw():
 	grass_tile = ImageTexture.create_from_image(grass)
 	texture_repeat = TEXTURE_REPEAT_ENABLED
 	draw_texture_rect(grass_tile,Rect2(-3700,-5800,8400,8550),true)
-	var paths := [trail]
-	for i in range(1,buildings.size()):
-		var door = buildings[i]
-		var spur = Curve2D.new()
-		var dest = road.get_closest_point(door+OUT[i]*95)
-		spur.add_point(door,Vector2.ZERO,OUT[i]*88)
-		spur.add_point(dest,Vector2(signf(door.x-dest.x)*58,0))
-		paths.append(spur.get_baked_points())
 	for pair in [[33,"80573d"],[30,"a57651"],[22,"b88960"]]:
 		for line in paths:
 			draw_polyline(line,Color(pair[1]),pair[0])
 			for point in line:
 				draw_circle(point,pair[0]*0.5,Color(pair[1]))
-	for line in paths:
-		gravel(line)
-	for i in range(1,river.size()):
-		var a := river[i-1]
-		var b := river[i]
-		var c := far_bank[i]
-		var d := far_bank[i-1]
-		draw_colored_polygon(PackedVector2Array([a,b,c,d]),Color("164267"))
-	for bank in [river,far_bank]:
-		for pair in [[24,"59392e"],[21,"805438"],[14,"916343"],[7,"69412f"]]:
-			draw_polyline(bank,Color(pair[1]),pair[0])
-		for p in bank:
-			for j in 8:
-				var q = p+Vector2(rng.randi_range(-7,7),rng.randi_range(-6,6))
-				rect(q.x,q.y,rng.randi_range(1,4),2,"54332e" if j%2 else "ae7850")
-	for i in range(1,river.size()):
-		var a := river[i]
-		var b := far_bank[i]
-		for j in maxi(6,int(a.distance_to(b)/10)):
-			var p := a.lerp(b,rng.randf_range(0.14,0.86))
-			rect(p.x,p.y,rng.randi_range(4,12),rng.randi_range(1,3),"2977a078" if j%3 else "0b345683")
-		for side in [0,1]:
-			var n := (b-a).normalized()*(1 if side==0 else -1)
-			var point := (a if side==0 else b)+n*14
-			for j in 5:
-				var q := point+n*rng.randf_range(0,13)
-				rect(q.x,q.y,rng.randi_range(3,10),1,"72d6cd8a")
-	for x in range(-3650,4050,36):
-		var y = roundi(north(x))
-		rect(x,-5900,37,5900+y,"0e1729")
-		peak(x,y-54,rng.randi_range(155,288))
-		peak(x,y,rng.randi_range(68,130))
-	for y in range(-5440,2360,25):
-		var x = roundi(west(y))
-		rect(-3800,y,x+3800,26,"0e1729")
-		peak(x-118,y,202)
-		peak(x-52,y,78)
 	# Close the far edges behind the mountain range.
 	rect(-4900,-6100,600,9100,"0e1729")
 	for i in 4500:

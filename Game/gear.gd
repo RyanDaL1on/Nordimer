@@ -40,7 +40,8 @@ var loot := {HELMET:Vector2(-10,-58), SWORD:Vector2(-64,12), SCROLL:Vector2(67,-
 var slots := ["","","","","","","","",""]
 const BRONZE = ["Bronze chest plate","Dented bronze plate","Broken bronze plate"]
 const STEEL = ["Steel-toed boots","Dented steel boots","Broken steel boots"]
-const ARMOR = {0:[HELMET,DENTED,BROKEN],1:BRONZE,3:STEEL}
+const LEGS = ["Leather leggings","Worn leggings","Torn leggings"]
+const ARMOR = {0:[HELMET,DENTED,BROKEN],1:BRONZE,2:LEGS,3:STEEL}
 const EQUIPMENT = [HELMET,BRONZE[0],"Leggings",STEEL[0]]
 const SCROLLS = {SCROLL:"Fireball","Ice scroll":"Ice"}
 var tome := {}
@@ -120,6 +121,8 @@ func attack(hand := -1):
 
 func strike():
 	resolved = true
+	if "brood" in get_parent() and get_parent().brood.visible:
+		get_parent().brood.strike(self)
 	for dog in get_parent().dogs:
 		var offset: Vector2 = dog.position-hero.position
 		if offset.length()<=reach and (offset.is_zero_approx() or absf(heading.angle_to(offset))<=spread):
@@ -229,6 +232,16 @@ func drop_item(index):
 	queue_redraw()
 
 func eat(index):
+	if index>=6 and slots[index] in preload("res://activities.gd").EFFECTS:
+		var effect = preload("res://activities.gd").EFFECTS[slots[index]]
+		var field = get_parent()
+		if (effect[0] and field.health==1) or (effect[1] and field.stamina<field.capacity()):
+			field.health = mini(2,field.health+effect[0])
+			field.stamina = minf(field.capacity(),field.stamina+effect[1])
+			hero.injured = field.health<2
+			hero.queue_redraw()
+			slots[index] = ""
+		return
 	if index<6 or slots[index] not in [BREAD,COOKED] or get_parent().health!=1:
 		return
 	slots[index] = ""
@@ -348,6 +361,9 @@ func _process(dt):
 					shots.remove_at(i)
 					continue
 			var hit := false
+			if "brood" in get_parent() and get_parent().brood.visible and get_parent().brood.spell(shots[i]):
+				shots.remove_at(i)
+				continue
 			for dog in get_parent().dogs:
 				if dog.hp>0 and dog.position.distance_to(shots[i][0])<15:
 					if shots[i][2]=="ice":
@@ -375,6 +391,8 @@ func icon(canvas,item,p,angle=0.0,outline=false,held=false):
 	var rows = BLADE if item in WEAPONS else PAPER
 	if item in TREASURES:
 		rows = TREASURES[item]
+	if item in preload("res://activities.gd").GOODS:
+		rows = preload("res://activities.gd").GOODS[item]
 	if item=="Foil":
 		rows = SHAPES.Rapier.slice(0,10)+["....W....","..ggWgg..","...ggg..."]+BLADE.slice(13)
 	if item in SHAPES:
@@ -393,6 +411,12 @@ func icon(canvas,item,p,angle=0.0,outline=false,held=false):
 			rows[2] = "#y#BBBLy#"
 		if item==BRONZE[2]:
 			rows[4] = "#LLB##LL#"
+	elif item in LEGS:
+		rows = ["#########","#dyygyyd#","#ddpppdd#","#pd###pd#","#yd#.#yd#","#dd#.#dd#","#pd#.#pd#","#dd#.#dd#","####.####"]
+		if item!=LEGS[0]:
+			rows[4] = "#d##.#yd#"
+		if item==LEGS[2]:
+			rows[7] = "#d##.##d#"
 	elif item in STEEL:
 		rows = ["####..####..","#dd#..#dd#..","#dy#..#dy#..","#dd#..#dd#..","#ddM#.#ddM#.","#dWMM##dWMM#","############"]
 		if item!=STEEL[0]:

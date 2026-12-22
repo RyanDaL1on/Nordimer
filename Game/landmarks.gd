@@ -99,14 +99,30 @@ func draw_bridge():
 		for j in 7:
 			var x = start-side*(length-7)
 			draw_line(Vector2(x,-24+8*j),Vector2(x-side*(5+j%3*4),-20+8*j),Color("b87849"),4)
-	if focus=="Bridge":
+	if world.terrain.restored:
+		for j in range(-35,36,7):
+			var plank = span/2+j
+			rect(plank,-28,7,56,"263849")
+			rect(plank,-27,6,54,"507581")
+			rect(plank,-26,1,53,"acc9b9")
+			for y in [-24,23]:
+				rect(plank,y,7,2,"9be9dc")
+				draw_circle(Vector2(plank,y),8,Color("65fff21a"))
+		for y in range(-32,33,6):
+			rect(span+29,y,5,5,"222538")
+			rect(span+29,y,2,4,"8fa1ac")
+		for y in [-33,27]:
+			rect(span+23,y-14,17,23,"222132")
+			rect(span+25,y-13,10,21,"515466")
+			rect(span+26,y-16,7,4,"efaa59")
+	elif focus=="Bridge":
 		rect(span/2-35,-24,9,48,"fff6c538")
 	if bubble>0:
 		draw_set_transform(bridge+Vector2(clampf(world.hero.position.x-bridge.x,0,span/2-25),-16))
 		rect(-80,-57,119,23,"fff1cd")
 		rect(-79,-56,117,21,"201929")
 		rect(-29,-34,5,4,"ffeacc")
-		draw_string(ThemeDB.fallback_font,Vector2(-70,-41),"This looks fixable.",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("fff1cd"))
+		draw_string(ThemeDB.fallback_font,Vector2(-70,-41),"The road is sealed." if world.terrain.restored else "Silk binds the span.",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("fff1cd"))
 
 func draw_fort():
 	draw_set_transform(FORT)

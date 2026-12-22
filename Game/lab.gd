@@ -37,7 +37,7 @@ var serial := 0
 func setup(field):
 	world = field
 	gear = field.gear
-	catalog = [gear.SWORD,gear.SCROLL,gear.HELMET,"Tar","Pine","Axe","Saber","Frostbrand","Ice scroll","Oak","Log","Crag","Stones","Stump","Rapier"]+gear.TREASURES.keys()+[gear.BREAD,"Deer",gear.MEAT,gear.BRONZE[0],gear.STEEL[0],"Bone"]+preload("res://activities.gd").GOODS.keys()
+	catalog = [gear.SWORD,gear.SCROLL,gear.HELMET,"Tar","Pine","Axe","Saber","Frostbrand","Ice scroll","Oak","Log","Crag","Stones","Stump","Rapier"]+gear.TREASURES.keys()+[gear.BREAD,"Deer",gear.MEAT,gear.BRONZE[0],gear.STEEL[0],"Bone"]+preload("res://activities.gd").GOODS.keys()+[gear.LEGS[0]]
 	visibility_changed.connect(follow)
 	restore()
 	hide()

@@ -15,6 +15,8 @@ var t := 0.0
 func blocked(p):
 	if world.room_id==world.fen.ID:
 		return world.fen.WITCH.grow(3).has_point(p) or (absf(p.x)>62 and p.y< -17)
+	if world.room_id in [2,3,4,5] and absf(p.x)>65 and p.y< -20:
+		return true
 	match world.room_id:
 		0:
 			for r in HOME.values():
@@ -280,6 +282,18 @@ func _draw():
 			if key!="Bed":
 				furniture(key,HOME[key])
 		return
+	if id in [2,3,4,5]:
+		for side in [-1,1]:
+			var x = side*85
+			draw_set_transform(Vector2(x-18,-44))
+			table(36,["9b6449","6b9481","bd8849","977895"][id-2])
+			draw_set_transform(Vector2.ZERO)
+			var goods = [["Iron sword","Leather leggings"],["Salve","Bog iris"],["Bread slice","Yarrow"],["Bone","Silver dace"]]
+			world.gear.icon(self,goods[id-2][0 if side<0 else 1],Vector2(x,-49))
+		for j in range(-30,31,3):
+			block(-35,j,70,3,"513035" if id%2 else "253742")
+			block(-32,j,2,2,"d59c64")
+			block(30,j,2,2,"d59c64")
 	resident(id)
 	if id in [1,6]:
 		draw_set_transform(DESK.position)

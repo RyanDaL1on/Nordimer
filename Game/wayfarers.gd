@@ -4,7 +4,7 @@ extends Node2D
 const POINTS = [
 	Vector2(368,-78),Vector2(368,-362),Vector2(28,-362),Vector2(-326,-362),
 	Vector2(-326,-701),Vector2(-326,-1050),
-	Vector2(1830,-2140),Vector2(1810,-2440),Vector2(1810,-2720),
+	Vector2(1868,-2140),Vector2(1810,-2440),Vector2(1810,-2720),
 	Vector2(2080,-2720),Vector2(2370,-2720),Vector2(2370,-3030)]
 const TITLES = ["The sexton","The split belfry","Potter’s field","The three sisters","The bier","Chapel of ash",
 	"The trapper","The empty rack","Cold hearth","Snare line","The blind","The last shelter"]
@@ -114,6 +114,13 @@ func write():
 			line_at(y,["The stolen bell","A trapper’s son"][b]+("   •   Complete" if n==6 else ""),"edc074",15)
 			line_at(y+20,TITLES[b*6+n-1],"90b4ad")
 			line_at(y+40,CLUES[b*6+n-1])
+		if world.parish.asked or world.brood.slain:
+			var objective = "Seek the webbed hollow north of town."
+			if world.brood.slain:
+				objective = "Play the flute at the eastern span with E."
+			if world.terrain.restored:
+				objective = "The eastern span • Complete"
+			line_at(217,objective,"edc074")
 		line_at(241,"J   /   Escape","998d79")
 	elif timer>0:
 		page.draw_rect(Rect2(15,225,450,32),Color("101318ee"))
