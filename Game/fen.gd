@@ -4,22 +4,14 @@ const ID = 9
 const DOOR = Vector2(-240,1190)
 const LILIES = [Vector2(-1510,1150),Vector2(1670,1150),Vector2(552,1630)]
 const CAMPS = preload("res://landmarks.gd").CAMPS
-const TASKS = [LILIES,CAMPS]
-const GIFTS = ["Foil","Axe"]
 const WITCH = Rect2(-15,-44,30,47)
 const BUTTON = Rect2(124,190,232,30)
-var stage := 0
-var found := []
+var awakened := false
 var world
 var t := 0.0
 var ground := Node2D.new()
-var feedback := Node2D.new()
-var fade := 0.0
 
 func _ready():
-	add_child(feedback)
-	feedback.z_index = 3900
-	feedback.draw.connect(progress)
 	add_child(ground)
 	ground.draw.connect(paint)
 	move_child(ground,0)
@@ -64,83 +56,26 @@ func migrate(state,generated):
 		if dog[0].distance_to(DOOR)<150 and world.terrain.blocked(dog[0]+world.FEET):
 			dog[0] = DOOR+Vector2(55,0)
 
-func target():
-	if stage not in [1,3]:
-		return -1
-	var points = TASKS[stage>>1]
-	var best = -1
-	var radius = world.tuning["Pickup radius"]
-	for i in points.size():
-		var d = world.hero.position.distance_to(points[i])
-		if i not in found and d<=radius:
-			best = i
-			radius = d
-	return best
-
-func collect():
-	var i = target()
-	if i<0:
-		return false
-	feedback.position = TASKS[stage>>1][i]-Vector2(0,27)
-	fade = 1.6
-	found.append(i)
-	return true
-
-func progress():
-	if fade<=0:
-		return
-	for i in 3:
-		var p = Vector2((i-1)*9,roundi(fade*6)-10)
-		feedback.draw_circle(p,4,Color("171521"))
-		feedback.draw_circle(p,2.5,Color("ffe699" if i<found.size() else "5b5464"))
-
 func talk():
-	if stage>=4:
-		return
-	if stage%2==0:
-		stage += 1
-	elif found.size()==3:
-		var slot = world.gear.slots.find("",6)
-		if slot<0:
-			return
-		world.gear.slots[slot] = GIFTS[stage>>1]
-		found.clear()
-		stage += 1
+	if not awakened and world.wilds.state[3]:
+		awakened = true
+		world.gear.reprieve = true
 
 func dialogue(ui):
-	ui.label("MORWEN   /   THE FEN WITCH",240,46,14,ui.GOLD)
-	if stage>=4:
-		ui.label("The fever has broken. Hear the frogs again?",240,112,12)
-		ui.label("Keep the blades, hunter. Our bargain is done.",240,139,11)
-		return
-	var i = stage>>1
-	var ready = found.size()==3
-	ui.label(["Pale as the moon","Ashes of the hunt"][i],240,74,13)
-	var lines = [
-		["A fever grips the fen. Bring me three moon lilies.","Far west, far east and southeast by the river.","Press E near each white flower."],
-		["I need ash from all three Tar fires. Press E nearby.","Search southeast of home, northwest of the crypt","and southeast of Candleville."]][i]
-	if not ready and found.size()>0:
-		var locations = [["Far west","Far east","SE riverbank"],["SE of home","SE of Candleville","NW of crypt"]][i]
-		var missing = []
-		for j in 3:
-			if j not in found:
-				missing.append(locations[j])
-		lines = ["You still need to visit", "   /   ".join(missing), "Press E near the "+("flowers" if i==0 else "campfire")+"."]
-	if ready:
-		lines = [["Three petals for three nights of fever.","Take my foil. I have one more favor to ask.",""],["Still warm. This will seal the cure.","The axe is yours, as promised.",""]][i]
-	for j in 3:
-		ui.label(lines[j],240,98+j*17,11)
-	ui.label("Reward   "+GIFTS[i]+"     /     "+str(found.size())+" of 3",240,165,11,ui.GOLD)
-	var action = "Accept quest" if stage%2==0 else "Continue searching"
-	if ready:
-		action = "Claim "+GIFTS[i] if world.gear.slots.find("",6)>=0 else "Free a pocket first"
+	ui.label("MORWEN   /   THE FEN WITCH",240,48,14,ui.GOLD)
+	var lines = ["East across the mire, beneath the garden stone,", "a king left his heart. It still beats."]
+	var action = "Leave"
+	if awakened:
+		lines = ["The king owed me one life.", "I gave it to you. Spend it well."]
+	elif world.wilds.state[3]:
+		lines = ["Black amber. A dead king’s last breath.", "It will spare you one mortal blow."]
+		action = "Awaken the amber"
+	ui.label(lines[0],240,105,12)
+	ui.label(lines[1],240,132,12)
 	ui.box(BUTTON,ui.GOLD if BUTTON.has_point(ui.cursor) else Color("987754"))
 	ui.label(action,240,209,12)
 
 func _process(dt):
-	if fade>0:
-		fade = maxf(0,fade-dt)
-		feedback.queue_redraw()
 	if visible:
 		t += dt
 		queue_redraw()
@@ -148,8 +83,6 @@ func _process(dt):
 func _draw():
 	for p in LILIES:
 		if not world.active_at(p):
-			continue
-		if stage>1 or LILIES.find(p) in found:
 			continue
 		draw_set_transform(p)
 		for j in 3:
@@ -160,9 +93,6 @@ func _draw():
 			draw_rect(Rect2(Vector2(-2,-2)+Vector2.RIGHT.rotated(j*TAU/5)*4,Vector2(4,5)),Color("ecfff3"))
 		draw_rect(Rect2(-2,-1,4,3),Color("ffc256"))
 	draw_set_transform(Vector2.ZERO)
-	var focus = target()
-	if focus>=0:
-		draw_arc(TASKS[stage>>1][focus],12 if stage==1 else 17,0,TAU,24,Color("ffe598b0"),1)
 	for j in 420:
 		var p = Vector2(-2000+posmod(j*113,4000),260+posmod(j*71,1550))+Vector2(sin(t+j),cos(t*0.7+j))*6
 		if not world.active_at(p) or not within(p):

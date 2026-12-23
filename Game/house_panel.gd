@@ -102,11 +102,6 @@ func read_book():
 	for i in gear.tome.size():
 		if page_row(i).has_point(cursor):
 			spell = gear.tome.keys()[i]
-			if gear.tome[spell]==0:
-				gear.tome[spell] = 1
-				var free = gear.memory.find("")
-				if free>=0 and not gear.memory.has(spell):
-					gear.memory[free] = spell
 			return
 	for i in 3:
 		if page_row(i,true).has_point(cursor):
@@ -138,13 +133,13 @@ func draw_book():
 		box(r,GOLD if spell==name or r.has_point(cursor) else INK)
 		gear.icon(self,name+" scroll",r.position+Vector2(13,15))
 		label(name,r.position.x+56,r.position.y+18,11)
-		label("Learn" if gear.tome[name]==0 else "Lv. 1",r.position.x+116,r.position.y+18,10,GOLD)
+		label("Lv. 1",r.position.x+116,r.position.y+18,10,GOLD)
 	for i in 3:
 		var r = page_row(i,true)
 		box(r,GOLD if r.has_point(cursor) else INK)
 		label(str(i+1),r.position.x+14,r.position.y+18,11,GOLD)
 		label(gear.memory[i] if gear.memory[i] else "Empty",r.position.x+78,r.position.y+18,11)
-	label("Choose a slot for "+spell if spell else "Select a spell to learn or equip. Click a filled slot to clear it.",240,237,10)
+	label("Choose a slot for "+spell if spell else "Select a spell to equip. Click a filled slot to clear it.",240,237,10)
 
 func handle_input(event):
 	if event is InputEventKey and event.pressed and (event.keycode==KEY_ESCAPE or event.physical_keycode==KEY_ESCAPE):
@@ -192,7 +187,7 @@ func _draw():
 	label((world.sites.posts.NAMES[storage_id-3] if mode=="Chest" and storage_id>=3 else mode).to_upper()+("   Lv. "+str(bench_level()) if mode==GOODS[0] else ""),240,42,15,GOLD)
 	if mode=="Bed":
 		label("Sleep restores health and stamina.",240,93,12)
-		label("All guards and deer return.",240,113)
+		label("Wildlife and patrols return.",240,113)
 		label("Maximum stamina   "+str(int(world.capacity())),240,131,10,GOLD)
 		box(REST,GOLD)
 		label("Sleep",240,160,12)

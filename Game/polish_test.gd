@@ -52,7 +52,7 @@ func run():
 	assert(g.stacks.count(g.slots,6)==3)
 	g.drop_item(6)
 	assert(g.stacks.count(g.slots,6)==2)
-	g.tome = {"Ice":1,"Fireball":1,"Ward":0,"Lantern":0}
+	g.tome = {"Ice":1,"Fireball":1,"Lantern":0}
 	g.memory = ["Ice","Fireball",""]
 	panel.start("House book")
 	await capture("ScriptTome")

@@ -1,27 +1,18 @@
 extends Node2D
 
-# Each trail starts just off the main road. The stone dials face the next road.
+# Index 0 and 6 are the original camp locations. Other stops are scenery.
 const POINTS = [
 	Vector2(368,-78),Vector2(368,-362),Vector2(28,-362),Vector2(-326,-362),
-	Vector2(-326,-701),Vector2(-326,-1050),
-	Vector2(1868,-2140),Vector2(1810,-2440),Vector2(1810,-2720),
+	Vector2(-326,-985),Vector2(-326,-1050),
+	Vector2(1868,-2140),Vector2(1260,-88),Vector2(1810,-2720),
 	Vector2(2080,-2720),Vector2(2370,-2720),Vector2(2370,-3030)]
-const TITLES = ["The sexton","The split belfry","Potter’s field","The three sisters","The bier","Chapel of ash",
-	"The trapper","The empty rack","Cold hearth","Snare line","The blind","The last shelter"]
-const CLUES = [
-	"Enid: Bring our bell home. Go north to the belfry.",
-	"The rope was cut. Drag marks lead west to the graves.",
-	"A bell wheel. Three standing stones lie west.",
-	"The stones point north. A funeral cart waits there.",
-	"The bell is lashed to the bier. Carry it north.",
-	"The chapel rings again. Enid left three coins here.",
-	"Venn: My son went north. Find his drying rack.",
-	"Fresh boot prints run north to a dead fire.",
-	"A torn sleeve. Follow the snares east.",
-	"Silk on the wire. Seek the hunting blind east.",
-	"A bloody arrow points north to a lean-to.",
-	"Tor: I escaped. Take my purse. Beware the cave north."]
-const DIALS = {3:0,9:1}
+const ACTIVE = [0,4,6,7]
+const TITLES = ["The stolen bell","The forgotten rod"]
+const CALLS = ["Enid • Our bell lies at Ash Chapel, northwest of home.", "Venn • I left my rod in the ruined fort south of town."]
+const RETURN = ["Return the bell to Enid east of the cottage.", "Bring the rod to Venn on the north road in town."]
+const THANKS = ["Enid • The bell is home. Take my silver crown.", "Venn • Take my foil. Strike with the very tip."]
+const POSTS = [[Vector2(-36,-19),Vector2(36,-19)],[Vector2(-38,3),Vector2(38,3),Vector2(0,-30)]]
+const TARGETS = [4,7]
 var steps := [0,0]
 var turns := [2,3]
 var book := false
@@ -45,13 +36,13 @@ func setup(field,layer):
 		models.append(model)
 
 func clear_site(p):
-	for q in POINTS:
+	for q in POINTS.slice(0,8):
 		if q.distance_squared_to(p)<4900:
 			return true
 	return false
 
 func blocked(p):
-	for q in POINTS:
+	for q in POINTS.slice(0,7):
 		if absf(q.x-p.x)<19 and p.y>=q.y-12 and p.y<=q.y:
 			return true
 	return false
@@ -77,28 +68,49 @@ func toggle():
 	timer = 0
 	page.queue_redraw()
 
+func guards():
+	var result = []
+	for b in 2:
+		if steps[b]>=2:
+			continue
+		for offset in POSTS[b]:
+			var p = POINTS[TARGETS[b]]+offset
+			result.append([p,4,Vector2.DOWN,false,PackedVector2Array([p]),0,b==0,b==1 and offset.x==0])
+	return result
+
+func defended(b):
+	for dog in world.dogs:
+		if is_instance_valid(dog) and dog.hp>0 and dog.patrol.size()==1 and dog.patrol[0]-POINTS[TARGETS[b]] in POSTS[b]:
+			return true
+	return false
+
 func interact():
-	for i in POINTS.size():
+	for i in ACTIVE:
 		if POINTS[i].distance_to(world.hero.position+world.FEET)>43:
 			continue
-		var branch := int(i/6)
-		var stage := i%6
-		message = CLUES[i]
-		if steps[branch]<stage:
-			message = ("The bell cart bears a wax seal. Ask " if i==4 else "Ask ")+("Enid by the road east of home." if branch==0 else "Venn by the north road in town.")
-		elif steps[branch]==stage:
-			if DIALS.has(i):
-				turns[branch] = (turns[branch]+1)%4
-			if DIALS.has(i) and turns[branch]!=DIALS[i]:
-				message = "Turn the vane with E. Face "+("the pole star." if branch==0 else "the rising sun.")
+		var b = int(i/6)
+		if i==TARGETS[b]:
+			if steps[b]>=2:
+				return false
+			if defended(b):
+				message = ["The dead guard the funeral cart.","The Tar still hold the fort."][b]
 			else:
-				steps[branch] += 1
-				if stage==5:
-					for n in 3:
-						world.gear.loot["Coin|trail%d_%d"%[branch,n]] = POINTS[i]+Vector2(13*n-13,14)
-				elif stage==2:
-					world.gear.loot["Bread slice|trail%d"%branch] = POINTS[i]+Vector2(0,12)
-			models[i].queue_redraw()
+				steps[b] = 2
+				message = RETURN[b]
+				models[i].queue_redraw()
+		elif steps[b]>=2:
+			message = THANKS[b]
+			if steps[b]==2:
+				steps[b] = 6
+				var prize = ["Crown","Foil"][b]
+				if not world.gear.stacks.add(world.gear.slots,prize):
+					world.gear.loot[prize+"|quest"+str(b)] = POINTS[i]+Vector2(0,16)
+				world.gear.queue_redraw()
+				models[5].queue_redraw()
+				models[0].queue_redraw()
+		else:
+			steps[b] = 1
+			message = CALLS[b]
 		timer = 5
 		page.queue_redraw()
 		return true
@@ -113,15 +125,15 @@ func write():
 		page.draw_rect(Rect2(16,16,448,238),Color("847351"),false)
 		line_at(46,"✦   Valley journal   ✦","edc074",18)
 		if steps==[0,0]:
-			line_at(130,"Speak to wayfarers beside the road with E.")
+			line_at(130,"The first page is blank.")
 		for b in 2:
 			var n = steps[b]
 			if n==0:
 				continue
 			var y = 78+b*78
-			line_at(y,["The stolen bell","A trapper’s son"][b]+("   •   Complete" if n==6 else ""),"edc074",15)
-			line_at(y+20,TITLES[b*6+n-1],"90b4ad")
-			line_at(y+40,CLUES[b*6+n-1])
+			line_at(y,TITLES[b]+("   •   Complete" if n==6 else ""),"edc074",15)
+			line_at(y+20,["Ash Chapel","Ruined fort"][b],"90b4ad")
+			line_at(y+40,THANKS[b] if n==6 else (RETURN[b] if n==2 else CALLS[b]))
 		if world.parish.asked or world.brood.slain:
 			var objective = "Seek the webbed hollow north of town."
 			if world.brood.slain:
@@ -147,7 +159,7 @@ func beam(m,x,y,u,v,c,w=2):
 
 func paint(m,i):
 	var b := int(i/6)
-	var lit = steps[b]>i%6
+	var lit = steps[b]>=2 if i in TARGETS else steps[b]==6
 	var oak = "704631"
 	var pale = "b88451"
 	var dark = "271f25"
@@ -158,12 +170,15 @@ func paint(m,i):
 		var y = (n*17)%25-16
 		box(m,x,y,4+n%5,2,"332f34" if n%2 else "57423b")
 	box(m,-21,-7,43,9,"171c23")
-	if i%6!=5:
-		var bearing = POINTS[i].direction_to(POINTS[i+1])
-		for n in range(4,15):
-			var boot = (bearing*n*7+bearing.orthogonal()*(2 if n%2 else -2)).round()
-			box(m,boot.x,boot.y,3,4,"473b34")
-			box(m,boot.x,boot.y,2,1,"957456")
+	if i==7:
+		if not lit:
+			beam(m,-16,0,13,-24,"15121a",4)
+			beam(m,-16,0,13,-24,pale,2)
+			beam(m,13,-24,18,-4,"cad9cd",1)
+			box(m,16,-7,4,5,"cf4a32")
+		return
+	if i in [8,9,10,11]:
+		return
 	match i:
 		0,6,11:
 			for x in range(-26,26):
@@ -174,6 +189,9 @@ func paint(m,i):
 				box(m,x,y,1,2,pale)
 			for k in range(16):
 				box(m,-int(k/2),-20+k,k+1,1,"15161a")
+			if i==0 and lit:
+				box(m,-20,-18,8,10,"d7a144")
+				box(m,-22,-9,12,2,"ffe296")
 			if i!=11 or lit:
 				seated(m,i)
 		1,5,10:
@@ -191,9 +209,7 @@ func paint(m,i):
 			elif i==5:
 				beam(m,0,-69,0,-53,pale)
 				beam(m,-5,-64,5,-64,pale)
-				if lit:
-					box(m,-5,-29,10,10,pale)
-					box(m,-8,-20,16,3,glow)
+				beam(m,0,-29,0,-16,pale,1)
 			else:
 				beam(m,0,-38,1,-16,pale)
 				beam(m,-19,-23,-30,-4,oak,4)
@@ -259,13 +275,6 @@ func paint(m,i):
 			beam(m,-16,-7,0,-33,pale)
 			beam(m,16,-7,0,-33,oak)
 			box(m,-6,-17,12,8,dark)
-	if DIALS.has(i):
-		var v = Vector2.UP.rotated(turns[b]*PI/2)
-		var p = Vector2(0,-18)
-		m.draw_circle(p,10,Color(dark))
-		m.draw_line(p-v*5,p+v*6,Color("ffdd90"),2)
-		for s in [-1,1]:
-			m.draw_line(p+v*6,p+v+v.orthogonal()*s*4,Color("ffdd90"),2)
 	box(m,-24,-13,3,12,oak)
 	box(m,-25,-17,5,6,dark)
 	box(m,-24,-16,3,4,glow)

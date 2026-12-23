@@ -37,7 +37,7 @@ var serial := 0
 func setup(field):
 	world = field
 	gear = field.gear
-	catalog = [gear.SWORD,gear.SCROLL,gear.HELMET,"Tar","Pine","Axe","Saber","Frostbrand","Ice scroll","Oak","Log","Crag","Stones","Stump","Rapier"]+gear.TREASURES.keys()+[gear.BREAD,"Deer",gear.MEAT,gear.BRONZE[0],gear.STEEL[0],"Bone"]+preload("res://activities.gd").GOODS.keys()+[gear.LEGS[0],gear.SILK[0],"Ward scroll","Lantern scroll"]+preload("res://beast.gd").NAMES
+	catalog = [gear.SWORD,gear.SCROLL,gear.HELMET,"Tar","Pine","Axe","Saber","Frostbrand","Ice scroll","Oak","Log","Crag","Stones","Stump","Rapier"]+gear.TREASURES.keys()+[gear.BREAD,"Deer",gear.MEAT,gear.BRONZE[0],gear.STEEL[0]]+preload("res://activities.gd").GOODS.keys()+[gear.LEGS[0],gear.SILK[0],"Lantern scroll"]+preload("res://beast.gd").NAMES
 	visibility_changed.connect(follow)
 	restore()
 	hide()
@@ -258,7 +258,7 @@ func _draw():
 		var x: int = 329+29*i
 		rect(x,204,27,31,SLATE if item!=catalog[shelf*5+i] else Color("466a71"))
 		preview(catalog[shelf*5+i],Vector2(x+13,214))
-		text_at(["Sword","Scroll","Helm","Tar","Pine","Axe","Saber","Frost","Ice","Oak","Log","Crag","Rock","Cut","Foil","Ruby","Key","Coin","Vial","Fang","Bread","Deer","Meat","Plate","Boots","Bone","Dace","Eel","Gold","Herb","Iris","Salve","Fish","Stew","Broth","Tonic","Legs","Mail","Ward","Light","Wolf","Leech"][shelf*5+i],x,233,8,WHITE,HORIZONTAL_ALIGNMENT_CENTER,27)
+		text_at(["Sword","Scroll","Helm","Tar","Pine","Axe","Saber","Frost","Ice","Oak","Log","Crag","Rock","Cut","Foil","Ruby","Key","Coin","Vial","Cup","Crown","Bread","Deer","Meat","Plate","Boots","Salve","Tonic","Legs","Mail","Light","Wolf","Leech"][shelf*5+i],x,233,8,WHITE,HORIZONTAL_ALIGNMENT_CENTER,27)
 	button(329,242,70,"Refill")
 	button(401,242,70,"Defaults")
 	if item!="":

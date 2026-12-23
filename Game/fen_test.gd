@@ -74,47 +74,23 @@ func run():
 	visit()
 	await snap("Homes/Morwen",Vector2.ZERO)
 	converse()
-	await snap("Interface/Lilies",Vector2.ZERO)
 	confirm()
-	assert(fen.stage==1)
-	f.hero.position = Vector2(0,57)
-	f.advance(0.15,Vector2.DOWN,false,false)
-	assert(not f.inside)
-	for task in 2:
-		for point in fen.TASKS[task]:
-			f.hero.position = point+Vector2(0,21)
-			assert(f.valid(f.hero.position) and f.travel(f.hero.position,Vector2.ZERO)==f.hero.position)
-			f.hero.aim = Vector2.UP
-			var n = fen.found.size()
-			use()
-			use()
-			assert(fen.found.size()==n+1)
-			f.resume_game(f.snapshot().duplicate(true))
-			assert(fen.found.size()==n+1)
-		visit()
-		f.resume_game(f.snapshot().duplicate(true))
-		assert(f.inside and f.room_id==9)
-		f.gear.slots[8]="Coin"
-		f.gear.slots[7]="Coin"
-		f.gear.slots[6]="Coin"
-		converse()
-		confirm()
-		assert(fen.found.size()==3)
-		f.gear.slots[6]=""
-		converse()
-		confirm()
-		assert(f.gear.slots[6]==fen.GIFTS[task])
-		f.gear.transfer(6,4+task)
-		assert(f.gear.slots[4+task]==fen.GIFTS[task])
-		if task==0:
-			converse()
-			confirm()
-			f.change_room(false)
-	assert(fen.stage==4)
+	assert(not fen.awakened)
+	f.change_room(false)
+	f.hero.position = f.wilds.SITES[3]
+	assert(f.wilds.use(f))
+	visit()
+	converse()
+	await snap("Interface/Amber",Vector2.ZERO)
+	confirm()
+	f.resume_game(f.snapshot())
+	assert(fen.awakened and f.gear.reprieve)
+	f.health = 1
+	f.hurt = 0
+	f.spear_hit(Vector2.ZERO)
+	assert(f.health==1 and not f.gear.reprieve)
 	fen.talk()
-	assert(f.gear.slots.count("Foil")==1 and f.gear.slots.count("Axe")==1)
-	f.gear.attack(4)
-	assert(f.gear.reach==52)
+	assert(not f.gear.reprieve)
 	f.change_room(false)
 	f.hero.position = Vector2(0,95)
 	f.hero.aim = Vector2.DOWN
@@ -130,5 +106,5 @@ func run():
 	archer.attacking = true
 	archer.clock = 0.51
 	await snap("Characters/Longbow",Vector2(54,155))
-	print("PASS swamp approach, migration, witch, both quests, reloads, full pockets and weapons")
+	print("PASS swamp approach, migration, witch, black amber and one-time reprieve")
 	quit()

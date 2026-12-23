@@ -2,7 +2,21 @@
 
 **Playable Windows prototype | Godot 4.8 Standard | GDScript | 18 December 2026**
 
-Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design goals. The current build lets you explore the homestead and Candleville, fight patrolling Tar, hunt deer, test equipment and spells, and save a campaign. Explore the skull crypt north of home to claim Frostbrand. The story, wider economy and endgame are still in design.
+**Nordimer is a retro Gothic dark fantasy adventure.** A vampire hunter inherits a cottage in a valley trapped in endless night. Follow the old roads, venture into ruins, and bring back weapons and magic worth risking your life for.
+
+## Design philosophy
+
+**Explore → Discover → Fight → Acquire treasure → Grow stronger → Explore further.**
+
+Judge every proposed feature by the experience it gives the player.
+
+- **Atmosphere.** Preserve quiet stretches of forest. Let light, scale, silence and weathered stone hint at the history of the valley. Some mysteries can remain unanswered.
+- **Exploration.** A broken arch, a gap in the trees or a distant flame should invite a detour. Give the player room to find a place before anyone mentions it.
+- **Combat.** Build hard encounters around readable movement, distinct enemies and openings for a counterattack. Veyra is the starting valley’s only boss.
+- **Treasure.** Give important finds a place, a story and a use. A blade can reward timing or distance. Better armor makes upgrading the family mending bench worthwhile.
+- **Magic.** Let a new spell work on the journey where it was found. Give magic uses outside combat.
+
+Keep optional quests short. A personal request, a dangerous place and a memorable reward are enough. Allow early discovery and protect quest items from inventory limits. Keep the home, storage, furniture upgrades, tiered repairs and simple roasting. Avoid gathering quotas, routine crafting, fishing systems and filler errands. A rare transformation like Morwen’s amber belongs to a specific place and story.
 
 [Quick handoff for another chat](HANDOFF.md) | [Playable branch](https://github.com/RyanDaL1on/Nordimer/tree/nordimer-prototype) | [Master document](https://docs.google.com/document/d/1NXr9b1nVzY0Jk_psBLPXyt1VmnCaoPXWalsMmv-pTkQ/edit) | [Earlier playtest notes](Playtest.md)
 
@@ -12,24 +26,24 @@ Nordimer is a top-down pixel-art vampire-hunting adventure with roguelite design
 
 [Full valley map with spoilers](Images/World/Tillia.png) · [Scalable map](Images/World/Tillia.svg) · [Balance and acquisition table](ValleyBalance.csv) · [QA and remaining work](DEVELOPMENT.md)
 
-- **E** speaks to Enid east of the cottage or Venn on the north village road. Follow each six-stop trail and rotate its vane with E. **J** opens the journal. Bread and coins land at the sites even with full pockets.
-- Candleville residents stay behind their counters. Press **E** for stock and **1** or **2** to buy within five seconds. Visit the furnisher for home upgrades, Oren for arms and armor, Iva for herbs and salve, Linn for food, [Eda](Images/World/Eda.png) for potions and the mayor for rare equipment. **B** sells to Iva or opens [Eda’s exchange](Images/World/Exchange.png). Eda pays one coin per three matching common goods and eight per ruby. Choose by number or cancel with Escape.
-- **E** gathers yarrow and iris. **B** in Morwen’s hut grants the rod. At pools or the river press B to cast and again near center. At the kitchenette B prepares a recipe. When multiple recipes or sale items are available, choose by number or cancel with Escape. Morwen can mix medicines. Use food from inventory with E.
+- Enid wants her stolen bell back. Defeat the two Watchmen by the funeral cart at Ash Chapel. Venn left his cane rod inside the [ruined fort](Images/World/Rod.png). Defeat the two spearmen and archer. Use **E** on each recovered object and return to the owner for a crown or foil. **J** opens the journal.
+- Candleville residents stay behind their counters. Press **E** for stock and **1** or **2** to buy within five seconds. Visit the furnisher for home upgrades, Oren for arms and armor, Iva for elixirs and salve, Linn for food, [Eda](Images/World/Eda.png) for potions and the mayor for rare equipment. **B** opens [Eda’s exchange](Images/World/Exchange.png). She pays eight coins per ruby, six per crown, four per chalice and one per elixir or night tonic.
+- Press **B** by a campfire with raw deer meat in a pocket to roast one serving.
 - Blue skull stones lead to [Frost Crypt](Images/World/FrostRoad.png), amber to [Horned Vault](Images/World/AmberRoad.png). North of town enter the hollow from the south. Strike the silk or burn it. Dodge Veyra’s rush and leave venom pools quickly. Ice interrupts attacks. Victory grants 15 stamina capacity and the flute. Press E at the [bridge](Images/World/Span.png) to reach the checkpoint.
 
 ### Pockets and interaction
 
-Matching coins, gems, food, medicine, fish, herbs, fangs and bones stack automatically. Drag a stack to move all of it. Right-click to drop one. Purchases and crafting consume only what they need. Weapons, keys and armor stay separate. Dim white highlights indicate nearby interactions. Use E for the highlighted object or B for cooking, fishing and trade.
+Matching coins, valuables, food and medicine stack. Drag a stack to move it or right-click to drop one. Weapons, keys and armor stay separate. A dim white glow marks nearby interactions.
 
 On the blue road, two Tar spear fighters and one archer rush out of cover once per campaign. The [sealed funeral cart](Images/Interface/BellSeal.png) is part of Enid’s bell quest.
 
-Drag ready-to-eat food, a salve, tonic or elixir into either hand. Close inventory and click the corresponding mouse button to use one serving. A full hunter keeps the serving if it would have no effect. Raw venison and ingredients still need preparation. Matching pickups refill the equipped stack.
+Drag ready-to-eat food, a salve, tonic or elixir into either hand. Close inventory and click the corresponding mouse button to use one serving. A full hunter keeps the serving if it would have no effect. Roast raw meat before eating it. Matching pickups refill the equipped stack.
 
 Three roaming Tar bands patrol the western woods, northern forest and southeast. West watch and North watch each have four spear guards, two archers and a chest. Press E beside the chest to transfer loot. Sleep brings the guards back. Each chest retains the items you left in it.
 
 ### Field notes
 
-The northwest monastery grants Ward and 10 additional stamina capacity when its braziers are lit in order. The drowned shrine teaches Lantern. Learn each at the home tome and choose three spells to remember. Type Ward after F to spend 20 stamina for six seconds of protection against one damage point. Lantern lights the way for 45 seconds. Watch for grey wolves flanking in the woods and bog leeches lunging at close range.
+Light the monastery braziers east, west, then north for a crown and 10 stamina capacity. Visit the [Drowned Shrine](Images/World/Drowned.png) for Lantern, then try its light at the monastery. Seek the silver chalice at [Giant’s Rest](Images/World/GiantsRest.png). Walk through the [red graveyard](Images/World/RedGraves.png) to find the crypt.
 
 [Village](Images/World/SurveyVillage.png) · [Marsh](Images/World/SurveyMarsh.png) · [Monastery](Images/World/Vigil.png) · [Ice gallery](Images/Dungeons/Reliquary7.png) · [Fireball passage](Images/Dungeons/Reliquary8.png)
 
@@ -40,7 +54,7 @@ The northwest monastery grants Ward and 10 additional stamina capacity when its 
 3. Choose **Flat World** for experiments that can be discarded. Choose **Continue** to resume the campaign, or **New Game** to create one. Replacing a save requires confirmation with No selected by default.
 4. Use the mouse or arrow keys and Enter in the menu. Escape closes the active overlay or returns to the menu. Running [meadow.tscn](Game/meadow.tscn) directly bypasses the menu.
 
-**First five minutes.** In Flat World, walk left to the sword, right to the scroll and north to the helmet. Press E near an item to pick it up. Open I, move the sword to a hand, equip the helmet and try that hand's mouse button. Use E at the tome south of spawn, learn Fireball and select a memory slot. Press Q and drag a Tar onto the grass. Close Q, aim, press F and type Fireball. Press R to reset the experiment.
+**First five minutes.** In Flat World, walk left to the sword, right to the scroll and north to the helmet. Press E near an item to pick it up. Open I, move the sword to a hand, equip the helmet and try that hand's mouse button. The scroll places Fireball in your first free memory slot. Press Q and drag a Tar onto the grass. Close Q, aim, press F and type Fireball. Press R to reset the experiment.
 
 In the campaign, approach the door on the right side of the cottage. Press E near the door, then walk left through the opening. Pick up the bread near the bed. Walk south through the gap to leave. Follow the dirt trail east and then north to reach Candleville. The lab can supply test equipment here too. **Campaign lab edits are saved.**
 
@@ -92,7 +106,7 @@ Check the [walk](Images/Characters/Walk.png) and [punch](Images/Characters/Punch
 | Left / right mouse | Use the matching inventory hand. An empty hand punches. The two hands share attack recovery. |
 | E | Use nearby loot, doors, furniture, merchants, chests, the broken bridge and puzzle stones. The red dot helps choose among nearby targets. Opening and walking through are separate actions. |
 | I | Open or close inventory. Hover over gear, pockets or spell memory to read the name. Drag items or select an item and then a compatible slot. Right-click a carried or equipped item to drop it. Hover over pocketed bread or roast and press E to eat. |
-| F | Begin a memorized spell. Press F once, then type the full word Fireball or Ice, including the initial letter. Type the name without pressing Enter. Backspace edits, Escape cancels. A wrong prefix fizzles and releases movement immediately. |
+| F | Begin a memorized spell. Press F once, then type the full word Fireball, Lantern or Ice, including the initial letter. Type the name without pressing Enter. Backspace edits, Escape cancels. A wrong prefix fizzles and releases movement immediately. |
 | Q | Toggle the live lab. Attached movement continues while it is open. |
 | R | Reset Flat World, including its lab changes. |
 | Escape | Cancel a spell or close an overlay first. From gameplay, return to the menu. |
@@ -108,7 +122,7 @@ A fresh iron helmet absorbs two hits. It dents after one and fractures after two
 ![Injured Nordimer with a fractured helmet](Images/Characters/Injured.png)
 
 
-The inventory has helmet, chest, legs, boots, two hands, three pockets and three spell-memory slots. The iron helmet, [bronze faceplate](Images/Characters/Armor.png) and steel-toed boots absorb two hits each in that order. Worn and broken pieces keep their condition through storage, drops and saves. Hover over gear to check its tier. Only armor wears down. Leg armor is still pending. Ruby, key, elixir and fang are collectible test items without active effects. Raw deer meat can be cooked at home.
+The inventory has four armor slots, two hands, three pockets and three spell slots. The helmet, leggings and boots each absorb two hits. The bronze plate absorbs four and Widow mail absorbs six. Wear persists through storage, drops and saves.
 
 ### Home and Candleville
 
@@ -119,18 +133,13 @@ Stand near a furnishing and press E. Mouse buttons only operate the panel once i
 
 - Drag damaged armor from the bottom row onto the mending bench, or raw deer meat onto the kitchenette. The five-second bar completes automatically and returns the result to the same slot. Closing early or reloading leaves the original item intact. Hover over pocketed roast venison and press E to heal one wound.
 - Drag items between the ten chest slots and your gear or pockets. Transfers are immediate. Three starter coins share one [stack](Images/Interface/StackChest.png) in the chest, including when loading a pre-furniture save.
-- Choose Sleep at the bed to heal and refill stamina. This replaces all outdoor creatures, including lab additions, with eight spear Tar, three archers and six deer. Loot, equipment and scenery remain. Death and sleep both restore both dungeon garrisons. Death leaves outdoor spawns alone.
-- The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Press E near the shopkeeper or counter. Each purchase costs one pocketed coin. The [mending bench](Images/Interface/MenderRanks.png) starts at level 1 and takes five seconds per repair at every level. Buy levels 2 and 3 separately. The bronze chest plate requires level 2. Widow mail dropped by Veyra requires level 3 and absorbs four points. Other current equipment is level 1. A previously upgraded bench starts at level 2. The kitchenette upgrade shortens cooking to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
-- The forge faces west. Enter the apothecary, timber cottage, mossy stone house and twin-towered hall from the south. Each curved branch ends at a door. The sword and flask shops each have a wandering resident. The northeast house with a crown belongs to the mayor. Press E inside to speak. Walk south through the floor opening to leave any interior.
+- Choose Sleep at the bed to heal and refill stamina. This restores wildlife and patrols. Guards whose quest item you recovered stay gone. Loot, equipment and scenery remain. Death and sleep both restore both dungeon garrisons. Death leaves outdoor spawns alone.
+- The first west-side building in Candleville has a table sign. Open the east door with E and walk left. Press E near the shopkeeper or counter. Each purchase costs one pocketed coin. The [mending bench](Images/Interface/MenderRanks.png) starts at level 1 and takes five seconds per repair at every level. Buy levels 2 and 3 separately. The bronze chest plate requires level 2. Widow mail dropped by Veyra requires level 3 and absorbs six points. Other current equipment is level 1. A previously upgraded bench starts at level 2. The kitchenette upgrade shortens cooking to three seconds. The chest upgrade adds five slots. Buy up to three bed upgrades for +15 maximum stamina each (90, 105, 120 at base settings). Sleeping refills the increased capacity. Display furniture is decorative.
+- The forge faces west. Enter the apothecary, timber cottage, mossy stone house and twin-towered hall from the south. Each curved branch ends at a door. The sword and flask shops each have a stationary merchant. The northeast house with a crown belongs to the mayor. Press E inside to speak. Walk south through the floor opening to leave any interior.
 
 ### Morwen and the southern fen
 
-Explore south of the cottage and follow [scattered planks](Images/World/Planks.png) southwest to the [crescent-marked hut](Images/World/Fen.png). Approach the east door, press E and walk left. Inside, stand near [Morwen](Images/Homes/Morwen.png) or her cauldron and press E. Click to accept a quest or claim a reward. Escape leaves the conversation.
-
-1. **[Pale as the moon](Images/Interface/Lilies.png)** gives a Foil. Collect one white moon lily from each of the pools far west, far east and southeast of the hut by the river.
-2. **Ashes of the hunt** gives an Axe. Speak to Morwen again after collecting the Foil. Gather ash at the Tar campfires southeast of home, northwest of the crypt and southeast of Candleville.
-
-Press E beside each flower or fire. Three dots briefly show progress. Return to Morwen for directions to remaining sites. Each reward needs one free pocket. The optional fen save field tracks the quest stage, collected sites and hut door. Older campaigns get the boardwalk and hut automatically. Custom scenery in the new clearing moves to its edges.
+Explore south of the cottage and follow [scattered planks](Images/World/Planks.png) southwest to the [crescent-marked hut](Images/World/Fen.png). Approach the east door, press E and walk left. Inside, stand near [Morwen](Images/Homes/Morwen.png) or her cauldron and press E. Discover black amber at the garden east of her hut, then let her awaken it to survive one fatal blow.
 
 [Watchman, Nordimer and Tar in game](Images/Characters/FenParty.png) use simpler silhouettes and larger color blocks within the existing sprite cells.
 
@@ -144,12 +153,12 @@ The following are default balance values. Reach is in world pixels. Melee resolv
 | Iron sword | 2 | 42 | Standard sweep |
 | Axe | 3 | 34 | Heavy wind-up and chop, blade oriented down |
 | Saber | 2 | 42 | Faster, wider reverse cut |
-| Frostbrand | 2 | 46 | Longer sweep with ice crystals. The crystals are visual. |
-| Rapier or Foil | 2 | 52 | Narrow forward thrust |
+| Frostbrand | 2 | 46 | Chills on the first strike and freezes on the next. Veyra resists prolonged freezing. |
+| Rapier or Foil | 2 | 52 | Narrow thrust. Foil deals 3 damage at 38 px or farther. |
 | Fireball | 2 | Projectile | Dissipates in sparks at the camera edge |
 | Ice | 1 | Projectile | Freezes a surviving target for two seconds |
 
-Press E at the guarded chest in the Frost Crypt west gallery for Ice. Take the west passage off the Horned Vault trap corridor for Fireball. Each chest stays at one of three locations for the campaign. A [notice](Images/Interface/Discovery.png) confirms discovery even with full pockets. Scrolls go straight to the tome at level 0. At home open the book, click Learn to reach level 1 for free, which fills the first vacant memory slot. Select a slot to move the spell. Only learned, slotted spells can be cast. Return to the book to change slots. Duplicate scrolls grant no extra levels. Older saves keep memorized spells and transfer stored scrolls to the tome. Spell input is case-insensitive. Press F again after a failed cast.
+Press E at the guarded chest in the Frost Crypt west gallery for Ice. Take the west passage off the Horned Vault trap corridor for Fireball. Each chest stays at one of three locations for the campaign. A [notice](Images/Interface/Discovery.png) confirms discovery even with full pockets. Scrolls are learned on discovery and fill the first open slot. The home tome rearranges memory. Duplicate scrolls grant no extra levels.
 
 ### Skull crypt
 
@@ -180,7 +189,7 @@ Use E near each puzzle stone. At the [first gate](Images/Dungeons/Runes.png), ma
 
 - Fallen logs and stone clusters break up the forest away from the trail. The starting valley has a cottage clearing, over a thousand pines, oaks, logs, stumps, crags and smaller stones. Mountains bound the north and west. A river flows south along the east and bends west across the bottom. Some stretches hide the far bank.
 - A 6,052-pixel trail connects the house to Candleville and the bridge. Torches mark the road through moonlit trees and drifting fog. The three shops and mayor’s house have interiors. Both private homes have residents.
-- Five Tar spear guards patrol randomized routes in designated outlying areas. Nearby players draw pursuit. Guards use local eight-way pathfinding around obstacles and return toward patrol after losing interest. Tar has four health. A spear can hit during its forward thrust.
+- Two Tar spear guards patrol randomized routes in designated outlying areas. Nearby players draw pursuit. Guards use local eight-way pathfinding around obstacles and return toward patrol after losing interest. Tar has four health. A spear can hit during its forward thrust.
 - Six deer wander at 20 px/s and flee at 56 px/s, with a 0.28 s burst at 88 px/s every 3.5 to 5 seconds while fleeing. Each has two health and drops one raw deer meat on death. Defeated creatures stay gone until sleep. Flat World starts without creatures.
 
 ![A deer beside the rough trail](Images/Characters/Deer.png)
@@ -204,9 +213,10 @@ While detached, drag loose loot or grab scenery at its base to relocate it. Crea
 | 1 | Iron sword, Fireball scroll, iron helmet, Tar, pine |
 | 2 | Axe, saber, Frostbrand, Ice scroll, oak |
 | 3 | Log, crag, stones, stump, rapier |
-| 4 | Ruby, key, coin, elixir, fang |
-| 5 | Bread slice, deer, raw deer meat, bronze chest plate, steel-toed boots |
-| 6 | Bone |
+| 4 | Ruby, key, coin, elixir, chalice |
+| 5 | Crown, bread, deer, raw deer meat, bronze plate |
+| 6 | Steel boots, salve, night tonic, leggings, Widow mail |
+| 7 | Lantern, wolf, leech |
 
 [Camera preview](Images/Interface/LabView.png) and [wide view](Images/World/Overview.png) show the lab. Screenshots are snapshots of particular builds and may show earlier settings.
 
@@ -289,7 +299,7 @@ Look for a pass message from **each** suite. Godot can print a script error or f
 | Script | Main coverage |
 | --- | --- |
 | expansion_test.gd | Nearby interactions, village and wilderness interactions, archers, traps, puzzle traversal, rewards and saves |
-| fen_test.gd | Fen approach, hut entry, quests, reloads, full pockets and weapon rewards |
+| fen_test.gd | Fen approach, hut entry, amber and one-time protection |
 | gothic_test.gd | Full pockets, tome learning and memory, mending tiers and old saves |
 | balance_test.gd | Deer bursts, stamina costs, armor drops, screen limits, bed tiers and older tuning |
 | crypt_test.gd | Inventory names, legacy terrain, both routes, Watchman combat, altar, sleep, death and saves |
@@ -360,7 +370,7 @@ Use `git show --stat 7991625` to inspect a milestone or `git diff bb52adf..79916
 
 These are directions and known gaps, not a task queue for the next chat. Confirm the next feature with Ryan.
 
-- **Survival loop.** More armor types, recipes and a renewable coin supply remain open. Death retains items.
+- **Adventure balance.** Check that treasure and mending upgrades feel worthwhile on repeated trips. Death retains items.
 - **World atmosphere.** Spell lighting and audio remain open. Audio was explicitly deferred.
 - **Settlement and progression.** More dialogue, wider trade, further quests, village defense, the rulers, dungeons and story sequences remain open.
 - **Balance and production.** Playtest patrol placement, combat feedback, resource scarcity and performance on larger maps. No release build is included in Git.

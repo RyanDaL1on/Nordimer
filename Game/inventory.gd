@@ -99,10 +99,10 @@ func _draw():
 			frame(Rect2(296,7,177,39))
 			gear.icon(self,gear.notice+" scroll",Vector2(313,27))
 			label(gear.notice,393,23,11,GOLD)
-			label("Added to your tome",393,36,10)
+			label("Ready to cast" if gear.notice in gear.memory else "Added to your tome",393,36,10)
 		if gear.cast_help>0:
 			box(Rect2(58,234,364,22),GOLD)
-			label("Find a scroll, then learn and slot it at the tome." if gear.tome.is_empty() else "Learn and slot a spell at the tome.",240,249,11)
+			label("Find a scroll." if gear.tome.is_empty() else "Equip a spell at the tome.",240,249,11)
 		if gear.casting:
 			label("Type   "+"   /   ".join(gear.memory.filter(func(word): return word!="")),240,228,11,GOLD)
 			box(Rect2(192,234,96,22),GOLD)

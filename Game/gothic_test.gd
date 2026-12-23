@@ -41,7 +41,7 @@ func run():
 		f.hero.position = f.relics.SPOTS[id][f.relics.selected[id]]
 		assert(f.relics.interact(f))
 		f.change_room(false)
-		assert(g.tome[g.SCROLLS[scroll]]==0 and g.memory==["","",""])
+		assert(g.tome[g.SCROLLS[scroll]]==1 and g.memory.has(g.SCROLLS[scroll]))
 	assert(g.slots.count("Coin")==3)
 	await snap("Interface/Discovery")
 	g.notice_time = 0
@@ -78,7 +78,7 @@ func run():
 	data.lamps = [true,true,true]
 	data.slots[6] = "Ice scroll"
 	f.resume_game(data)
-	assert(g.tome.Ice==0 and g.slots[6]=="" and g.tome.Fireball==1)
+	assert(g.tome.Ice==1 and g.slots[6]=="" and g.tome.Fireball==1)
 	assert(f.vault.open(0) and f.vault.open(1))
 	g.notice_time = 0
 	f.vault.runes = [1,1,1]

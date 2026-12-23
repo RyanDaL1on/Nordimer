@@ -1,11 +1,11 @@
 extends RefCounted
 
-const STOCK = {2:["Iron sword","Leather leggings"],3:["Salve","Bog iris"],4:["Bread slice","Roast venison"],5:["Elixir","Night tonic"],6:["Rapier","Steel-toed boots"]}
-const COST = {2:[1,1],3:[1,1],4:[1,1],5:[3,4],6:[5,4]}
+const STOCK = {2:["Iron sword","Leather leggings"],3:["Salve","Elixir"],4:["Bread slice","Roast venison"],5:["Elixir","Night tonic"],6:["Rapier","Steel-toed boots"]}
+const COST = {2:[1,1],3:[1,3],4:[1,1],5:[3,4],6:[5,4]}
 const TALK = {
 	2:"Oren • Arms and armor.",
-	3:"Iva • Apothecary    B Sell",
-	4:"Linn • Look for blue flames west of town.",
+	3:"Iva • Salves and restorative elixirs.",
+	4:"Linn • Bread and venison, warm from the hearth.",
 	5:"Eda • B Exchange goods • Rubies fetch 8 coins.",
 	6:"Mayor • North of town, cut the silk. Find our flute."
 }

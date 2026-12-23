@@ -9,8 +9,8 @@ const TRAILS = [
 	[Vector2(340,-2540),Vector2(800,-2740),Vector2(1010,-2510),Vector2(560,-2320)],
 	[Vector2(2140,610),Vector2(2410,270),Vector2(2590,520),Vector2(2390,735)]]
 var caches = [
-	["Coin","Coin","Coin","Salve","Iron helmet","Fang","","","",""],
-	["Coin","Coin","Ruby","Night tonic","Axe","Hunter stew","","","",""]]
+	["Coin","Coin","Coin","Salve","Iron helmet","Chalice","","","",""],
+	["Coin","Coin","Ruby","Night tonic","Axe","Roast venison","","","",""]]
 
 func clear_site(p):
 	for base in BASES:

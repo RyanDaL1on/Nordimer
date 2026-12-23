@@ -49,9 +49,6 @@ func hit(amount):
 	super.hit(amount)
 	if hp==0:
 		flash = 0.48
-		world.lab.serial += 1
-		world.gear.loot["Fang|wild"+str(world.lab.serial)] = position
-		world.gear.queue_redraw()
 
 func tick(dt):
 	queue_redraw()

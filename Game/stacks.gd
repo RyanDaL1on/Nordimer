@@ -2,7 +2,7 @@ extends RefCounted
 
 # Keep item names in the existing save arrays. Each container tracks only
 # additional copies beyond the single item represented by its occupied slot.
-const GOODS = ["Coin","Ruby","Fang","Bone","Elixir","Bread slice","Raw deer meat","Roast venison"]
+const GOODS = ["Coin","Ruby","Chalice","Crown","Elixir","Bread slice","Raw deer meat","Roast venison"]
 var extra = [{},{},{},{},{}]
 
 func stackable(item):

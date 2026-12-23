@@ -205,7 +205,7 @@ func _draw():
 		stamp(PLATE,-4,-6+pose.z)
 		if equipment.slots[1]!=equipment.BRONZE[0]:
 			stamp(["#.",".#","#."],-3,-5+pose.z)
-		if equipment.slots[1]==equipment.BRONZE[2]:
+		if equipment.slots[1]==equipment.BRONZE.back():
 			stamp(["..#",".#.","#..",".#."],1,-3+pose.z)
 	if injured:
 		stamp([".R..","RbR.","bRR.","..R."],-4,-5+pose.z)

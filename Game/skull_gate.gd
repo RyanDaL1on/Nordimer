@@ -5,6 +5,8 @@ var variant := false
 func _draw():
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 654
+	if not variant:
+		preload("res://valley_art.gd").graves(self)
 	for peak in [Vector2(-54,80),Vector2(49,94),Vector2(1,131)]:
 		for j in range(0,int(peak.y),2):
 			var x = int(peak.x)

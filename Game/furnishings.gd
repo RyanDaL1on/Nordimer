@@ -289,7 +289,7 @@ func _draw():
 			draw_set_transform(Vector2(x-18,-44))
 			table(36,["9b6449","6b9481","bd8849","977895"][id-2])
 			draw_set_transform(Vector2.ZERO)
-			var goods = [["Iron sword","Leather leggings"],["Salve","Bog iris"],["Bread slice","Roast venison"],["Ruby","Coin"]]
+			var goods = [["Iron sword","Leather leggings"],["Salve","Elixir"],["Bread slice","Roast venison"],["Ruby","Coin"]]
 			world.gear.icon(self,goods[id-2][0 if side<0 else 1],Vector2(x,-49))
 		for j in range(-30,31,3):
 			block(-35,j,70,3,"513035" if id%2 else "253742")

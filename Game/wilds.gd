@@ -2,14 +2,15 @@ extends Node2D
 
 const SITES = [Vector2(-2490,-4480),Vector2(-1350,-1790),Vector2(-790,931),Vector2(900,1180)]
 const LAMPS = [Vector2(69,20),Vector2(-69,20),Vector2(0,-21)]
-const REWARDS = ["","Fang","Ruby","Night tonic"]
+const REWARDS = ["","Chalice","Ruby",""]
 const WORDS = ["Father's seal. The vigil endures. +10 stamina capacity.",
-	"The hunter took one fang before he fell.",
+	"A silver cup rests between the dead man’s ribs.",
 	"The sunken altar opens. A ruby gleams in the mud.",
-	"Morwen left a night tonic under the iris."]
+	"Black amber pulses. Seek Morwen to the west."]
 var state := [0,0,0,0]
 var tiles := {}
 var shrines := []
+var seal_visible := false
 var last_cell := Vector2i.MAX
 
 func _ready():
@@ -27,6 +28,12 @@ func clear_site(p):
 	return false
 
 func blocked(p):
+	var pool = p-SITES[2]
+	if absf(pool.x)<118 and absf(pool.y-5)<70 and (absf(pool.x)>16 or pool.y< -3) and (pool/Vector2(118,70)-Vector2(0,5.0/70)).length_squared()<1:
+		return true
+	var giant = p-SITES[1]
+	if Rect2(-65,-61,130,55).has_point(giant):
+		return true
 	var d = p-SITES[0]
 	if absf(d.x)<106 and d.y>=-44 and d.y< -30:
 		return true
@@ -45,13 +52,20 @@ func use(f):
 			if d.length()>115:
 				continue
 			if state[0]==3:
+				if f.gear.lantern>0 and state.size()==4:
+					state.append(1)
+					seal_visible = false
+					shrines[0].queue_redraw()
+					f.gear.loot["Ruby|seal"] = feet+Vector2(0,7)
+					f.parish.say(f,"In lantern light a hidden seal breaks.")
+					return true
 				f.parish.say(f,WORDS[0])
 				return true
 			for j in LAMPS.size():
 				if d.distance_to(LAMPS[j])<33:
 					state[0] = state[0]+1 if state[0]==j else 0
 					if state[0]==3:
-						f.gear.record_scroll("Ward scroll")
+						f.gear.loot["Crown|vigil"] = feet+Vector2(0,8)
 					shrines[0].queue_redraw()
 					f.parish.say(f,[ "Ash falls. Begin again in the east.", "Now the dying sun.", "Last, the northern star.", WORDS[0]][state[0]])
 					return true
@@ -63,7 +77,8 @@ func use(f):
 			state[i] = 1
 			if i==2:
 				f.gear.record_scroll("Lantern scroll")
-			f.gear.loot[REWARDS[i]+"|wild"+str(i)] = feet+Vector2(0,6)
+			if REWARDS[i]!="":
+				f.gear.loot[REWARDS[i]+"|wild"+str(i)] = feet+Vector2(0,6)
 			f.gear.queue_redraw()
 			shrines[i].queue_redraw()
 			f.parish.say(f,WORDS[i])
@@ -76,6 +91,10 @@ func stream(f):
 	visible = not f.inside
 	if not visible:
 		return
+	var lit = f.gear.lantern>0 and state[0]==3 and state.size()==4
+	if lit!=seal_visible:
+		seal_visible = lit
+		shrines[0].queue_redraw()
 	for m in shrines:
 		m.visible = f.active_at(m.position)
 	var cell = Vector2i((f.hero.position/256).floor())
@@ -149,14 +168,19 @@ func understory(m,f):
 func build(m,i):
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 357+i
-	var w = 103 if i==0 else 35
+	var span_width = 103 if i==0 else 35
 	for y in range(-36,59,7):
-		for x in range(-w,w-12,13):
+		for x in range(-span_width,span_width-12,13):
 			if rng.randf()>0.17:
 				box(m,x,y,13,7,"1f2c37")
 				box(m,x,y,12,6,"45505a" if rng.randf()>0.5 else "3c4751")
 				box(m,x,y,10,1,"637074")
 	if i==0:
+		if seal_visible:
+			for k in 8:
+				var v = Vector2.RIGHT.rotated(k*PI/4)
+				branch(m,v*8,v*17,1,"eae7a8")
+			m.draw_arc(Vector2.ZERO,13,0,TAU,24,Color("c7ffce"))
 		for center in [-68,-23,23,68]:
 			for y in range(0,54,3):
 				var span = mini(16,1+int(sqrt(y)*2.6))
@@ -189,6 +213,12 @@ func build(m,i):
 				box(m,x-8,y-12,16,7,"182335")
 				box(m,x-7,y-12,13,5,"58626d")
 				box(m,x-5,y-11,6,2,"737d73")
+		for side in [-1,1]:
+			for j in 28:
+				var x = side*rng.randi_range(32,98)
+				var y = -83+int(abs(x)%45*0.16)
+				box(m,x,y,3,rng.randi_range(5,29),"355044")
+				box(m,x-1,y,2,rng.randi_range(3,12),"577051")
 		for j in 3:
 			var p = LAMPS[j]
 			box(m,p.x-5,p.y-13,10,15,"232335")
@@ -200,13 +230,33 @@ func build(m,i):
 				box(m,p.x-1,p.y-28,3,11,"fff1ac")
 		return
 	if i==1:
-		for x in [-17,17]:
-			branch(m,Vector2(x,4),Vector2(0,-42),5,"40262a")
-		branch(m,Vector2(-22,-17),Vector2(22,-17),3,"967347")
-		for s in [-1,1]:
-			for y in 6:
-				box(m,s*(2+y),y*3-14,6,2,"b19e82")
+		preload("res://valley_art.gd").giant(m,rng)
 	elif i==2:
+		for y in range(-65,76,3):
+			var w = roundi(sqrt(maxf(0,1-pow((y-5)/70.0,2)))*118)
+			box(m,-w,y,2*w,3,"142831" if y%2 else "162c34")
+			for n in 4:
+				box(m,rng.randi_range(-w,w),y,7,1,"35575a")
+		for x in [-91,-62,62,91]:
+			var base = 28 if abs(x)>70 else -28
+			for k in (7 if x<0 else 5):
+				box(m,x-8,base-10*k,16,9,"494f50")
+				box(m,x-7,base-10*k,4,9,"788073")
+				box(m,x-2,base-10*k,1,6,"2c363d")
+			box(m,x-16,base+10,33,1,"749796")
+		for k in range(0,86,8):
+			box(m,-16,k,32,7,"484b49")
+			box(m,-15,k,30,1,"777565")
+		m.draw_circle(Vector2(0,-68),27,Color("88d7bd31"))
+		m.draw_circle(Vector2(0,-68),22,Color("9bbfaa"),false,1)
+		for k in 49:
+			var w = mini(19,4+int(k*0.62))
+			box(m,-w,-88+k,w*2,1,"556761")
+			box(m,-w,-88+k,3,1,"91a896")
+			if k in range(10,32):
+				box(m,-9,-88+k,18,1,"172632")
+		for x in [-5,4]:
+			box(m,x,-72,2,2,"ddffb0")
 		for x in [-22,22]:
 			for y in range(-43,4,5):
 				box(m,x-6,y,12,6,"202c35")

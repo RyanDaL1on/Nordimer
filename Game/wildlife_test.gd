@@ -9,8 +9,8 @@ func run():
 	world.set_physics_process(false)
 	var gear = world.gear
 	gear.set_process(false)
-	assert(world.dogs.size()==44)
-	for animal in world.dogs.slice(0,11):
+	assert(world.dogs.size()==46)
+	for animal in world.dogs.slice(0,8):
 		if animal.get_script()==world.DEER:
 			assert(animal.hp==2)
 			continue
@@ -58,7 +58,7 @@ func run():
 	world = preload("res://campaign.gd").new()
 	root.add_child(world)
 	world.resume_game(data)
-	assert(world.dogs.size()==43 and world.dogs[0].patrol==data.dogs[0][4])
+	assert(world.dogs.size()==45 and world.dogs[0].patrol==data.dogs[0][4])
 	world.hero.position = Vector2(18,0)
 	world.hero.aim = Vector2.RIGHT
 	world.gear.pickup()

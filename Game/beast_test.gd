@@ -8,7 +8,7 @@ func run():
 	root.add_child(f)
 	f.set_physics_process(false)
 	for kind in 2:
-		var b = f.dogs[17+kind*3]
+		var b = f.dogs[14+kind*3]
 		assert(b.kind==kind)
 		b.position = Vector2(0,45)
 		b.home = b.position
@@ -23,11 +23,11 @@ func run():
 		assert(b.hp==0)
 	var data = f.snapshot()
 	f.resume_game(data)
-	assert(f.dogs.size()==42 and f.dogs[20].kind==1)
-	assert(f.gear.loot.keys().filter(func(k): return k.begins_with("Fang|wild")).size()==2)
+	assert(f.dogs.size()==44 and f.dogs[17].kind==1)
+	assert(f.gear.loot.keys().filter(func(k): return k.begins_with("Fang|wild")).is_empty())
 	f.hero.position = Vector2(0,65)
-	f.dogs[20].position = Vector2(50,65)
-	f.dogs[18].position = Vector2(-50,65)
+	f.dogs[17].position = Vector2(50,65)
+	f.dogs[15].position = Vector2(-50,65)
 	f.camera.position = f.hero.position
 	f.camera.force_update_scroll()
 	f._process(0.01)
@@ -35,5 +35,5 @@ func run():
 		await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://../Images/World/Beasts.png")
-	print("PASS two ambush types, dodge, drops and persistence")
+	print("PASS two ambush types, dodge, no junk drops and persistence")
 	quit()

@@ -15,7 +15,7 @@ var parish := preload("res://parish.gd").new()
 var wilds := preload("res://wilds.gd").new()
 var trails := preload("res://wayfarers.gd").new()
 var second_gate := preload("res://skull_gate.gd").new()
-var ruin_chest := ["Steel-toed boots","Coin","Coin","Bone","","","","","",""]
+var ruin_chest := ["Steel-toed boots","Coin","Coin","Chalice","","","","","",""]
 var arrows := []
 var relics := preload("res://reliquaries.gd").new()
 var crypt := CRYPT.new()
@@ -59,7 +59,6 @@ const BED = Rect2(-104,-45,34,51)
 const WAKE = Vector2(-53,-19)
 
 func respawn():
-	gear.ward = 0
 	gear.lantern = 0
 	var retry = room_id==brood.ID and not brood.slain
 	if inside and room_id!=0:
@@ -297,7 +296,7 @@ func clearing(p):
 	return new_site(p) or crypt_site(p) or fen.clearing(p) or trails.clear_site(p) or wilds.clear_site(p)
 
 func crypt_site(p):
-	return Rect2(-124,-165,248,275).has_point(p-CRYPT.GATE)
+	return Rect2(-124,-165,248,340).has_point(p-CRYPT.GATE)
 
 func woodland(p):
 	var n = posmod(roundi(p.x)*31+roundi(p.y)*17,19)
@@ -314,7 +313,7 @@ func populate():
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	# Woodland margins, well beyond the cottage and town clearings.
-	for anchor in [Vector2(526,-1150),Vector2(530,-838),Vector2(690,98),Vector2(1010,125),Vector2(1230,340)]:
+	for anchor in [Vector2(526,-1150),Vector2(1230,340)]:
 		var dog = spawn_tar(anchor)
 		for attempt in 100:
 			var a: Vector2 = anchor+Vector2(rng.randf_range(-54,54),rng.randf_range(-52,52))
@@ -335,7 +334,7 @@ func populate():
 	for entry in patrols():
 		load_enemy(entry)
 	add_beasts()
-	for entry in sites.posts.guards():
+	for entry in sites.posts.guards()+trails.guards():
 		load_enemy(entry)
 
 func patrols():
@@ -439,7 +438,7 @@ func _input(event):
 			else:
 				parish.speak(self)
 		elif not inside:
-			if wilds.use(self) or trails.interact() or fen.collect() or activities.harvest():
+			if wilds.use(self) or trails.interact():
 				get_viewport().set_input_as_handled()
 				return
 			var post = sites.posts.target(self)
@@ -479,7 +478,7 @@ func valid(p: Vector2) -> bool:
 		return not decor.blocked(feet) and absf(feet.x)<=110 and feet.y>=-51 and feet.y<=77
 	if preload("res://hollow.gd").blocked(feet-VALLEY.CAVE):
 		return false
-	if trails.blocked(feet) or wilds.blocked(feet):
+	if preload("res://valley_art.gd").grave_blocked(feet-CRYPT.GATE) or trails.blocked(feet) or wilds.blocked(feet):
 		return false
 	if MOUNTAIN.has_point(feet) or Rect2(-94,-119,188,122).has_point(feet-VAULT.GATE) or sites.blocked(feet):
 		return false
@@ -626,8 +625,6 @@ func load_room(state: Dictionary):
 	brood.visible = room_id==brood.ID
 	hollow.cleared = brood.slain
 	hollow.queue_redraw()
-	fen.fade = 0
-	fen.feedback.queue_redraw()
 	fen.visible = not inside
 	hut.visible = not inside
 	sites.visible = not inside
@@ -699,7 +696,6 @@ func fresh_guards():
 	return guards + relics.guards(CRYPT.ID)
 
 func sleep_home():
-	activities.picked.clear()
 	change_room(false)
 	for dog in dogs:
 		dog.free()
@@ -712,7 +708,8 @@ func snapshot() -> Dictionary:
 	var data := room_state()
 	data["wilds"] = wilds.state.duplicate()
 	data["wayfarers"] = [trails.steps.duplicate(),trails.turns.duplicate()]
-	data["foraging"] = [activities.rod,activities.picked.duplicate()]
+	data.adventure = true
+	data.amber = [fen.awakened,gear.reprieve]
 	data.reliquaries = relics.selected.duplicate()
 	data.deep_fen = true
 	data.ambush = ambush.sprung
@@ -724,7 +721,7 @@ func snapshot() -> Dictionary:
 	data.restored = terrain.restored
 	data.brood = brood.snapshot()
 	data.merge({
-		"coastal_village":true,"large_valley":true,"fen_boundary":true,"fen":[fen.stage,fen.found.duplicate(),hut.opened],"ruin_chest":ruin_chest.duplicate(),"runes":vault.runes.duplicate(),"lamps":vault.lamps.duplicate(),"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
+		"coastal_village":true,"large_valley":true,"fen_boundary":true,"fen":[0,[],hut.opened],"ruin_chest":ruin_chest.duplicate(),"runes":vault.runes.duplicate(),"lamps":vault.lamps.duplicate(),"bed_level":bed_level,"crypt_valley":true,"room_id":room_id,"rooms":rooms,"chest":chest.duplicate(),"upgrades":upgrades.duplicate(),
 		"health":health,"version":1,"region":5,"valley":true,"inside":inside,"opened":home.opened,"other_room":other_room,
 		"position":hero.position,"aim":hero.aim,"tired":hero.tired,
 		"stamina":stamina,"recovery":recovery,"cooldown":cooldown,
@@ -767,9 +764,13 @@ func resume_game(data: Dictionary):
 		trails.turns = data.wayfarers[1].duplicate()
 		for model in trails.models:
 			model.queue_redraw()
-	var kit = data.get("foraging",[false,[]])
-	activities.rod = kit[0]
-	activities.picked = kit[1].duplicate()
+	var amber = data.get("amber",[false,false])
+	fen.awakened = amber[0]
+	gear.reprieve = amber[1]
+	if not data.has("adventure"):
+		for b in 2:
+			if trails.steps[b] in [1,2,3,4,5]:
+				trails.steps[b] = 1
 	parish.asked = data.get("mayor",false)
 	terrain.restored = data.get("restored",false)
 	brood.restore(data.get("brood",{}))
@@ -843,8 +844,6 @@ func resume_game(data: Dictionary):
 		if data.get("region",0)>=5:
 			outside.dogs.append_array(patrols())
 	if data.has("fen"):
-		fen.stage = data.fen[0]
-		fen.found = data.fen[1].duplicate()
 		hut.opened = data.fen[2]
 	if not data.has("fen_boundary"):
 		fen.migrate(other_room if inside else data,generated_pines)
@@ -916,6 +915,11 @@ func resume_game(data: Dictionary):
 				exterior.loot[key] = FEN.DOOR+Vector2(29,-13)
 		if not inside and terrain.blocked(data.position+FEET) and data.position.distance_to(FEN.DOOR)<150:
 			data.position = FEN.DOOR+Vector2(25,-13)
+	if not inside and not valid(data.position):
+		if data.position.distance_to(wilds.SITES[2])<125:
+			data.position = wilds.SITES[2]+Vector2(0,36)
+		elif data.position.distance_to(wilds.SITES[1])<112:
+			data.position = wilds.SITES[1]+Vector2(0,22)
 	if not inside and clearing(data.position) and not valid(data.position):
 		data.position = CRYPT.GATE+Vector2(0,13)
 	hero.position = data.position if valid(data.position) else Vector2.ZERO
@@ -948,21 +952,31 @@ func resume_game(data: Dictionary):
 		gear.stacks.extra.resize(3)
 	while gear.stacks.extra.size()<5:
 		gear.stacks.extra.append({})
+	if not data.has("adventure"):
+		retire_supplies(data)
 	for i in 2:
 		gear.stacks.normalize(sites.posts.caches[i],3+i)
 	gear.stacks.normalize(gear.slots,0)
 	gear.stacks.normalize(chest,1)
 	gear.stacks.normalize(ruin_chest,2)
-	gear.memory = data.memory
+	gear.memory = data.memory.duplicate()
+	for j in 3:
+		if gear.memory[j]=="Ward":
+			gear.memory[j] = ""
 	relics.migrate(self,data)
-	gear.tome = data.get("tome",{})
+	gear.tome = data.get("tome",{}).duplicate()
+	gear.tome.erase("Ward")
 	for spell in gear.memory:
 		if spell!="":
 			gear.tome[spell] = 1
+	for name in gear.tome:
+		if gear.tome[name]==0:
+			gear.tome[name] = 1
+			var free = gear.memory.find("")
+			if free>=0:
+				gear.memory[free] = name
 	for items in [gear.slots,chest,ruin_chest]:
 		gear.migrate_scrolls(items)
-	if wilds.state[0]==3 and not gear.tome.has("Ward"):
-		gear.record_scroll("Ward scroll")
 	if wilds.state[2] and not gear.tome.has("Lantern"):
 		gear.record_scroll("Lantern scroll")
 	if brood.slain and not data.has("silk_reward"):
@@ -987,6 +1001,16 @@ func resume_game(data: Dictionary):
 				woodland_state.dogs.append([p,3-kind,Vector2.LEFT,false,PackedVector2Array(),0,false,false,kind,p])
 	if not data.has("tar_caches") and not woodland_state.dogs.any(func(e): return e.size()>4 and e[4].size()>0 and e[4][0]==sites.posts.TRAILS[0][0]):
 		woodland_state.dogs.append_array(sites.posts.guards())
+	if not data.has("adventure"):
+		woodland_state.dogs.append_array(trails.guards())
+		for actor in woodland_state.dogs:
+			var p = actor[0]
+			if wilds.blocked(p+FEET) and p.distance_to(wilds.SITES[2])<130:
+				actor[0] = wilds.SITES[2]+Vector2(0,90)
+		for key in woodland_state.loot:
+			var point = woodland_state.loot[key]
+			if wilds.blocked(point+FEET) and point.distance_to(wilds.SITES[2])<130:
+				woodland_state.loot[key] = wilds.SITES[2]+Vector2(0,26)
 	for entry in woodland_state.dogs:
 		if terrain.on_rock(entry[0]+FEET,6):
 			entry[0] = terrain.foothold(entry[0]+FEET)-FEET
@@ -997,3 +1021,25 @@ func resume_game(data: Dictionary):
 	hero.position = travel(hero.position,Vector2.ZERO)
 	if health<=0:
 		respawn()
+
+# Convert old stacks only once. Keep equipped consumables in their hand.
+const RETIRED = {"Ward scroll":"Coin","Fang":"Coin","Bone":"Coin","Yarrow":"Coin","Bog iris":"Coin","Silver dace":"Coin","Fen eel":"Coin","Goldfin":"Coin","Hunter stew":"Night tonic","Seared fish":"Elixir","Bone broth":"Elixir"}
+
+func retire_supplies(data):
+	var bags = [gear.slots,chest,ruin_chest]+sites.posts.caches
+	for i in bags.size():
+		var extra = gear.stacks.extra[i]
+		for j in bags[i].size():
+			var old = bags[i][j]
+			if old in RETIRED:
+				var item = RETIRED[old]
+				bags[i][j] = item
+				extra[item] = extra.get(item,0)+extra.get(old,0)
+				extra.erase(old)
+	for state in [data,other_room]+rooms.values():
+		var items = state.get("loot",{})
+		for key in items.keys():
+			var old = key.get_slice("|",0)
+			if old in RETIRED:
+				items[RETIRED[old]+"|legacy_"+key] = items[key]
+				items.erase(key)

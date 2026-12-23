@@ -34,6 +34,9 @@ func valid(feet):
 			return true
 	return false
 
+func arriving(s):
+	return s.boss and s.turn==0 and s.mode=="rest" and s.time>0
+
 func strike(gear):
 	var origin = gear.hero.position
 	var web = VEIL-origin
@@ -41,8 +44,12 @@ func strike(gear):
 		open = true
 	for s in spiders:
 		var d = s.p-origin
-		if d.length()<=gear.reach+(12 if s.boss else 3) and (d.is_zero_approx() or absf(gear.heading.angle_to(d))<=gear.spread):
-			damage(s,gear.damage)
+		if s.mode!="ascend" and not arriving(s) and d.length()<=gear.reach+(12 if s.boss else 3) and (d.is_zero_approx() or absf(gear.heading.angle_to(d))<=gear.spread):
+			if gear.weapon=="Frostbrand":
+				s.chill = s.get("chill",0)+1
+				if s.chill%2==0:
+					s.frozen = 0.55 if s.boss else 1.8
+			damage(s,gear.damage+int(gear.weapon=="Foil" and d.length()>=38))
 
 func spell(shot):
 	if shot[2]=="fireball" and shot[0].distance_to(VEIL)<22 and not open:
@@ -51,7 +58,7 @@ func spell(shot):
 	for s in spiders:
 		if s.boss and get_parent().hero.position.y > -248:
 			continue
-		if s.hp>0 and s.p.distance_to(shot[0])<(21 if s.boss else 12):
+		if s.mode!="ascend" and not arriving(s) and s.hp>0 and s.p.distance_to(shot[0])<(21 if s.boss else 12):
 			if shot[2]=="ice":
 				s.frozen = 1.35
 				s.mode = "rest"
@@ -59,7 +66,7 @@ func spell(shot):
 				damage(s,1)
 			else:
 				for target in spiders:
-					if target.p.distance_to(s.p)<54:
+					if not arriving(target) and target.mode!="ascend" and target.p.distance_to(s.p)<54:
 						damage(target,3)
 			return true
 	return false
@@ -96,12 +103,14 @@ func tick(world,dt):
 		if s.frozen>0:
 			s.frozen -= dt
 			continue
+		if s.boss and hero.y> -248 and s.mode=="rest" and s.turn==0:
+			continue
 		s.time -= dt
 		if s.mode=="death":
 			if s.time<=0:
 				s.time = 0
 			continue
-		if s.boss and hero.y > -248:
+		if s.boss and hero.y > -248 and s.mode!="ascend":
 			continue
 		var d = s.p.distance_to(hero)
 		var rage = s.boss and s.hp<=9
@@ -115,10 +124,20 @@ func tick(world,dt):
 					s.mode = "venom" if rage and s.turn%2==0 else "brace"
 					s.time = 0.74 if s.boss else 0.56
 					s.aim = hero
+					if s.boss and s.turn%4==3 and hero.y< -270:
+						s.mode = "ascend"
+						s.time = 1.25
 				else:
 					var q = s.p.move_toward(hero,dt*(58 if rage else 39))
 					if valid(q+world.FEET):
 						s.p = q
+			"ascend":
+				if s.time<=0:
+					s.p = s.aim
+					s.mode = "rest"
+					s.time = 1.0
+					if hero.distance_to(s.p)<27:
+						world.spear_hit(s.p.direction_to(hero))
 			"brace","venom":
 				if s.time<=0:
 					if s.mode=="venom":
@@ -194,12 +213,29 @@ func _draw():
 			draw_arc(s.aim,22 if s.boss else 13,0,TAU,26,Color("ff9973"))
 		if s.mode=="venom":
 			draw_arc(s.aim,20,0,TAU,30,Color("cced74"),2)
+		if arriving(s):
+			var descent = s.duplicate()
+			descent.p = s.p-Vector2(0,s.time*135)
+			draw_line(descent.p-Vector2(0,190),descent.p,Color("c8d6ce"),2)
+			spider(descent)
+			continue
+		if s.mode=="ascend":
+			# The silken target stays fixed for the entire attack.
+			draw_circle(s.aim,27,Color("dbdeee28"))
+			for i in 8:
+				var ray = Vector2.RIGHT.rotated(i*PI/4)
+				draw_line(s.aim+ray*10,s.aim+ray*27,Color("b9bfd3"))
+			draw_arc(s.aim,27,0,TAU,32,Color("ece6dc"))
+			var pose = s.duplicate()
+			pose.p = s.p-Vector2(0,(1.25-s.time)*570) if s.time>0.65 else s.aim-Vector2(0,s.time*640)
+			draw_line(pose.p-Vector2(0,230),pose.p,Color("ebede5"),2)
+			spider(pose)
+			continue
 		spider(s)
 	if slain:
 		draw_string(preload("res://script_font.gd").get_face(),Vector2(-151,-376),"Flute recovered   ·   E at the broken bridge",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("ffdda6"))
 		draw_string(preload("res://script_font.gd").get_face(),Vector2(-66,-353),"Stamina capacity +15",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("ffdda6"))
-	else:
-		draw_string(preload("res://script_font.gd").get_face(),Vector2(-65,-450),"Veyra, the Bell Widow",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("d2b399"))
+
 
 func spider(s):
 	var size = 1.65 if s.boss else 0.7

@@ -93,6 +93,6 @@ func run():
 		f.panel.hide()
 		f.resume_game(f.snapshot().duplicate(true))
 		assert(posts.caches[i][0]=="" and g.stacks.count(g.slots,6)==(3 if i==0 else 5))
-	assert(f.dogs.size()==44)
+	assert(f.dogs.size()==46)
 	print("PASS hand stacks, clicks, cliff boundaries, migration, patrols and both caches")
 	quit()

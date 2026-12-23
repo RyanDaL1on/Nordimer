@@ -6,29 +6,33 @@ func _initialize():
 func run():
 	var f = preload("res://campaign.gd").new()
 	root.add_child(f)
+	f.set_physics_process(false)
 	var t = f.trails
-	f.gear.slots.fill("Coin")
-	for i in t.POINTS.size():
-		f.hero.position = t.POINTS[i]+Vector2(0,5)
-		assert(f.valid(f.hero.position),str(i))
-		assert(t.interact())
-		if t.DIALS.has(i):
-			assert(t.interact())
-	assert(t.steps==[6,6])
-	if "--preview" in OS.get_cmdline_user_args():
-		f.set_physics_process(false)
-		for i in [5,11]:
-			f.hero.position = t.POINTS[i]+Vector2(0,12)
-			f.camera.position = t.POINTS[i]
-			t.interact()
-			await process_frame
-			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_png("res://../Images/World/Wayfarer%d.png"%i)
-	assert(f.gear.loot.has("Coin|trail1_2"))
-	f.gear.loot.erase("Coin|trail1_2")
-	f.resume_game(f.snapshot())
-	assert(t.steps==[6,6])
-	assert(t.interact() and not f.gear.loot.has("Coin|trail1_2"))
+	for i in range(6,9):
+		f.gear.slots[i] = "Axe"
+	for b in 2:
+		f.hero.position = t.POINTS[b*6]+Vector2(0,5)
+		assert(t.interact() and t.steps[b]==1)
+		f.hero.position = t.POINTS[t.TARGETS[b]]+Vector2(0,5)
+		assert(f.valid(f.hero.position))
+		assert(t.interact() and t.steps[b]==1)
+		f.resume_game(f.snapshot())
+		var n = 0
+		for dog in f.dogs:
+			if dog.patrol.size()==1 and dog.position.distance_to(f.hero.position)<60:
+				assert(f.valid(dog.position),str(dog.position))
+				dog.hit(10)
+				n += 1
+		assert(n==2+b)
+		assert(t.interact() and t.steps[b]==2)
+		f.resume_game(f.snapshot())
+		f.hero.position = t.POINTS[b*6]+Vector2(0,5)
+		assert(t.interact() and t.steps[b]==6)
+		var key = ["Crown|quest0","Foil|quest1"][b]
+		assert(f.gear.loot.has(key))
+		f.gear.loot.erase(key)
+		assert(t.interact() and not f.gear.loot.has(key))
+	assert(t.guards().is_empty())
 	for code in [KEY_J,KEY_ESCAPE]:
 		var event = InputEventKey.new()
 		event.pressed = true

@@ -43,7 +43,7 @@ func run():
 	f.change_room(false)
 	f.change_room(true,5)
 	slots[6] = "Ruby"
-	slots[7] = "Bone"
+	slots[7] = ""
 	slots[8] = ""
 	f.parish.speak(f)
 	await snap(f,"Eda")
@@ -51,8 +51,7 @@ func run():
 	assert(f.activities.choices==[6])
 	f.activities.choose(KEY_ESCAPE)
 	assert(slots[6]=="Ruby")
-	stacks.add(slots,"Bone")
-	stacks.add(slots,"Bone")
+	stacks.add(slots,"Elixir")
 	f.activities.use()
 	await snap(f,"Exchange")
 	f.activities.choose(KEY_2)

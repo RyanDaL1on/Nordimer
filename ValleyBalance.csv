@@ -2,9 +2,9 @@ Category,Name,HP,Damage,Energy cost,Windup / swing (s),Recovery (s),Buy,Sell,Sou
 Weapon,Iron sword,,2,15,0.32,,1,,Oren • 35% swing to impact
 Weapon,Axe,,3,10,0.464,,,,34 reach
 Weapon,Saber,,2,15,0.2688,,,,57 degree spread setting
-Weapon,Frostbrand,,2,15,0.32,,,,Frost Crypt
+Weapon,Frostbrand,,2,15,0.32,,,,"Frost Crypt • chill on first hit, freeze on second"
 Armor,Leather leggings,,,,,,1,,Oren • 2 hits • tier 1
-Armor,Bronze chest plate,,,,,,,,Horned Vault • 2 hits • tier 2
+Armor,Bronze chest plate,,,,,,,,Horned Vault • 4 hits • tier 2
 Armor,Steel-toed boots,,,,,,,,Ruined fort • 2 hits • tier 1
 Armor,Iron helmet,,,,,,,,2 hits • tier 1
 Enemy,Spiderling,3,1,,0.56,1.16,,,Web hollow • bite lasts up to 0.33 s
@@ -12,44 +12,44 @@ Boss,Veyra,18,1,,0.74,1.16,,,Lunge • phase changes at 9 HP
 Boss,Veyra enraged,9,1,,0.74,0.88,,,Alternate venom • 3 s pool • 0.8 s recovery after venom
 Spell,Fireball vs brood,,3,,,,,,54 px area • burns silk
 Spell,Ice vs brood,,1,,,,,,Freeze 1.35 s and cancel attack
-Tool,Reed rod,,,,,,,,B in Morwen’s hut • permanent
-Fish,Silver dace,,,,,,,1,River
-Fish,Fen eel,,,,,,,1,Marsh
-Fish,Goldfin,,,,,,,2,Within 0.035 of center
-Ingredient,Yarrow,,,,,,,,Roadside • E
-Ingredient,Bog iris,,,,,,1,,Marsh or Iva
-Ingredient,Fang,,,,,,,1,Night tonic
-Trade,Ruby,,,,,,,3,Sell at apothecary
-Recipe,Salve,,,,,,1,,Yarrow • +1 HP
-Recipe,Seared fish,,,,,,,,Any fish • +45 energy
-Recipe,Bone broth,,,,,,,,Bone • +30 energy
-Recipe,Hunter stew,,,,,,,2,Raw deer meat + yarrow • +1 HP and 60 energy
-Recipe,Night tonic,,,,,,,2,Bog iris + fang • +1 HP and 120 energy
-Recipe,Elixir,,,,,,,,Bog iris • +120 energy
-Quest,The stolen bell,,,,,,,,Enid • bread at third stop and 3 coins at chapel
-Quest,A trapper’s son,,,,,,,,Venn • bread at third stop and 3 coins at shelter
+Boss,Veyra • ceiling drop,,1,,1.25,1,,,Dodge the silk circle before impact
+Enemy,Fort spearman,4,1,,,,,,Two guard the cane rod
+Enemy,Fort archer,4,1,,0.68,1.25,,,Guards the rod behind the spearmen
+Enemy,Chapel Watchman,4,2,,,,,,Two guard the bell • frontal shields
+Weapon,Foil,,2,15,0.32,,,,Venn • +1 damage at 38 px or farther
+Spell,Ice,,1,,,,,,Freezes ordinary enemies for 2 seconds
+Spell,Fireball,,2,,,,,,Projectile • burns the webbed hollow veil
+Relic,Black amber,,,,,,,,Morwen • spares one fatal hit
+Trade,Salve,,,,,,1,,Iva • restores 1 HP
+Treasure,Crown,,,,,,,6,Enid or monastery • sell to Eda
+Treasure,Chalice,,,,,,,4,"Giant’s Rest, fort or West watch"
+Discovery,Hidden seal,,,,,,,8,Light Lantern at the completed vigil • ruby
+Food,Raw deer meat,,,,,,,,B near fire or drag onto kitchenette
+Encounter,Crypt ambush,,,,,,,,Two spear Tar and one archer • once per save
+Quest,The stolen bell,,,,,,,,Return the bell from Ash Chapel to Enid • crown
+Quest,The forgotten rod,,,,,,,,Recover the rod from the ruined fort • Venn’s foil
 Quest,Bridge flute,,,,,,,,Veyra • +15 capacity and E at bridge
 Furniture,Mending bench,,,,,,1,,Per upgrade • level 1 to 3 matches armor tier
 Furniture,Bed,,,,,,1,,Per upgrade • +15 capacity
-Furniture,Kitchenette,,,,,,1,,3 s venison cook • B for field recipes
+Furniture,Kitchenette,,,,,,1,,5 seconds to roast venison • 3 when upgraded
 Furniture,Chest,,,,,,1,,15 slots
-Enemy,Grey wolf,3,1,,0.52,0.94,,,Forest • flanks and lunges • Fang
-Enemy,Bog leech,2,1,,0.78,1.3,,,Fen • short ambush • Fang
-Armor,Widow mail,,,,,,,,Veyra arena • 4 hits • tier 3 bench
-Spell,Ward,,,20,,,,,Monastery vigil • blocks 1 damage point within 6 s
+Enemy,Grey wolf,3,1,,0.52,0.94,,,Forest • flanks and lunges
+Enemy,Bog leech,2,1,,0.78,1.3,,,Fen • short ambush
+Armor,Widow mail,,,,,,,,Veyra arena • 6 hits • tier 3 bench
+Discovery,Red graveyard,,,,,,,,Blue flames lead north to the Frost Crypt
 Spell,Lantern,,,,,,,,Drowned shrine • 45 s • 138 px light
 Scroll,Ice,,,,,,,,Frost Crypt west gallery • two Watchmen
 Scroll,Fireball,,,,,,,,Horned Vault west passage • two Watchmen
-Discovery,Forgotten monastery,,,,,,,,East then west then north • +10 stamina capacity
-Discovery,Hunter’s vigil,,,,,,,1,Fang • sale value of reward
-Discovery,Drowned shrine,,,,,,,3,Ruby • sale value of reward
-Discovery,Witch’s garden,,,,,,,2,Night tonic • sale value of reward
+Discovery,Forgotten monastery,,,,,,,,"East, west, north • crown and +10 stamina capacity"
+Discovery,Giant’s Rest,,,,,,,4,Chalice beneath the sword
+Discovery,Drowned shrine,,,,,,,8,Lantern scroll and ruby
+Discovery,Witch’s garden,,,,,,,,Black amber • seek Morwen to the west
 Trade,Bread slice,,,,,,1,,Linn
 Trade,Roast venison,,,,,,1,,Linn
-Trade,Elixir,,,,,,3,1,Eda
-Trade,Night tonic,,,,,,4,1,Eda
+Trade,Elixir,,,,,,3,1,Iva or Eda • restores up to 120 stamina
+Trade,Night tonic,,,,,,4,1,Eda • restores 1 HP and up to 120 stamina
 Trade,Rapier,,,,,,5,,Mayor
 Trade,Steel-toed boots,,,,,,4,,Mayor
 Trade,Ruby,,,,,,,8,Eda • per gem
-Trade,Common goods,,,,,,,1,"Eda • three matching bones, fangs, herbs, common fish, food or salves"
-Trade,Premium goods,,,,,,,1,Eda • one Goldfin or Hunter stew
+Encounter,West watch,,,,,,,,Four spears and two bows • chalice and helmet
+Encounter,North watch,,,,,,,,"Four spears and two bows • ruby, axe and tonic"

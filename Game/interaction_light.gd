@@ -48,32 +48,21 @@ func _draw():
 			halo(r.get_center(),r.size.x*0.8,r.size.y*0.9)
 		elif id==1 and target!="":
 			halo(Vector2(0,-25),46,33)
-		elif id==f.fen.ID and (target!="" or not f.activities.rod or not f.activities.recipes().is_empty()):
+		elif id==f.fen.ID and target!="":
 			halo(Vector2(0,-31),22,30)
 		elif id in [2,3,4,5,6]:
 			halo(f.decor.resident_position(id)-Vector2(0,13),18,24)
 		return
 	for i in f.trails.POINTS.size():
 		var q = f.trails.POINTS[i]
-		if q.distance_to(feet)<=43:
+		if i in f.trails.TARGETS and f.trails.steps[int(i/6)]>=2:
+			continue
+		if i in f.trails.ACTIVE and q.distance_to(feet)<=43:
 			halo(q-Vector2(0,15),20 if i in [0,6,11] else 40,28)
-	if f.activities.rod and f.activities.line<0:
-		var water = f.activities.water(feet)
-		if water==1:
-			for pool in f.activities.POOLS:
-				if pool.distance_to(feet)<46:
-					halo(pool,35,18)
-		elif water==2:
-			if feet.y<850:
-				halo(Vector2(f.terrain.east(feet.y)+6,feet.y),15,25)
-			else:
-				halo(Vector2(feet.x,f.terrain.southern_bank(feet.x)+6),25,15)
-	var herb = f.activities.herb(feet)
-	if herb>=0:
-		halo(f.activities.BEDS[herb],14,14)
-	var focus = f.fen.target()
-	if focus>=0:
-		halo(f.fen.TASKS[f.fen.stage>>1][focus])
+	if f.gear.slots.has(f.gear.MEAT) and f.activities.near_fire():
+		for fire in f.sites.CAMPS+f.sites.posts.FIRES+f.sites.posts.BASES:
+			if fire.distance_to(feet)<36:
+				halo(fire)
 	for i in f.wilds.SITES.size():
 		var q = f.wilds.SITES[i]
 		if i==0 and feet.distance_to(q)<=115:

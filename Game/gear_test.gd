@@ -43,7 +43,7 @@ func run():
 	field.hero.aim = Vector2.LEFT
 	field.hero.position = gear.loot[gear.SCROLL]+Vector2(21,0)
 	press(KEY_E)
-	assert(gear.slots[7]=="" and gear.tome.Fireball==0 and gear.memory[0]=="")
+	assert(gear.slots[7]=="" and gear.tome.Fireball==1 and gear.memory[0]=="Fireball")
 	field.practice_book.start("House book")
 	for r in [field.practice_book.page_row(0),field.practice_book.page_row(0,true)]:
 		field.practice_book.cursor = r.get_center()
@@ -122,7 +122,7 @@ func run():
 	gear.slots[6] = ""
 	gear.loot["Ice scroll"] = field.hero.aim_point()
 	gear.pickup()
-	assert(gear.tome.Ice==0)
+	assert(gear.tome.Ice==1)
 	gear.memory[1] = "Ice"
 	gear.tome.Ice = 1
 	press(KEY_F)

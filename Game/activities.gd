@@ -1,32 +1,10 @@
 extends Node2D
 
-# Pocket goods use the same sprite grid as gear. The rod stays on the bank kit.
 const GOODS = {
-	"Silver dace":[".....##....","....#J#..#.","..##ss###s#",".#MsssssM#.","#M#MMMMMJ#.","#sJJJJJD#J#",".######..##"],
-	"Fen eel":[".....####.",".##.#JMMJ#","#M##JM##J#","#MMMJ#.#D#","#D#D#.#JJ#",".###.#MM#.","....#M#J#.",".....###.."],
-	"Goldfin":["...#g##....","..#dyy#..##",".##ypp###y#","#p#pgyydd#.","#ggyddd#dy#",".##dd##..##","..#g#......"],
-	"Yarrow":["..ww..pp.",".wpw.wpw.","..d..dd..","...d.d..J","J..dd..J.","JJ.d.JJ..","..JdJ....","...d.....","...d....."],
-	"Bog iris":[".b..s..b.",".sbWsbsb.","..bsgsb..","...bJb...","J...D...J",".J..D..J.",".JJ.D.J..","...JD.J..","....DJ..."],
 	"Salve":["..######..",".#yppppy#.","..#dddd#..",".#wwwwwp#.","#pppppppd#","#ddppppdd#","#dddwdddd#",".########."],
-	"Seared fish":["...M..M...","..J..J....","...J..J...","..######..",".#dywdyw##","#dypdypdd#",".#ddddd##.","..#####..."],
-	"Hunter stew":["..M..J..M..","...J..J....",".##g##p###.","#dpprddypr#","#JJMMMMMJJ#",".#DJJJJJD#.","..#DDDDD#..","...#####..."],
-	"Bone broth":["...J.M....","..J...J...","..#####.##",".#pyyyp#D#","#JJMMMJJ#.","#DMMMMMD#.",".#DJJJD#..","..#####..."],
 	"Night tonic":["...#d#...","..#MMM#..","...#s#...","..#MsM#..",".#MbbJM#.","#MsbbJJJ#","#MbbsbJJ#",".#JJJJJ#.","..#####.."]
 }
-const EFFECTS = {"Salve":[1,0],"Seared fish":[0,45],"Hunter stew":[1,60],"Bone broth":[0,30],"Night tonic":[1,120],"Elixir":[0,120]}
-const RECIPES = [
-	["Silver dace","Seared fish"],["Fen eel","Seared fish"],["Goldfin","Seared fish"],
-	["Raw deer meat","Yarrow","Hunter stew"],["Bone","Bone broth"],
-	["Yarrow","Salve"],["Bog iris","Fang","Night tonic"],["Bog iris","Elixir"]
-]
-const POOLS = [Vector2(-324,432),Vector2(-46,515),Vector2(146,372),Vector2(340,406),Vector2(119,267)]
-const BEDS = [Vector2(62,-22),Vector2(116,25),Vector2(184,-25),Vector2(33,359),Vector2(-38,450),Vector2(103,300)]
-const PRICES = {"Silver dace":1,"Fen eel":1,"Goldfin":2,"Fang":1,"Ruby":3,"Hunter stew":2,"Night tonic":2}
-var rod := false
-var picked := []
-var line := -1.0
-var anchor := Vector2.ZERO
-var marsh := false
+const EFFECTS = {"Salve":[1,0],"Night tonic":[1,120],"Elixir":[0,120]}
 var hint := ""
 var timer := 0.0
 var world
@@ -35,62 +13,12 @@ func _ready():
 	world = get_parent()
 	z_index = 3890
 
-func water(p):
-	for pool in POOLS:
-		if p.distance_to(pool)<46:
-			return 1
-	if (p.y<850 and absf(p.x-world.terrain.east(p.y))<44) or (p.y>1500 and absf(p.y-world.terrain.southern_bank(p.x))<48):
-		return 2
-	return 0
-
-func herb(p):
-	for i in BEDS.size():
-		if i not in picked and p.distance_to(BEDS[i])<29:
-			return i
-	return -1
-
 func tell(message):
 	hint = message
 	timer = 2.4
 
-func give(item):
-	if not world.gear.stacks.add(world.gear.slots,item):
-		tell("Make room in your pockets")
-		return false
-	tell(item)
-	return true
-
-func harvest():
-	var i = herb(world.hero.position+world.FEET)
-	if i<0:
-		return false
-	if give("Yarrow" if i<3 else "Bog iris"):
-		picked.append(i)
-	return true
-
-func recipes():
-	var result = []
-	for row in RECIPES:
-		if world.room_id==9 and row.back() not in ["Salve","Night tonic","Elixir"]:
-			continue
-		var ready = true
-		for item in row.slice(0,-1):
-			if world.gear.slots.find(item,6)<0:
-				ready = false
-		if ready:
-			result.append(row)
-	return result
-
-const BULK = ["Bone","Fang","Bread slice","Raw deer meat","Yarrow","Bog iris","Silver dace","Fen eel","Roast venison","Bone broth","Seared fish","Salve"]
-
 func quote(item):
-	if world.room_id==3:
-		return [1,PRICES.get(item,0)]
-	if item=="Ruby":
-		return [1,8]
-	if item in BULK:
-		return [3,1]
-	return [1,1 if item in ["Goldfin","Hunter stew","Night tonic","Elixir"] else 0]
+	return [1,{"Ruby":8,"Chalice":4,"Crown":6,"Elixir":1,"Night tonic":1}.get(item,0)]
 
 func sales():
 	var result = []
@@ -112,80 +40,54 @@ func choose(key):
 		use(option)
 
 func use(selected=null):
-	if world.inside:
-		if world.room_id==9 and not rod:
-			rod = true
-			tell("Reed rod • B at pools and riverbanks")
-		elif world.room_id in [3,5]:
-			world.parish.offer = 0
-			world.trails.timer = 0
-			world.trails.page.queue_redraw()
-			var offers = sales()
-			if offers.is_empty():
-				tell("Bring 3 common goods of one kind or a gem" if world.room_id==5 else "No goods to sell")
-				return
-			if selected==null and (offers.size()>1 or world.room_id==5):
-				choices = offers
-				return
-			if not offers.is_empty():
-				var i = offers[0] if selected==null else selected
-				if i not in offers:
-					return
-				var slots = world.gear.slots
-				var rate = quote(slots[i])
-				var price = rate[1]
-				var inputs = []
-				inputs.resize(rate[0])
-				inputs.fill(i)
-				if not world.gear.stacks.exchange(slots,inputs,"Coin",price):
-					tell("Pockets full")
-					return
-				tell("Sold for %d" % price)
-		elif world.room_id==9 or (world.room_id==0 and world.decor.target()=="Kitchenette"):
-			var options = recipes()
-			if selected==null and options.size()>1:
-				choices = options
-				return
-			if not options.is_empty():
-				var row = options[0] if selected==null else selected
-				if row not in options:
-					return
-				var inputs = []
-				for ingredient in row.slice(0,-1):
-					inputs.append(world.gear.slots.find(ingredient,6))
-				if not world.gear.stacks.exchange(world.gear.slots,inputs,row.back()):
-					tell("Pockets full")
-					return
-				tell(row.back())
+	if not world.inside:
+		var slots = world.gear.slots
+		var meat = slots.find(world.gear.MEAT,6)
+		if meat>=0 and near_fire():
+			if not world.gear.stacks.exchange(slots,[meat],world.gear.COOKED):
+				tell("Pockets full")
+			else:
+				tell("Roast venison")
+			world.gear.queue_redraw()
 		return
-	var p = world.hero.position+world.FEET
-	if line>=0:
-		if absf(marker()-0.5)<0.13 and line>0.35:
-			give("Goldfin" if absf(marker()-0.5)<0.035 else ("Fen eel" if marsh else "Silver dace"))
-		else:
-			tell("The hook came back bare")
-		line = -1
-	elif rod and water(p):
-		line = 0
-		anchor = p
-		marsh = water(p)==1
+	if world.room_id==5:
+		world.parish.offer = 0
+		world.trails.timer = 0
+		world.trails.page.queue_redraw()
+		var offers = sales()
+		if offers.is_empty():
+			tell("Bring valuables or potions")
+			return
+		if selected==null:
+			choices = offers
+			return
+		if not offers.is_empty():
+			var i = offers[0] if selected==null else selected
+			if i not in offers:
+				return
+			var slots = world.gear.slots
+			var rate = quote(slots[i])
+			var price = rate[1]
+			var inputs = []
+			inputs.resize(rate[0])
+			inputs.fill(i)
+			if not world.gear.stacks.exchange(slots,inputs,"Coin",price):
+				tell("Pockets full")
+				return
+			world.gear.queue_redraw()
+			tell("Sold for %d" % price)
 
-func marker():
-	return pingpong(line*0.86,1.0)
+func near_fire():
+	for p in world.sites.CAMPS+world.sites.posts.FIRES+world.sites.posts.BASES:
+		if p.distance_to(world.hero.position+world.FEET)<36:
+			return true
+	return false
 
 func _process(dt):
 	timer -= dt
-	if line>=0:
-		line += dt
-		if line>4 or world.inside or world.health<=0 or anchor.distance_to(world.hero.position+world.FEET)>6 or world.gear.opened or world.gear.casting or world.lab.visible:
-			line = -1
 	queue_redraw()
 
 func _draw():
-	if not world.inside:
-		for i in BEDS.size():
-			if i not in picked and world.active_at(BEDS[i]):
-				world.gear.icon(self,"Yarrow" if i<3 else "Bog iris",BEDS[i])
 	if world.panel.visible or world.gear.opened or world.gear.casting or world.lab.visible or world.health<=0:
 		return
 	var p = world.hero.position.round()+Vector2(0,-30)
@@ -193,26 +95,16 @@ func _draw():
 		var origin = world.camera.position.round()-Vector2(126,65)
 		draw_rect(Rect2(origin,Vector2(252,48+choices.size()*18)),Color("12151afa"))
 		draw_rect(Rect2(origin,Vector2(252,48+choices.size()*18)),Color("ab8f60"),false)
-		var heading = "Sell goods" if world.room_id in [3,5] else "Prepare"
+		var heading = "Sell goods"
 		draw_string(preload("res://script_font.gd").get_face(),origin+Vector2(12,19),heading+"       Esc to cancel",0,-1,15,Color("efca84"))
 		for j in choices.size():
 			var opt = choices[j]
-			var title
-			if opt is int:
-				var name_of_item = world.gear.slots[opt]
-				var rate = quote(name_of_item)
-				title = "%d × %s    /    %d coin" % [rate[0],name_of_item,rate[1]]
-			else:
-				title = " + ".join(opt.slice(0,-1))+" → "+opt.back()
+			var name_of_item = world.gear.slots[opt]
+			var price = quote(name_of_item)[1]
+			var title = "%s    /    %d %s" % [name_of_item,price,"coin" if price==1 else "coins"]
 			draw_string(preload("res://script_font.gd").get_face(),origin+Vector2(12,39+j*18),str(j+1)+"    "+title,0,-1,14,Color("f1e3c5"))
 		return
 	var msg = hint if timer>0 else ""
-	if line>=0:
-		msg = "B   Hook in gold"
-		draw_rect(Rect2(p+Vector2(-40,4),Vector2(80,4)),Color("1a1923"))
-		draw_rect(Rect2(p+Vector2(-10,4),Vector2(20,4)),Color("b68340"))
-		draw_rect(Rect2(p+Vector2(round(marker()*80)-40,3),Vector2(2,6)),Color.WHITE)
-		draw_line(anchor+Vector2(4,-12),anchor+Vector2(13,-29),Color("b88755"),1)
 	if msg!="":
 		var font = preload("res://script_font.gd").get_face()
 		var width = font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x

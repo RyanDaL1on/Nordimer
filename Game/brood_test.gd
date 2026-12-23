@@ -45,6 +45,15 @@ func run():
 		root.get_texture().get_image().save_png("res://../Images/Dungeons/BellWidow.png")
 	b.tick(f,0.8)
 	assert(b.pools.size()==1)
+	b.pools.clear()
+	boss.mode = "hunt"
+	b.tick(f,0.01)
+	assert(boss.mode=="ascend")
+	var target = boss.aim
+	f.hero.position.x += 48
+	b.pools.clear()
+	b.tick(f,1.3)
+	assert(boss.mode=="rest" and boss.p==target and f.health==2)
 	var before = f.capacity()
 	for i in 3:
 		assert(b.spell([boss.p,Vector2.UP,"fireball"]))

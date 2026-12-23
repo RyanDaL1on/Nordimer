@@ -39,11 +39,12 @@ func run():
 	legacy.erase("ruin_chest")
 	legacy.erase("tar_caches")
 	legacy.erase("beasts")
-	legacy.dogs = legacy.dogs.slice(0,11)
+	legacy.erase("adventure")
+	legacy.dogs = legacy.dogs.slice(0,8)
 	legacy.trees.append([f.VAULT.GATE,"Log"])
 	legacy.loot["Ruby"] = f.VAULT.GATE-Vector2(0,50)
 	f.resume_game(legacy)
-	assert(f.dogs.size()==44 and f.valid(g.loot.Ruby))
+	assert(f.dogs.size()==46 and f.valid(g.loot.Ruby))
 	assert(f.trees[-1].kind=="Log" and not f.new_site(f.trees[-1].position))
 	g.loot.erase("Ruby")
 	f.change_room(true)
@@ -65,7 +66,7 @@ func run():
 	assert(not f.panel.visible)
 	key(KEY_I)
 	assert(g.opened)
-	g.slots[6] = "Bone"
+	g.slots[6] = "Chalice"
 	g.hud.point_at(g.hud.POINTS[6])
 	await snap("InventoryNames",Vector2.ZERO)
 	g.slots[6] = ""
@@ -87,14 +88,14 @@ func run():
 	await snap("Ruins",sites.FORT)
 	key(KEY_E)
 	assert(f.panel.visible and f.panel.mode=="Ruins")
-	assert(g.stacks.count(f.ruin_chest,f.ruin_chest.find("Coin"),2)==2 and f.ruin_chest.has("Bone"))
+	assert(g.stacks.count(f.ruin_chest,f.ruin_chest.find("Coin"),2)==2 and f.ruin_chest.has("Chalice"))
 	await snap("Cache",sites.FORT)
 	f.panel.drop(9,3)
 	assert(g.slots[3]==g.STEEL[0])
 	key(KEY_ESCAPE)
 	var camp = sites.CAMPS[0]
 	f.hero.position = camp+Vector2(0,55)
-	var archer = f.dogs[12]
+	var archer = f.dogs[9]
 	assert(archer.get_script()==MAP.ARCHER)
 	for zoom in [1.15,2.0]:
 		f.camera.zoom = Vector2.ONE*zoom
@@ -152,7 +153,9 @@ func run():
 	assert(g.slots[6]==g.BRONZE[0] and g.transfer(6,1))
 	f.hero.aim = Vector2.DOWN
 	await snap("Armor",f.hero.position)
-	assert(g.absorb() and g.absorb() and g.slots[1]==g.BRONZE[2])
+	for hit in 4:
+		assert(g.absorb())
+	assert(g.slots[1]==g.BRONZE.back())
 	assert(g.absorb() and not g.absorb() and g.slots[3]==g.STEEL[2])
 	var data = f.snapshot()
 	f.free()
@@ -161,7 +164,7 @@ func run():
 	f.set_physics_process(false)
 	f.resume_game(data)
 	assert(f.room_id==8 and f.vault.open(0) and f.vault.open(1))
-	assert(f.ruin_chest[0]=="" and f.gear.slots[1]==f.gear.BRONZE[2] and f.gear.loot.is_empty())
+	assert(f.ruin_chest[0]=="" and f.gear.slots[1]==f.gear.BRONZE.back() and f.gear.loot.is_empty())
 	walk(Vector2(76,-1229))
 	f.advance(1.4,Vector2.UP,false,false)
 	assert(not f.inside)
@@ -169,7 +172,7 @@ func run():
 	f.panel.start("Mending bench")
 	f.panel.drop(1,-2)
 	f.panel.tick(5)
-	assert(f.gear.slots[1]==f.gear.BRONZE[2])
+	assert(f.gear.slots[1]==f.gear.BRONZE.back())
 	f.gear.slots[6] = "Coin"
 	f.panel.buy(0)
 	f.panel.drop(1,-2)
